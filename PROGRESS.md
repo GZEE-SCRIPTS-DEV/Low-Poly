@@ -122,3 +122,22 @@ Index autossuficiente com scripts e CSS incorporados; módulos originais preserv
 - Portas abrindo nos carros GLB (o grupo g.door existe, mas sem malha de porta) e interior detalhado.
 - Prédios, vegetação, aeroporto, aeronaves, lancha e moto ainda usam geometria de caixas.
 - Testes em mobile real.
+
+## Etapa 16 — Cidade viva (prédios Kenney, vida urbana, loja dividida, delegacias, animações)
+### Concluído
+- Prédios genéricos (sem interior) usam modelos .glb do Kenney City Kit (Commercial, CC0) em assets/city/: 19 variantes carregadas em world/cityglb.js e aplicadas por InstancedMesh em 513 lotes, com escala, rotação e tinta por prédio; caixa de reserva escondida quando todos os lotes são preenchidos.
+- Prédios com interior continuam procedurais, agora com faixas entre andares, parapeito, degrau e estilo próprio de delegacia (faixa azul e placa "POLÍCIA CIVIL").
+- Sete delegacias espalhadas pela cidade (Centro, Centro Norte, Vila Oeste, Jardim Central, Zona Sul, Orla Leste e 2º Distrito). Perto do jogador, cada uma ganha policial e viatura estacionada.
+- world/life.js: lixeiras, bancos, hidrantes e pontos de ônibus instanciados; carros estacionados nas calçadas; +10 pedestres e +5 veículos no trânsito (desktop); batedores extras em perseguições.
+- Aviação e base militar com modelos próprios em world/models3d.js: caça, jato comercial, cargueiro, jatinho, helicóptero, tanque e caminhão militar (ex.: 3 caças e 4 tanques na base, 2 caças NPC, helicóptero de TV, aviões do aeroporto). Cargas do jogador e dos NPCs ajustadas; fogo do pós-combustor visível.
+- Carros GLB: moto e scooter arredondadas; avião monomotor detalhado; lanchas com modelos Kenney Watercraft Kit (assets/boats/) e nova Lancha Esportiva (boat2); tamanho das lanchas corrigido no assento e no volante.
+- Ruas e semáforos: faixa central dupla amarela, linhas de retenção, semáforos em 4 cantos com cabeças e lentes orientadas corretamente, mantendo o ciclo e a parada no sinal; verso das placas de rua corrigido (texto sem espelho).
+- Animações do personagem: postura de dirigir (respiração, acompanha o volante, inclina o tronco na curva) para carros, moto, lancha e avião; ao sair o personagem volta ao normal; andar/correr com passada, braços opostos, tronco inclinado, salto e aterrissagem; nado; transição suave de velocidade.
+- Loja de veículos dividida em duas no navegador do celular: "Lowcars Terrestres" (carros, picape, van, moto, scooter) e "Lowcars Náuticos & Aéreos" (lanchas e avião), com fotos reais dos modelos em assets/thumbs/ (12 PNGs) e miniaturas no painel da concessionária.
+- Créditos atualizados para Kenney (Car Kit, Watercraft Kit e City Kit Commercial, CC0); README e PROGRESS atualizados.
+- Corrigido: modelo 3D dos militares não aparecia (argumentos trocados em chamadas de cilindro/cone); três módulos finais (characters, actors, save) ficavam de fora do build porque faltavam marcadores no template; build.py agora barra contagem de marcadores diferente da lista de módulos.
+- Validado no navegador (desktop, WebGL): 19 modelos de cidade, 513 instâncias, sem caixa de reserva; grupos 3D presentes (jatos, cargueiro, helicóptero, tanques, caminhões, aviões); base, aeroporto e rua conferidos por screenshot; loja Terrestres (8 fotos) e Náuticos & Aéreos (3 fotos) com todas as imagens carregadas; 7 delegacias; personagem anda/corre e senta na lancha com postura; lancha acelera e navega; sem erros JS no console.
+### Pendências (não feitas)
+- Testes em celular real e ajuste de desempenho dos prédios com sombra no desktop.
+- Interiores detalhados, abertura de portas e IA avançada de pedestres/trânsito.
+- Fotos dos veículos são renders simples (fundo liso claro), sem cenário.

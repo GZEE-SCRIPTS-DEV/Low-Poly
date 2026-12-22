@@ -51,57 +51,24 @@ const MILB={soldiers:[],alarmT:0,cars:[]};
   const rl=[];for(let x=624;x<=812;x+=16)rl.push({p:[x,.32,-449],s:[.5,.4,.5]},{p:[x,.32,-475],s:[.5,.4,.5]});
   inst(new THREE.MeshBasicMaterial({color:0xffe070}),rl,false);
 
-  /* jatos caças */
-  function fighter(x,z,ry){
-    const g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=ry;
-    const add=(w,h,d,c,px,py,pz,rx,rz)=>{const m=new THREE.Mesh(BOX,mat(c));m.scale.set(w,h,d);m.position.set(px,py,pz);if(rx)m.rotation.x=rx;if(rz)m.rotation.z=rz;m.castShadow=!mobile;g.add(m);return m};
-    add(2.1,1.2,10,0x6a7660,0,2.2,0);add(1.5,.5,3,0x6a7660,0,2.2,5.6);
-    add(.9,.7,2.2,0x88b8d8,0,2.9,2.2);
-    add(13,.22,3.6,0x5d6956,0,2.2,-1.4);add(4.6,.22,2.4,0x5d6956,0,2.2,-4.6);
-    add(.22,2.4,2.6,0x5d6956,0,3.6,-4.8);add(.5,1.4,.5,0x5d6956,-1.6,2.9,-4.4);add(.5,1.4,.5,0x5d6956,1.6,2.9,-4.4);
-    add(.6,.6,2.6,0x2a2e28,0,1.9,-4.9);
-    const gl=new THREE.Mesh(BOX,new THREE.MeshBasicMaterial({color:0x7dffb0}));gl.scale.set(.3,.2,.3);gl.position.set(0,3.0,3.4);g.add(gl);
-    scene.add(g);return g;
+  /* jatos caças (modelos detalhados com asas varridas e pós-combustor) */
+  for(const [x,z] of [[648,-405],[696,-405],[744,-405]]){
+    const g=makeFighterJet(0x6a7660,0x3d4936);g.position.set(x,1.12,z);solids.push({x0:x-2.6,x1:x+2.6,z0:z-6.4,z1:z+6.4,h:4.2});
   }
-  for(const [x,z] of [[648,-405],[696,-405],[744,-405]]){fighter(x,z,0);solids.push({x0:x-2.4,x1:x+2.4,z0:z-5.4,z1:z+4.8,h:3.6});}
   /* cargueiro militar */
-  {
-    const g=new THREE.Group();g.position.set(800,0,-318);g.rotation.y=Math.PI/2;
-    const add=(w,h,d,c,px,py,pz)=>{const m=new THREE.Mesh(BOX,mat(c));m.scale.set(w,h,d);m.position.set(px,py,pz);m.castShadow=!mobile;g.add(m);return m};
-    add(3.4,3.4,28,0x6a7660,0,3.4,0);add(2.6,1.4,9,0x6a7660,0,2.4,17.5);add(.4,6,5,0x6a7660,0,7.6,-12.4);
-    add(34,.4,4.6,0x5d6956,0,5.8,-.5);add(11,.4,3,0x5d6956,0,6,-12.6);
-    for(const sx of [-12,-6,6,12])add(1.6,1.6,3.6,0x2e332c,sx,4.6,1.8);
-    for(const sx of [-1.2,1.2])for(const pz of [10,-9])add(1.1,1.1,4,0x151515,sx,1.4,pz);
-    scene.add(g);solids.push({x0:797,x1:803,z0:-335,z1:-301,h:6});
-  }
+  {const g=makeCargoModel(0x6a7660,0x3d4936);g.position.set(800,3.05,-318);g.rotation.y=Math.PI/2;solids.push({x0:783,x1:818,z0:-338,z1:-298,h:8})}
   /* helicóptero militar estacionado */
-  {
-    const g=new THREE.Group();g.position.set(790,0,-402);
-    const add=(w,h,d,c,px,py,pz)=>{const m=new THREE.Mesh(BOX,mat(c));m.scale.set(w,h,d);m.position.set(px,py,pz);g.add(m);return m};
-    add(2.4,2,4.6,0x5d6956,0,1.8,0);add(.5,.5,4.2,0x5d6956,0,2.2,-4.2);add(.16,1.4,.16,0x5d6956,0,3,-5.8);
-    add(2.2,1.2,1.8,0x88b8d8,0,2.4,1.6);add(.12,1.1,.12,0x2e332c,0,3.2,0);
-    const r1=add(10,.08,.5,0x2a2a2e,0,3.9,0),r2=add(.5,.08,10,0x2a2a2e,0,3.9,0);
-    for(const sx of [-1,1])add(.25,.25,3,0x2e332c,sx,1.1,-.4);
-    scene.add(g);solids.push({x0:788.4,x1:791.6,z0:-407,z1:-396,h:4});
-  }
+  {const g=makeHeliModel(0x5d6956,{accent:0x3d4936,cam:1});g.position.set(790,1.35,-402);g.rotation.y=Math.PI/2;solids.push({x0:787,x1:793,z0:-408,z1:-395,h:4.2})}
   /* tanques de guerra (veículos fictícios) */
   for(let i=0;i<4;i++){
     const x=636+i*13,z=-250;
-    const g=new THREE.Group();g.position.set(x,0,z);
-    const add=(w,h,d,c,px,py,pz)=>{const m=new THREE.Mesh(BOX,mat(c));m.scale.set(w,h,d);m.position.set(px,py,pz);m.castShadow=!mobile;g.add(m);return m};
-    add(.8,.9,5.6,0x2a2e24,-1.5,.55,0);add(.8,.9,5.6,0x2a2e24,1.5,.55,0);
-    add(4,1.2,5.2,0x55604a,0,1.5,0);add(2.6,1,2.8,0x4a5540,0,2.6,-.2);add(.32,.32,3.6,0x3d4538,0,2.7,2.2);
-    add(.5,.5,.6,0x3d4538,0,2.7,-1.6);
-    scene.add(g);solids.push({x0:x-2.2,x1:x+2.2,z0:z-2.9,z1:z+2.9,h:3.2});
+    const g=makeTankModel(0x55604a,0x3d4538);g.position.set(x,0,z);
+    solids.push({x0:x-2.2,x1:x+2.2,z0:z-3.2,z1:z+3.2,h:3.4});
   }
   /* caminhões militares */
   for(const [x,z,ry] of [[600,-236,0],[620,-236,0],[596,-300,Math.PI/2]]){
-    const g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=ry;
-    const add=(w,h,d,c,px,py,pz)=>{const m=new THREE.Mesh(BOX,mat(c));m.scale.set(w,h,d);m.position.set(px,py,pz);g.add(m);return m};
-    add(2.4,1.5,2.2,0x5f6b52,0,1.9,2.4);add(2.2,.7,1.6,0x88a8c0,0,2.5,2.6);add(2.5,1.6,4.6,0x4a5540,0,1.8,-1.5);
-    add(2.6,.3,6.4,0x3d4538,0,1,0);
-    for(const sx of [-1.1,1.1])for(const pz of [2.2,-1.6])add(.5,.9,.9,0x151515,sx,.55,pz);
-    scene.add(g);solids.push({x0:x-2.6,x1:x+2.6,z0:z-3.3,z1:z+3.3,h:2.8});
+    const g=makeMilTruckModel(0x4a5540,0x5f6b52);g.position.set(x,0,z);g.rotation.y=ry;
+    solids.push({x0:x-2.6,x1:x+2.6,z0:z-3.3,z1:z+3.3,h:2.8});
   }
   /* cerca perimetral com portão a oeste */
   const fp=[],fr=[];

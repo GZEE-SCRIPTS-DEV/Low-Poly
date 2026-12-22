@@ -198,6 +198,12 @@ svg.ic.sm{width:12px;height:12px;stroke:#16a34a;margin:0}
 .sc .sh{display:flex;justify-content:space-between}.sp{display:flex;justify-content:space-between;align-items:center}.up{color:#16c784;font-weight:700;font-size:12px}.dn{color:#ea3943;font-weight:700;font-size:12px}
 .bs{display:flex;gap:4px;margin-top:4px}.bs button{flex:1;padding:5px 6px!important;font-size:11px}
 .cimg{height:64px;border-radius:10px;display:flex;align-items:center;justify-content:center}.cimg svg{width:40px;height:40px;stroke:#fff;fill:none;stroke-width:1.6}
+/* fotos dos veículos na loja e no painel de compra */
+.cimg.photo{height:104px;background:linear-gradient(180deg,#e9eef6,#cdd7e6);overflow:hidden;padding:4px}
+.vthumb{width:100%;height:100%;object-fit:contain;display:block;filter:drop-shadow(0 4px 5px #0003)}
+.vcard b{font-size:14px}.vcard button{margin-top:auto!important}
+.panel .row.shoprow{justify-content:flex-start}.panel .row.shoprow>span{flex:1;font-size:13px}.panel .row.shoprow>button{flex:none;margin:0!important}
+.sumb{width:92px;height:58px;flex:none;background:linear-gradient(180deg,#e9eef6,#cdd7e6);border-radius:9px;display:flex;align-items:center;justify-content:center;overflow:hidden;padding:2px}
 .news{background:#fff;border-radius:10px;padding:8px 10px;margin:6px 0;font-size:12px;box-shadow:0 1px 3px #0001}
 .lib{display:flex;gap:12px;align-items:center;background:#4a7aff;color:#fff;border-radius:12px;padding:10px 14px;margin-bottom:10px}.lib b{font-size:18px}
 .lib .srch{flex:1;display:flex;gap:6px;margin:0}.lib .srch input{flex:1;border:0;border-radius:10px;padding:8px 10px;font:inherit;outline:0}.lib .srch button{background:#1b3a8a}

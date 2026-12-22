@@ -6,9 +6,22 @@ function chunk(i,j){const k=((i/3)|0)+','+((j/3)|0);let c=CHK.get(k);if(!c)CHK.s
 /* ---------- prédios (com interior, caixa eletrônico e câmera nas lojas) ---------- */
 const Y0=.25,T=.6,DW=3.4,DH=3.6,CH=4.6,SIDES=[[1,0],[-1,0],[0,1],[0,-1]],ATMTYPES=['loja','lanche','banco','roupas'];
 let BID=0;
+/* prédios genéricos (sem interior) viram modelos 3D do Kenney City Kit; guardamos o espaço e uma caixa de reserva */
+const CITY_GLB=[];let CITY_FB=null;
+function glbFacing(px,pz){
+  const bk=blockAt(px,pz);if(!bk)return 0;
+  const o=[[px-bk.x0,-Math.PI/2],[bk.x1-px,Math.PI/2],[pz-bk.z0,Math.PI],[bk.z1-pz,0]];
+  return o.sort((a,b)=>a[0]-b[0])[0][1];
+}
 function makeBuilding(px,pz,w,d,h,col,door,type,sign){
   const bid=BID++;foots.push({x:px,z:pz,w,d});
   const sol=(x0,x1,z0,z1,hh)=>solids.push({x0,x1,z0,z1,h:hh});
+  if(!sign&&(door<0||type==='casa'||type==='escritorio')){
+    const ss={x0:px-w/2,x1:px+w/2,z0:pz-d/2,z1:pz+d/2,h:h+Y0};solids.push(ss);
+    addBox(CITY_FB||(CITY_FB=mkBuf()),px,Y0+h/2,pz,w,h,d,col,8,8);
+    CITY_GLB.push({x:px,z:pz,w,d,h,kind:h>30?'sky':h>17?'mid':'low',rot:glbFacing(px,pz),sol:ss});
+    return bid;
+  }
   if(h>14&&LR()<.6)addBox(I,px+lr(-3,3),Y0+h+(door<0?0:.4)+.6,pz+lr(-3,3),2.2,1.2,2.2,0x777b82);
   if(h>28){const ch=lr(6,14);addBox(E,px,Y0+h+ch/2+.4,pz,w*.6,ch,d*.6,col);addBox(I,px,Y0+h+ch+2,pz,.3,4,.3,0x333333)}
   if(door<0){addBox(E,px,Y0+h/2,pz,w,h,d,col);sol(px-w/2,px+w/2,pz-d/2,pz+d/2,h+Y0);return bid}
@@ -21,6 +34,19 @@ function makeBuilding(px,pz,w,d,h,col,door,type,sign){
     addBox(E,cx,Y0+DH+(h-DH)/2,cz,sx?T:DW,h-DH,sx?DW:T,col);
   });
   const iw=w-2*T,id=d-2*T;
+  /* acabamento externo: faixas entre andares, parapeito no telhado e degrau na porta */
+  const trim=(c,y,hh)=>{for(const sg of[-1,1]){addBox(E,px+sg*(w/2+.04),y,pz,.16,hh,d+.2,c,8,8);addBox(E,px,y,pz+sg*(d/2+.04),w+.2,hh,.16,c,8,8)}};
+  const dc=new THREE.Color(col).multiplyScalar(.78).getHex(),lc=new THREE.Color(col).multiplyScalar(1.12).getHex();
+  for(let fy=Y0+CH;fy<Y0+h-2;fy+=CH*2)trim(dc,fy,.35);
+  trim(dc,Y0+h+.35,.7);
+  trim(lc,Y0+.3,.35);
+  {const[ddx,ddz]=SIDES[door>=0?door:0];addBox(E,px+ddx*(w/2+.5),Y0+.12,pz+ddz*(d/2+.5),ddx?1.2:DW+1.4,.24,ddx?DW+1.4:1.2,0xb8b8be,8,8)}
+  if(type==='delegacia'){
+    const[fdx,fdz]=SIDES[door>=0?door:0];
+    trim(0x1d4ed8,Y0+3.5,.55);
+    rSign('POLÍCIA CIVIL',px+fdx*(w/2+.25),Y0+DH+2.6,pz+fdz*(d/2+.25),Math.atan2(fdx,fdz),7.5,1.5,0x1e3a8a,0xffffff);
+    addBox(E,px+fdx*(w/2+.35),Y0+DH+.35,pz+fdz*(d/2+.35),fdx?.5:DW+2,.45,fdx?DW+2:.5,0x1e3a8a,8,8);
+  }
   addBox(I,px,Y0+.05,pz,iw,.1,id,pick([0x8a6a4a,0xb8b0a0,0x6a7078,0x9a8a7a]));
   addBox(I,px,Y0+CH+.15,pz,iw,.3,id,0xe8e4dc);addBox(I,px,Y0+h+.2,pz,w,.4,d,0x77797e);
   addBox(L,px,Y0+CH-.05,pz,1.4,.1,1.4,0xfff2c0);
@@ -63,6 +89,9 @@ const PLACES=[
   {id:'gun',ic:'gun',n:'Ammu-Low Armaria',c:0xff9030,bx:13,bz:4,brand:'AMMO'},{id:'gun',ic:'gun',n:'Gunlord Armas',c:0xff9030,bx:4,bz:8,brand:'GNLD'},{id:'gun',ic:'gun',n:'Arsenal Central',c:0xff9030,bx:15,bz:13},{id:'gun',ic:'gun',n:'Armas Falcão',c:0xff9030,bx:6,bz:14},
   {id:'hosp',ic:'hosp',n:'Hospital Santa Luzia',c:0xe03040,bx:3,bz:3},{id:'hosp',ic:'hosp',n:'Pronto-Socorro Central',c:0xe03040,bx:14,bz:10},
   {id:'pol',ic:'pol',n:'Delegacia Central',c:0x4060ff,bx:12,bz:9},{id:'pol',ic:'pol',n:'2º Distrito Policial',c:0x4060ff,bx:5,bz:12},
+  {id:'pol',ic:'pol',n:'3ª Delegacia — Centro Norte',c:0x4060ff,bx:4,bz:4},{id:'pol',ic:'pol',n:'4ª Delegacia — Zona Sul',c:0x4060ff,bx:15,bz:15},
+  {id:'pol',ic:'pol',n:'5ª Delegacia — Orla Leste',c:0x4060ff,bx:17,bz:6},{id:'pol',ic:'pol',n:'6ª Delegacia — Vila Oeste',c:0x4060ff,bx:2,bz:12},
+  {id:'pol',ic:'pol',n:'7ª Delegacia — Jardim Central',c:0x4060ff,bx:11,bz:2},
   {id:'bank',ic:'bank',n:'Banco Low',c:0x2fa860,bx:10,bz:6,brand:'BLOW'},{id:'bank',ic:'bank',n:'CredBank',c:0x2fa860,bx:2,bz:14,brand:'CRBK'},
   {id:'cloth',ic:'cloth',n:'Moda Urbana',c:0xc050d0,bx:7,bz:11},{id:'cloth',ic:'cloth',n:'Estilo & Cia',c:0xc050d0,bx:13,bz:2},{id:'cloth',ic:'cloth',n:'Closet Low',c:0xc050d0,bx:3,bz:9},
   {id:'food',ic:'food',n:'Burger Low',c:0xe0902a,bx:9,bz:9,brand:'BRGR'},{id:'food',ic:'food',n:'Grill King',c:0xe0902a,bx:4,bz:4,brand:'GRLK'},{id:'food',ic:'food',n:'Lanchonete da Vovó',c:0xe0902a,bx:15,bz:6},
@@ -71,7 +100,7 @@ const PLACES=[
   {id:'seg',ic:'shield',n:'Low Motors Seguros',c:0x2f8fff,bx:7,bz:15,brand:'LMOT'},
   {id:'m',ic:'star',n:'Contato Dudu',c:0xffd400,bx:2,bz:7,out:1},{id:'m',ic:'star',n:'Contato Mari',c:0xffd400,bx:9,bz:16,out:1},{id:'m',ic:'star',n:'Contato Tião',c:0xffd400,bx:14,bz:5,out:1},{id:'m',ic:'star',n:'Ponto de Encontro',c:0xffd400,bx:16,bz:15,out:1}
 ];
-const PTYPE={deal:'loja',used:'loja',gun:'loja',bank:'banco',seg:'banco',cloth:'roupas',food:'lanche',conv:'lanche',work:'oficina',hosp:'escritorio',pol:'escritorio'};
+const PTYPE={deal:'loja',used:'loja',gun:'loja',bank:'banco',seg:'banco',cloth:'roupas',food:'lanche',conv:'lanche',work:'oficina',hosp:'escritorio',pol:'delegacia'};
 const usedB=new Set();
 function bigBlock(bx,bz,minW){
   let best=null,bd=1e9;
@@ -119,6 +148,7 @@ for(let bi=0;bi<N;bi++)for(let bj=0;bj<N;bj++){
   }
 }
 for(const c of CHK.values()){bufMesh(c.E,wmat,true);bufMesh(c.I,imat,true);bufMesh(c.L,lmat,false);bufMesh(c.SW,smat,false)}
+if(CITY_FB)window.CITY_FALLBACK_MESH=bufMesh(CITY_FB,imat,true);
 /* rotatórias nas avenidas largas */
 {const R=[];let cnt=0;for(let i=0;i<=N&&cnt<5;i++)for(let j=0;j<=N&&cnt<5;j++)if(RWX[i]>=20&&RWZ[j]>=20&&i>0&&i<N&&j>0&&j<N&&(i+j)%3===0){cnt++;
     R.push({p:[XS[i],.4,ZS[j]],s:[6.4,.7,6.4],c:0x3a8a44},{p:[XS[i],1.2,ZS[j]],s:[1.2,2,1.2],c:0xb8bcc4});solids.push({x0:XS[i]-3.2,x1:XS[i]+3.2,z0:ZS[j]-3.2,z1:ZS[j]+3.2,h:2})}

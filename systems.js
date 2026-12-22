@@ -223,7 +223,7 @@ function garageRows(){
 function shopHTML(kind){
   let h=`<h2>${PT2[kind]} <small>${money(S.money)}</small></h2>`;
   if(['deal','used','marina','hangar'].includes(kind)){
-    h+=Object.entries(CARS).filter(([k,c])=>c.shop===kind).map(([k,c])=>row(`${c.n} · ${Math.round(c.max*3.6)} km/h`,btn('buyveh',k,money(c.price)))).join('');
+    h+=Object.entries(CARS).filter(([k,c])=>c.shop===kind).map(([k,c])=>`<div class="row shoprow">${typeof vehThumb==='function'?`<div class="sumb">${vehThumb(k)}</div>`:''}<span>${c.n}<br><small>${Math.round(c.max*3.6)} km/h · casco ${c.hp}${c.boat?' · aquático':c.plane?' · aéreo':''}</small></span>${btn('buyveh',k,money(c.price))}</div>`).join('');
     h+='<div style="opacity:.6;font-size:12px;margin-top:8px">Veículos comprados ficam na sua garagem. Instale rastreador e seguro na oficina para chamar o mecânico pelo celular.</div>';
   }else if(kind==='gun'){
     h+='<h3>Armas</h3>'+WLIST.map(w=>row(WEAPONS[w].n,btn('buyw',w,S.weapons.includes(w)?'Comprada':money(WEAPONS[w].price)))).join('');

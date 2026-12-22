@@ -2,7 +2,17 @@
 /* ---------- Navegador de verdade: o celular vira e abre um browser ---------- */
 let webPage=null,liSel=null,liQ='',wasWeb=false,feedShown=6;
 const spark=s=>{const mn=Math.min(...s.h),mx=Math.max(...s.h),sc=mx-mn||1;return`<svg width="80" height="26" viewBox="0 0 80 26"><polyline fill="none" stroke="${s.p>=s.h[0]?'#16c784':'#ea3943'}" stroke-width="1.6" points="${s.h.map((v,i)=>(i/(s.h.length-1||1)*80).toFixed(1)+','+(24-(v-mn)/sc*22).toFixed(1)).join(' ')}"/></svg>`};
-const SITES={bolsa:['lowstreet.lc/mercado','LowStreet','#16c784'],li:['lifeinvader.lc','Life Invader','#4a7aff'],seg:['lowmotors.lc/seguros','Low Motors','#2f8fff'],cars:['lowcars.lc/ofertas','Lowcars','#e0902a']};
+const SITES={bolsa:['lowstreet.lc/mercado','LowStreet','#16c784'],li:['lifeinvader.lc','Life Invader','#4a7aff'],seg:['lowmotors.lc/seguros','Low Motors','#2f8fff'],cars:['lowcars.lc/terrestres','Lowcars Terrestres','#e0902a'],nauticos:['lowcars.lc/nauticos-aereos','Lowcars Náuticos & Aéreos','#0aa6a6']};
+/* loja de veículos: fotos reais dos modelos 3D (assets/thumbs) e dois sites separados */
+const VEH_LAND=['hatch','sedan','sport','truck','van','old','moto','scooter'];
+const VEH_SEA=['boat','boat2','plane'];
+function vehThumb(id,cls){return `<img class="vthumb ${cls||''}" src="assets/thumbs/${id}.png" alt="${CARS[id]?CARS[id].n:''}" loading="lazy" onerror="this.style.display='none'">`}
+function vehStoreHTML(list,kind){
+  return `<div class="grid2">${Object.entries(CARS).filter(([k])=>list.includes(k)).map(([k,c])=>{
+    const tag=c.boat?'aquático':c.plane?'aéreo':c.moto?'moto':'';
+    return `<div class="sc car vcard"><div class="cimg photo">${vehThumb(k)}</div><b>${c.n}</b><small>${Math.round(c.max*3.6)} km/h · casco ${c.hp}${tag?' · '+tag:''}</small><button data-w="carbuy:${k}">${money(Math.round(c.price*1.15))}</button></div>`;
+  }).join('')}</div>`;
+}
 /* ---------- novos sites fictícios com integração real ao jogo ---------- */
 S.props=S.props||[];S.ads=S.ads||[];S.prefs=S.prefs||{};S.tx=S.tx||[];S.rentDay=(typeof S.rentDay==='number')?S.rentDay:Math.floor((typeof tod!=='undefined'?tod:0)/1440);
 Object.assign(SITES,{
@@ -132,7 +142,8 @@ function pageHTML(){
     <div class="grid2"><div class="sc"><b>Colisão</b><small>Cobre danos de batidas e capotamentos</small></div><div class="sc"><b>Explosão</b><small>Incêndio e destruição total</small></div><div class="sc"><b>Afundamento</b><small>Lanchas e aviões que caírem no mar</small></div><div class="sc"><b>Rastreador</b><small>Instalado nas oficinas parceiras</small></div></div>
     <h3>Seus veículos</h3>${S.garage.length?S.garage.map(e=>`<div class="row2"><span>${CARS[e.id].n} · ${e.plate}</span><small>${e.tracker?'rastreador ✓':'sem rastreador'} · ${e.ins?'seguro ✓':'sem seguro'} · ${e.status==='ok'?'ok':e.status==='wreck'?'destruído':'perdido'}</small></div>`).join(''):'<div class="dim">Nenhum veículo registrado.</div>'}
     <div class="news">Para contratar ou recuperar um veículo, fale com a seguradora pelo Lowzap.<br><button data-w="open:zap:seguro" class="primary">Abrir conversa</button></div>`;
-  if(webPage==='cars')return `<div class="hero"><div><h1>Lowcars</h1><small>Entrega no seu local (+15%)</small></div></div><div class="grid2">${Object.entries(CARS).map(([k,c])=>`<div class="sc car"><div class="cimg" style="background:${hex(c.c)}"><svg class="ic"><use href="#i-car"/></svg></div><b>${c.n}</b><small>${Math.round(c.max*3.6)} km/h · casco ${c.hp}</small><button data-w="carbuy:${k}">${money(Math.round(c.price*1.15))}</button></div>`).join('')}</div>`;
+  if(webPage==='cars')return `<div class="hero"><div><h1>Lowcars Terrestres</h1><small>Carros, picapes, vans e motos · entrega no seu local (+15%)</small></div><div><small>Saldo</small><b>${money(S.money)}</b></div></div>${vehStoreHTML(VEH_LAND,'cars')}<div class="news" style="margin-top:10px">Também compramos e vendemos na concessionária Low Motors e na AutoLow Usados.</div>`;
+  if(webPage==='nauticos')return `<div class="hero" style="background:linear-gradient(135deg,#0aa6a6,#065a5a)"><div><h1>Lowcars Náuticos & Aéreos</h1><small>Lanchas e aviões · entrega na marina ou no aeroporto</small></div><div><small>Saldo</small><b>${money(S.money)}</b></div></div>${vehStoreHTML(VEH_SEA,'nauticos')}<div class="news" style="margin-top:10px">Lanchas ficam na Marina Porto Azul. Aviões ficam no Aeroporto de Low City. Use o app de viagens para ir até lá.</div>`;
   if(webPage==='news'){
     const hl=[];
     if(S.wanted>=3)hl.push('Cidade em alerta: foragido com '+S.wanted+' estrela(s) é procurado pela polícia');

@@ -497,6 +497,7 @@ function exitCar(forced){
 
 /* ---------- helicóptero da polícia (procurado >= 4) ---------- */
 function makeHeli(){
+  if(typeof makeHeliModel==='function')return makeHeliModel(0x1f2a3a,{accent:0xf4f4f4,police:1});
   const g=new THREE.Group();mk(2.4,2,5,0x1f2a3a,0,0,0,g);mk(1.8,1.2,2,0x88aacc,0,.4,1.8,g);mk(.5,.5,4,0x1f2a3a,0,.3,-4,g);mk(.1,1.2,.1,0x1f2a3a,0,.9,0,g);mk(.2,.2,.2,0xff2020,0,.2,-6.1,g);
   g.rot=[mk(9,.08,.5,0x222222,0,1.5,0,g),mk(.5,.08,9,0x222222,0,1.5,0,g)];scene.add(g);return g;
 }
