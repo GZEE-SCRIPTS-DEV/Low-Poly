@@ -84,3 +84,17 @@ inst(mat(0xffffff),tlPoles,false);inst(mat(0xffffff),tlRed,false);inst(mat(0xfff
   for(let x=x0+30;x<x1;x+=50){addBox(b,x,by/2,z,2.2,by,2.2,0x6a6a72,8,8);solids.push({x0:x-1.1,x1:x+1.1,z0:z-1.1,z1:z+1.1,h:by})}
   bufMesh(b,imat,true);
 }
+
+/* ---------- túnel ao norte ---------- */
+{
+  const z=-600,x0=-180,x1=180,by=2,bw=16,bh=8;
+  const b=mkBuf();
+  /* paredes laterais */
+  addBox(b,(x0+x1)/2,by+bh/2,z-bw/2,.5,bh,x1-x0,0x6a6a72,8,8);
+  addBox(b,(x0+x1)/2,by+bh/2,z+bw/2,.5,bh,x1-x0,0x6a6a72,8,8);
+  /* teto */
+  addBox(b,(x0+x1)/2,by+bh,z,bw,.6,x1-x0,0x5a5a62,8,8);
+  /* iluminação interna */
+  for(let x=x0+20;x<x1;x+=40)addBox(b,x,by+bh-0.5,z,0.3,0.2,0.3,0xffd080,8,8);
+  bufMesh(b,imat,true);
+}

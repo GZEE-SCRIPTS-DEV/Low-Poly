@@ -44,6 +44,8 @@ function terrainH(x,z){
   {const ld=Math.hypot(x+200,z-300);if(ld<120){h=Math.min(h,-0.9+0.00004*ld*ld*ld);if(ld<90)h=-1.2}}
   /* península a sudeste */
   if(x>400&&z>200&&z<700){const pt=sstep(400,750,x)*sstep(200,700,z);h=Math.max(h,pt*(6+15*fbm(x*.006,z*.006))*coast)}
+  /* túnel ao norte (corredor nivelado) */
+  if(Math.abs(z+600)<18&&x>-180&&x<180)h=Math.min(h,2);
   /* falésias costeiras */
   if(coast<0.3&&r>R-220){h=Math.max(h,8*coast)}
   const fw=flatW(x,z);if(fw>0)h*=1-fw;
