@@ -259,3 +259,15 @@ Index autossuficiente com scripts e CSS incorporados; módulos originais preserv
 - Avenidas não retangulares, rotatórias, viadutos.
 - IA avançada de pedestres/trânsito (parar em semáforos).
 - Interiores detalhados, gráficos/otimização.
+
+## Etapa 33-39 — Cidade, infraestrutura e detalhes
+### Concluído
+- Semáforos nos cruzamentos (visual) e pedestres respeitam o vermelho.
+- 4 avenidas diagonais (ruas não retangulares).
+- Viaduto sobre o vale ao norte e ponte sobre o lago central.
+- Túnel ao norte (corredor nivelado + mesh).
+- Ilha pequena a leste.
+- Distritos urbanos com alturas variadas.
+### Pendências (não feitas)
+- Viadutos adicionais e túneis extras.
+- Interiores detalhados, gráficos/otimização.
