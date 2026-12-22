@@ -261,6 +261,30 @@ body.cine #phonebtn{display:none}
 #creditsBox{line-height:1.9;text-align:center}
 #creditsBox b{color:#ffd23f}
 
+/* ---------- novos sites do celular: notícias, clima, imóveis, classificados, viagens, banco, eletrônicos, humor e institucional ---------- */
+#phone.pro{border-color:#ffd23f!important;box-shadow:0 0 0 2px #8a6a10,0 0 26px #ffd23f55}
+.th-news{background:#f6f1ea!important}.th-weather{background:#eef5ff!important}.th-realty{background:#f3f0ff!important}
+.th-classificados{background:#fbf4ec!important}.th-travel{background:#eefafa!important}.th-bank{background:#f0f7f2!important}
+.th-tech{background:#f1f1fb!important}.th-comedy{background:#fdf0f7!important}.th-corp{background:#eef0f4!important}
+.nhero{background:linear-gradient(135deg,#c0392b,#6a1810)!important}
+.lead{background:#fff;border-left:5px solid #c0392b;border-radius:10px;padding:10px 12px;margin:8px 0;display:flex;flex-direction:column;gap:3px;box-shadow:0 1px 4px #0002}
+.whero{background:linear-gradient(135deg,#2f8fff,#1a3f8a);color:#fff;border-radius:14px;padding:16px;margin-bottom:12px}
+.whero h1{margin:4px 0!important;font-size:30px!important}.whero small,.whero b{color:#e8f2ff!important}
+.wgrid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.wday{background:#fff;border-radius:12px;padding:8px 4px;text-align:center;display:flex;flex-direction:column;gap:2px;box-shadow:0 1px 4px #0002;font-size:11px}
+.wday b{font-size:18px}
+.lhero{background:linear-gradient(135deg,#7a5af5,#2d1a7a)!important}
+.pico{font-size:28px}
+.chero{background:linear-gradient(135deg,#e0902a,#8a4a10)!important}
+.thero{background:linear-gradient(135deg,#0aa6a6,#065a5a)!important}
+.bhero{background:linear-gradient(135deg,#2fa860,#0e5a30)!important}
+.xhero{background:linear-gradient(135deg,#5a5ad0,#2a2a70)!important}
+.zhero{background:linear-gradient(135deg,#e052b0,#7a145a)!important}
+.ohero{background:linear-gradient(135deg,#44506a,#1a2236)!important}
+.joke{background:#fff;border-radius:14px;padding:18px;font-size:15px;line-height:1.5;margin-bottom:10px;box-shadow:0 2px 8px #0002;border-left:6px solid #e052b0}
+.sc button:disabled{cursor:default;opacity:.5}
+.tile i{width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:18px}
+
 </style>
 </head>
 <body>
@@ -422,9 +446,13 @@ function vnoise(x,y){const i=Math.floor(x),j=Math.floor(y),fx=x-i,fy=y-j,u=fx*fx
 function fbm(x,y){let a=.5,t=0,f=1;for(let k=0;k<4;k++){t+=a*vnoise(x*f,y*f);f*=2;a*=.5}return t/.9375}
 const sstep=(a,b,x)=>{const t=Math.max(0,Math.min(1,(x-a)/(b-a)));return t*t*(3-2*t)};
 const islandR=a=>1060+110*(vnoise(a*1.7+3,7)-.5)*2+60*Math.sin(a*3+1);
+const MIL={x0:572,x1:862,z0:-508,z1:-192,gateZ:-350,ix0:584,ix1:850,iz0:-498,iz1:-202};
 function flatW(x,z){
   const dx=Math.max(AP.x0-x,0,x-AP.x1),dz=Math.max(AP.z0-z,0,z-AP.z1);let w=1-sstep(0,80,Math.hypot(dx,dz));
   if(z>HALF-20&&z<AP.z0+20)w=Math.max(w,1-sstep(10,40,Math.abs(x-HWX)));
+  /* planalto da base militar a nordeste + estrada de acesso */
+  const dmx=Math.max(MIL.x0-x,0,x-MIL.x1),dmz=Math.max(MIL.z0-z,0,z-MIL.z1);w=Math.max(w,1-sstep(0,78,Math.hypot(dmx,dmz)));
+  if(x>HALF-14&&x<MIL.x0+16)w=Math.max(w,1-sstep(10,36,Math.abs(z-MIL.gateZ)));
   return w;
 }
 function terrainH(x,z){
@@ -569,7 +597,7 @@ function streetAt(x,z){
 </script>
 <script>
 'use strict';
-/* ---------- vias: asfalto, faixas, faixas de pedestre, diagonais, rotatórias ---------- */
+/* ---------- vias: asfalto, faixas, faixas de pedestre, diagonais, rotatórias, semáforos e posto ---------- */
 const RD=mkBuf(),dashes=[],zebra=[],ZW=XS[N]-XS[0]+RWX[N]+4;
 for(let i=0;i<=N;i++){addBox(RD,XS[i],.03,0,RWX[i],.04,ZS[N]-ZS[0]+RWZ[N]+8,0xffffff,8,8);addBox(RD,0,.03,ZS[i],ZW,.04,RWZ[i],0xffffff,8,8)}
 const inCross=(arr,w,v)=>{for(let k=0;k<=N;k++)if(Math.abs(v-arr[k])<w[k]/2+3)return true;return false};
@@ -589,6 +617,102 @@ for(const d of DIAGS){
   const dl=[],cb=[];for(let s=6;s<d.len-6;s+=10)dl.push({p:[d.x0+d.ux*s,.33,d.z0+d.uz*s],s:[4,.02,.3],r:-d.ang});
   for(const sg of[-1,1])cb.push({p:[(d.x0+d.x1)/2-d.uz*sg*(d.w/2+.6),.3,(d.z0+d.z1)/2+d.ux*sg*(d.w/2+.6)],s:[d.len,.2,1.2],r:-d.ang,c:0xb8b8be});
   inst(new THREE.MeshBasicMaterial({color:0xeeeeee}),dl,false);inst(mat(0xffffff),cb,false);
+}
+
+/* placa com texto (usada pelo posto, pela base militar e por avisos) */
+function rSign(text,x,y,z,ry,w,h,bg,fg){
+  const c=document.createElement('canvas');c.width=512;c.height=Math.max(64,Math.round(512*h/w));const g=c.getContext('2d');
+  const hx=n=>'#'+(n>>>0&0xffffff).toString(16).padStart(6,'0');
+  g.fillStyle=hx(bg);g.fillRect(0,0,c.width,c.height);
+  g.strokeStyle=hx(fg);g.lineWidth=4;g.strokeRect(4,4,c.width-8,c.height-8);
+  g.fillStyle=hx(fg);g.textAlign='center';g.textBaseline='middle';
+  let fs=Math.round(c.height*.42);g.font='bold '+fs+'px sans-serif';
+  const words=text.split(' ');let l1=text,l2='';
+  if(g.measureText(text).width>c.width-30){const half=Math.ceil(words.length/2);l1=words.slice(0,half).join(' ');l2=words.slice(half).join(' ');fs=Math.round(c.height*.3);g.font='bold '+fs+'px sans-serif'}
+  g.fillText(l1,c.width/2,l2?c.height*.32:c.height*.5);if(l2)g.fillText(l2,c.width/2,c.height*.68);
+  const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c),side:THREE.DoubleSide}));
+  m.position.set(x,y,z);m.rotation.y=ry;scene.add(m);return m;
+}
+window.rSign=rSign;
+
+/* ---------- rotatórias em cruzamentos largos (ilha central, canteiro e árvore) ---------- */
+const ROUNDABOUTS=[];
+for(let i=1;i<N&&ROUNDABOUTS.length<2;i++)for(let j=1;j<N&&ROUNDABOUTS.length<2;j++){
+  if(RWX[i]<19||RWZ[j]<19)continue;
+  const x=XS[i],z=ZS[j];
+  if(DIAGS.some(d=>diagDist(x,z,d)<d.w/2+12))continue;
+  if(ROUNDABOUTS.some(r=>Math.hypot(r.x-x,r.z-z)<260))continue;
+  const cy=new THREE.Mesh(new THREE.CylinderGeometry(3.1,3.3,.34,28),mat(0xd4d4d8));cy.position.set(x,.32,z);cy.receiveShadow=true;scene.add(cy);
+  const gr=new THREE.Mesh(new THREE.CylinderGeometry(2.4,2.4,.42,24),mat(0x4a8a44));gr.position.set(x,.38,z);gr.receiveShadow=true;scene.add(gr);
+  const tt=new THREE.Mesh(CYL,mat(0x6b4a2b));tt.scale.set(.9,2.8,.9);tt.position.set(x,1.9,z);tt.castShadow=!mobile;scene.add(tt);
+  const cr=new THREE.Mesh(CONE,mat(0x2f7a3a));cr.scale.set(6,5,6);cr.position.set(x,5.4,z);cr.castShadow=!mobile;scene.add(cr);
+  for(let k=0;k<6;k++){const a=k*Math.PI/3+.3,fl=new THREE.Mesh(new THREE.SphereGeometry(.28,6,4),mat(pick([0xf0d040,0xf06060,0xf0f0f0])));fl.position.set(x+Math.cos(a)*2.7,.72,z+Math.sin(a)*2.7);scene.add(fl)}
+  solids.push({x0:x-2.3,x1:x+2.3,z0:z-2.3,z1:z+2.3,h:.8});
+  ROUNDABOUTS.push({x,z,i,j});
+}
+
+/* ---------- semáforos sincronizados (ciclo global de 16 s) ---------- */
+const LIGHT_C=[],POSTES=[],CXS=[];
+for(let i=0;i<=N;i++)for(let j=0;j<=N;j++){
+  if(RWX[i]<15&&RWZ[j]<15)continue;
+  LIGHT_C.push({i,j});
+  const nx=XS[i]+RWX[i]/2+1.3,nz=ZS[j]+RWZ[j]/2+1.3,ex=XS[i]-RWX[i]/2-1.3,ez=ZS[j]-RWZ[j]/2-1.3;
+  POSTES.push({p:[nx,2.3,nz],s:[.16,4.6,.16],c:0x3a4048},{p:[ex,2.3,ez],s:[.16,4.6,.16],c:0x3a4048});
+  CXS.push({p:[nx,4.25,nz],s:[.55,1.3,.3],c:0x15171c},{p:[ex,4.25,ez],s:[.3,1.3,.55],c:0x15171c});
+}
+const lampCol={R:[0xff3030,0x3a0c0c],Y:[0xffc030,0x3a2a08],G:[0x30ff70,0x0c3a1a]};
+const TL={ns:'g',ew:'r',cols:{ns:{},ew:{}}};
+for(const axis of ['ns','ew'])for(const c of ['R','Y','G']){
+  const arr=[],oy=[.42,0,-.42][{R:0,Y:1,G:2}[c]];
+  for(const cc of LIGHT_C){
+    const nx=XS[cc.i]+RWX[cc.i]/2+1.3,nz=ZS[cc.j]+RWZ[cc.j]/2+1.3,ex=XS[cc.i]-RWX[cc.i]/2-1.3,ez=ZS[cc.j]-RWZ[cc.j]/2-1.3;
+    if(axis==='ns')arr.push({p:[nx,4.3+oy,nz+.18],s:[.3,.3,.12],c:0xffffff});else arr.push({p:[ex+.18,4.3+oy,ez],s:[.12,.3,.3],c:0xffffff});
+  }
+  const m=inst(new THREE.MeshBasicMaterial({color:lampCol[c][1]}),arr,false);
+  TL.cols[axis][c]=m&&m.material;
+}
+inst(mat(0xffffff),POSTES,false);inst(mat(0xffffff),CXS,false);
+function lightState(){
+  const f=(performance.now()/1000)%16;
+  if(f<7)return{ns:'g',ew:'r'};
+  if(f<8.5)return{ns:'y',ew:'r'};
+  if(f<15.5)return{ns:'r',ew:'g'};
+  return{ns:'r',ew:'y'};
+}
+/* usado pelo trânsito: o eixo está vermelho/amarelo? */
+function lightStops(dx,dz){
+  const s=lightState();
+  return Math.abs(dz)>=Math.abs(dx)?s.ns!=='g':s.ew!=='g';
+}
+function updLights(){
+  const s=lightState();if(s.ns===TL.ns&&s.ew===TL.ew)return;TL.ns=s.ns;TL.ew=s.ew;
+  for(const [axis,st] of [['ns',s.ns],['ew',s.ew]])for(const c of ['R','Y','G']){
+    const on=(c==='R'?'r':c==='Y'?'y':'g')===st,m=TL.cols[axis][c];if(m)m.color.setHex(lampCol[c][on?0:1]);
+  }
+}
+const _updWorldRoads=updWorld;
+updWorld=function(dt){_updWorldRoads(dt);updLights()};
+window.lightStops=lightStops;window.lightState=lightState;
+
+/* ---------- Posto LowFuel na rodovia do aeroporto ---------- */
+{
+  const px=-142,pz=556,b=mkBuf();
+  addBox(b,px,.06,pz,36,.12,26,0x8a8c92,8,8);
+  addBox(b,px,6.0,pz-1,32,.6,15,0xe8e8ee,8,8);
+  addBox(b,px,6.35,pz-1,32,.12,15,0xf06a28,8,8);
+  for(const cx of [px-14.5,px+14.5])for(const cz of [pz-7.2,pz+5.2]){addBox(b,cx,2.9,cz,.5,5.8,.5,0xd8d8e0,8,8);solids.push({x0:cx-.35,x1:cx+.35,z0:cz-.35,z1:cz+.35,h:5.8})}
+  for(let i=0;i<4;i++){const bx=px-12+i*8;
+    addBox(b,bx,.95,pz-1,1.5,1.8,.9,0xf0f0f0,8,8);addBox(b,bx,1.95,pz-1,1.6,.3,1,0xf06a28,8,8);addBox(b,bx,1.25,pz-1+.47,.8,.5,.06,0x1c1c22,8,8);
+    solids.push({x0:bx-.85,x1:bx+.85,z0:pz-1.5,z1:pz-.5,h:2.1});}
+  addBox(b,px-16,2.1,pz+10,10,4.2,7,0xd8d2c4,8,8);addBox(b,px-16,4.4,pz+10,11,.4,8,0x50545b,8,8);
+  addBox(b,px-16.06,2.2,pz+10,10.2,1.5,.15,0x57758c,8,8);
+  solids.push({x0:px-21,x1:px-11,z0:pz+6.5,z1:pz+13.5,h:4.6});
+  bufMesh(b,imat,true);
+  const pl={id:'conv',ic:'bag',n:'Posto LowFuel',c:0xf06a28,x:px-4,z:pz+1,sx:px-4,sz:pz+1,bi:0,bj:0};places.push(pl);
+  rSign('POSTO LOWFUEL',px,8.5,pz-9,Math.PI,22,3.4,0xf06a28,0xffffff);
+  rSign('POSTO LOWFUEL',px,8.5,pz+7.5,0,22,3.4,0xf06a28,0xffffff);
+  const lampMatP=new THREE.MeshBasicMaterial({color:0xfff4c8});
+  for(const xx of [px-10,px-2,px+6])for(const zz of [pz-6.5,pz+3.5]){const l=new THREE.Mesh(BOX,lampMatP);l.scale.set(2.4,.16,.7);l.position.set(xx,5.65,zz);scene.add(l)}
 }
 
 </script>
@@ -848,6 +972,179 @@ const coastBuildings=[];
 </script>
 <script>
 'use strict';
+/* ---------- Base militar fictícia Fort Lowliad (nordeste da ilha) ---------- */
+/* Área restrita: invasão gera 5 estrelas, soldados e viaturas militares. */
+const MILB={soldiers:[],alarmT:0,cars:[]};
+{
+  const M=mkBuf(),cx=717,cz=-350;
+  const B=(w,h,d,x,y,z,c)=>addBox(M,x,y,z,w,h,d,c,8,8);
+  /* pátio, pista, taxiway e estrada de acesso */
+  B(288,.1,314,cx,.05,cz,0x6f7468);
+  B(70,.06,12,538,.03,MIL.gateZ,0x3b3b40);
+  B(210,.1,26,cx,.12,-462,0x2e2e33);
+  B(210,.08,10,cx,.1,-436,0x45474c);
+  for(let x=628;x<810;x+=22)B(12,.03,.5,x,.19,-462,0xf0f0f0);
+  B(13,.04,20,cx-96,.15,-450,0xf0f0f0);B(13,.04,20,cx+96,.15,-450,0xf0f0f0);
+  /* faixas de estacionamento */
+  for(let i=0;i<6;i++)B(.35,.03,10,cx-70+i*28,.12,-414,0xe8e8e8);
+  /* hangares */
+  for(const [i,hx] of [[1,655],[2,745]]){
+    B(46,16,34,hx,8,-350,0x6e7a62);B(49,1.2,37,hx,16.4,-350,0x4f5a48);
+    B(40,12,.5,hx,6,-332.8,0x2a2e28);B(46,.8,1,hx,13,-332.5,0x8a8f7a);
+    solids.push({x0:hx-23,x1:hx+23,z0:-367,z1:-333,h:16.5});
+    rSign('HANGAR '+i,hx,12.2,-332.3,0,14,2.6,0x1c1f18,0xd8d0a0);
+  }
+  /* torre de controle */
+  B(6,28,6,600,14,-250,0x9aa290);B(11,4.5,11,600,29.5,-250,0x4a6a7a);B(12,1,12,600,32.3,-250,0x6a7260);
+  B(1.2,.2,1.2,600,33.2,-250,0xff4040);
+  solids.push({x0:594,x1:606,z0:-256,z1:-244,h:33});
+  /* torres de vigia nos cantos */
+  for(const [tx,tz] of [[584,-202],[850,-202],[850,-496]]){
+    for(const [ax,az] of [[-1.4,-1.4],[1.4,-1.4],[-1.4,1.4],[1.4,1.4]])B(.45,9,.45,tx+ax,4.5,tz+az,0x3d4538);
+    B(3.8,2.6,3.8,tx,10.2,tz,0x55604a);B(4.4,.5,4.4,tx,11.7,tz,0x3d4538);
+    const lamp=new THREE.Mesh(BOX,new THREE.MeshBasicMaterial({color:0xfff2b0}));lamp.scale.set(.9,.5,.9);lamp.position.set(tx+.6,11.2,tz+.9);scene.add(lamp);
+    solids.push({x0:tx-2,x1:tx+2,z0:tz-2,z1:tz+2,h:12});
+  }
+  /* tanques de combustível */
+  for(let i=0;i<3;i++){const x=840,z=-474+i*24,m=new THREE.Mesh(CYL,mat(0xd8d8d0));m.scale.set(18,10,18);m.position.set(x,5,z);m.castShadow=!mobile;scene.add(m);
+    const t=new THREE.Mesh(BOX,mat(0xb8a02a));t.scale.set(18.2,.8,18.2);t.position.set(x,10.2,z);scene.add(t);
+    solids.push({x0:x-9,x1:x+9,z0:z-9,z1:z+9,h:10});}
+  /* guarita e portão */
+  B(3.6,3.2,3.6,579,1.6,-335,0x8a9078);B(4.4,.5,4.4,579,3.5,-335,0x4f5a48);
+  solids.push({x0:577,x1:581,z0:-337,z1:-333,h:3.6});
+  for(const gz of [MIL.gateZ-12.4,MIL.gateZ+12.4]){B(.5,4,.5,571,2,gz,0x3d4538);B(.5,.4,1.2,573.2,3.6,gz,0xd02020)}
+  /* holofotes do pátio */
+  for(const [lx,lz] of [[612,-400],[700,-300],[790,-400],[630,-236]]){
+    B(.35,11,.35,lx,5.5,lz,0x3d4538);B(1.4,.5,1,lx,11.1,lz,0x2e332c);
+    const lp=new THREE.Mesh(BOX,new THREE.MeshBasicMaterial({color:0xfff4c8}));lp.scale.set(1.1,.25,.8);lp.position.set(lx,10.9,lz-.4);scene.add(lp);
+    solids.push({x0:lx-.5,x1:lx+.5,z0:lz-.5,z1:lz+.5,h:11});
+  }
+  bufMesh(M,imat,true);
+  /* faixas de pista e luzes (instâncias) */
+  const rl=[];for(let x=624;x<=812;x+=16)rl.push({p:[x,.32,-449],s:[.5,.4,.5]},{p:[x,.32,-475],s:[.5,.4,.5]});
+  inst(new THREE.MeshBasicMaterial({color:0xffe070}),rl,false);
+
+  /* jatos caças */
+  function fighter(x,z,ry){
+    const g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=ry;
+    const add=(w,h,d,c,px,py,pz,rx,rz)=>{const m=new THREE.Mesh(BOX,mat(c));m.scale.set(w,h,d);m.position.set(px,py,pz);if(rx)m.rotation.x=rx;if(rz)m.rotation.z=rz;m.castShadow=!mobile;g.add(m);return m};
+    add(2.1,1.2,10,0x6a7660,0,2.2,0);add(1.5,.5,3,0x6a7660,0,2.2,5.6);
+    add(.9,.7,2.2,0x88b8d8,0,2.9,2.2);
+    add(13,.22,3.6,0x5d6956,0,2.2,-1.4);add(4.6,.22,2.4,0x5d6956,0,2.2,-4.6);
+    add(.22,2.4,2.6,0x5d6956,0,3.6,-4.8);add(.5,1.4,.5,0x5d6956,-1.6,2.9,-4.4);add(.5,1.4,.5,0x5d6956,1.6,2.9,-4.4);
+    add(.6,.6,2.6,0x2a2e28,0,1.9,-4.9);
+    const gl=new THREE.Mesh(BOX,new THREE.MeshBasicMaterial({color:0x7dffb0}));gl.scale.set(.3,.2,.3);gl.position.set(0,3.0,3.4);g.add(gl);
+    scene.add(g);return g;
+  }
+  for(const [x,z] of [[648,-405],[696,-405],[744,-405]]){fighter(x,z,0);solids.push({x0:x-2.4,x1:x+2.4,z0:z-5.4,z1:z+4.8,h:3.6});}
+  /* cargueiro militar */
+  {
+    const g=new THREE.Group();g.position.set(800,0,-318);g.rotation.y=Math.PI/2;
+    const add=(w,h,d,c,px,py,pz)=>{const m=new THREE.Mesh(BOX,mat(c));m.scale.set(w,h,d);m.position.set(px,py,pz);m.castShadow=!mobile;g.add(m);return m};
+    add(3.4,3.4,28,0x6a7660,0,3.4,0);add(2.6,1.4,9,0x6a7660,0,2.4,17.5);add(.4,6,5,0x6a7660,0,7.6,-12.4);
+    add(34,.4,4.6,0x5d6956,0,5.8,-.5);add(11,.4,3,0x5d6956,0,6,-12.6);
+    for(const sx of [-12,-6,6,12])add(1.6,1.6,3.6,0x2e332c,sx,4.6,1.8);
+    for(const sx of [-1.2,1.2])for(const pz of [10,-9])add(1.1,1.1,4,0x151515,sx,1.4,pz);
+    scene.add(g);solids.push({x0:797,x1:803,z0:-335,z1:-301,h:6});
+  }
+  /* helicóptero militar estacionado */
+  {
+    const g=new THREE.Group();g.position.set(790,0,-402);
+    const add=(w,h,d,c,px,py,pz)=>{const m=new THREE.Mesh(BOX,mat(c));m.scale.set(w,h,d);m.position.set(px,py,pz);g.add(m);return m};
+    add(2.4,2,4.6,0x5d6956,0,1.8,0);add(.5,.5,4.2,0x5d6956,0,2.2,-4.2);add(.16,1.4,.16,0x5d6956,0,3,-5.8);
+    add(2.2,1.2,1.8,0x88b8d8,0,2.4,1.6);add(.12,1.1,.12,0x2e332c,0,3.2,0);
+    const r1=add(10,.08,.5,0x2a2a2e,0,3.9,0),r2=add(.5,.08,10,0x2a2a2e,0,3.9,0);
+    for(const sx of [-1,1])add(.25,.25,3,0x2e332c,sx,1.1,-.4);
+    scene.add(g);solids.push({x0:788.4,x1:791.6,z0:-407,z1:-396,h:4});
+  }
+  /* tanques de guerra (veículos fictícios) */
+  for(let i=0;i<4;i++){
+    const x=636+i*13,z=-250;
+    const g=new THREE.Group();g.position.set(x,0,z);
+    const add=(w,h,d,c,px,py,pz)=>{const m=new THREE.Mesh(BOX,mat(c));m.scale.set(w,h,d);m.position.set(px,py,pz);m.castShadow=!mobile;g.add(m);return m};
+    add(.8,.9,5.6,0x2a2e24,-1.5,.55,0);add(.8,.9,5.6,0x2a2e24,1.5,.55,0);
+    add(4,1.2,5.2,0x55604a,0,1.5,0);add(2.6,1,2.8,0x4a5540,0,2.6,-.2);add(.32,.32,3.6,0x3d4538,0,2.7,2.2);
+    add(.5,.5,.6,0x3d4538,0,2.7,-1.6);
+    scene.add(g);solids.push({x0:x-2.2,x1:x+2.2,z0:z-2.9,z1:z+2.9,h:3.2});
+  }
+  /* caminhões militares */
+  for(const [x,z,ry] of [[600,-236,0],[620,-236,0],[596,-300,Math.PI/2]]){
+    const g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=ry;
+    const add=(w,h,d,c,px,py,pz)=>{const m=new THREE.Mesh(BOX,mat(c));m.scale.set(w,h,d);m.position.set(px,py,pz);g.add(m);return m};
+    add(2.4,1.5,2.2,0x5f6b52,0,1.9,2.4);add(2.2,.7,1.6,0x88a8c0,0,2.5,2.6);add(2.5,1.6,4.6,0x4a5540,0,1.8,-1.5);
+    add(2.6,.3,6.4,0x3d4538,0,1,0);
+    for(const sx of [-1.1,1.1])for(const pz of [2.2,-1.6])add(.5,.9,.9,0x151515,sx,.55,pz);
+    scene.add(g);solids.push({x0:x-2.6,x1:x+2.6,z0:z-3.3,z1:z+3.3,h:2.8});
+  }
+  /* cerca perimetral com portão a oeste */
+  const fp=[],fr=[];
+  const fence=(ax,az,bx,bz,gateZ)=>{
+    const len=Math.hypot(bx-ax,bz-az),n=Math.max(1,Math.round(len/7)),ux=(bx-ax)/len,uz=(bz-az)/len;
+    for(let k=0;k<=n;k++){const x=ax+ux*len*k/n,z=az+uz*len*k/n;
+      if(gateZ!=null&&Math.abs(z-gateZ)<13)continue;
+      fp.push({p:[x,1.5,z],s:[.22,3,.22],c:0x555a50});}
+    for(const y of [.7,1.6,2.5]){
+      if(gateZ!=null){fr.push({p:[ax,y,(az+gateZ-13)/2],s:[.12,.1,Math.abs(gateZ-13-az)],c:0x9a9e8a},{p:[ax,y,(bz+gateZ+13)/2],s:[.12,.1,Math.abs(bz-(gateZ+13))],c:0x9a9e8a});}
+      else if(az===bz)fr.push({p:[(ax+bx)/2,y,az],s:[Math.abs(bx-ax),.1,.12],c:0x9a9e8a});
+      else fr.push({p:[ax,y,(az+bz)/2],s:[.12,.1,Math.abs(bz-az)],c:0x9a9e8a});
+    }
+    if(gateZ!=null){
+      solids.push({x0:ax-.35,x1:ax+.35,z0:az,z1:gateZ-13,h:3},{x0:ax-.35,x1:ax+.35,z0:gateZ+13,z1:bz,h:3});
+    }else if(az===bz)solids.push({x0:Math.min(ax,bx),x1:Math.max(ax,bx),z0:az-.35,z1:az+.35,h:3});
+    else solids.push({x0:ax-.35,x1:ax+.35,z0:Math.min(az,bz),z1:Math.max(az,bz),h:3});
+  };
+  fence(MIL.x0,MIL.z0,MIL.x1,MIL.z0);fence(MIL.x0,MIL.z1,MIL.x1,MIL.z1);
+  fence(MIL.x0,MIL.z0,MIL.x0,MIL.z1,MIL.gateZ);fence(MIL.x1,MIL.z0,MIL.x1,MIL.z1);
+  inst(mat(0xffffff),fp,false);inst(mat(0xffffff),fr,false);
+  /* placas de aviso */
+  rSign('FORT LOWLIAD',571,6.2,MIL.gateZ-11,Math.PI/2*3,16,3,0x1c1f18,0xd8d0a0);
+  rSign('ÁREA MILITAR RESTRITA · PROIBIDA A ENTRADA',571,3.4,MIL.gateZ-11,Math.PI/2*3,16,2.2,0xb8a02a,0x151515);
+  for(const [sx,sz,ry] of [[600,-330,0],[720,-300,0],[840,-300,Math.PI/2]])rSign('PROIBIDO PASSAR',sx,2.8,sz,ry,8,1.6,0xb8a02a,0x151515);
+}
+
+function spawnSoldier(x,z){
+  const o=spawnCop(x,z,0);o.hp=110;o.leave=-1e9;o.military=1;o.cd=rnd(.4,1.2);
+  scene.remove(o.mesh);
+  o.mesh=makeHuman({shirt:0x4a5a3a,pants:0x34402e,hat:4,skin:pick(SKIN)});
+  holdWeapon(o.mesh,'rifle');o.mesh.gun.visible=true;
+  MILB.soldiers.push(o);return o;
+}
+/* guarnição fixa do portão (criada no primeiro quadro, depois de main.js) */
+let milSpawned=false;
+function milInit(){
+  if(milSpawned)return;milSpawned=true;
+  spawnSoldier(576.5,MIL.gateZ-16);spawnSoldier(576.5,MIL.gateZ+16);spawnSoldier(586,MIL.gateZ+3);
+}
+/* resposta à invasão: soldados e viaturas militares */
+function milRespond(){
+  const n=Math.min(5,MILB.soldiers.filter(s=>cops.includes(s)&&!s.dead).length);
+  for(let i=n;i<6;i++)spawnSoldier(576,MIL.gateZ-6+i*3);
+  const c=spawnCar('truck',588,MIL.gateZ-4,Math.PI/2,'police',0x4a5a3a);
+  c.v=0;c.military=1;
+  const c2=spawnCar('truck',588,MIL.gateZ+4,-Math.PI/2,'police',0x4a5a3a);
+  c2.v=0;c2.military=1;MILB.cars.push(c,c2);
+}
+let milArmed=false;
+window.MILB=MILB;
+function milHook(dt){
+  if(!milSpawned)milInit();
+  if(!started||paused||(typeof CINE!=='undefined'&&CINE))return;
+  const inside=P.x>MIL.ix0&&P.x<MIL.ix1&&P.z>MIL.iz0&&P.z<MIL.iz1;
+  if(inside){
+    MILB.alarmT-=dt;
+    if(S.wanted<5&&MILB.alarmT<=0){
+      MILB.alarmT=2.5;applyCrime(5,'Invasão de área militar restrita');
+      say('ÁREA MILITAR RESTRITA! Você foi flagrado.');beep(900,.25,'square',.06);
+      if(!milArmed){milArmed=true;milRespond()}
+    }
+  }else if(!inside&&S.wanted>=5){/* mantém a resposta ativa enquanto procurado */}
+  if(S.wanted<3&&milArmed)milArmed=false;
+}
+if(typeof HOOKS!=='undefined')HOOKS.push(milHook);else window.addEventListener('load',()=>HOOKS.push(milHook));
+
+</script>
+<script>
+'use strict';
 /* ---------- grade de colisão ---------- */
 const GC=32,grid=new Map(),NONE=[];
 for(const q of solids){const i0=Math.floor((q.x0-3)/GC),i1=Math.floor((q.x1+3)/GC),j0=Math.floor((q.z0-3)/GC),j1=Math.floor((q.z1+3)/GC);
@@ -879,6 +1176,15 @@ const MAPR=2200,MS=.4,MB=document.createElement('canvas');MB.width=MB.height=MAP
   g.strokeStyle='#5a5a60';g.lineWidth=12*k;g.beginPath();coastPath.forEach((p,i)=>i?g.lineTo((p.x+o)*k,(p.z+o)*k):g.moveTo((p.x+o)*k,(p.z+o)*k));g.stroke();g.fillStyle='#2b2b33';for(const p of coastBuildings)g.fillRect((p.x-6+o)*k,(p.z-5+o)*k,12*k,10*k);
   g.fillStyle='#2b2b33';for(const f of foots)g.fillRect((f.x-f.w/2+o)*k,(f.z-f.d/2+o)*k,f.w*k,f.d*k);
   g.fillStyle='#7a7c82';g.fillRect((AP.x0+o)*k,(AP.z0+o)*k,(AP.x1-AP.x0)*k,(AP.z1-AP.z0)*k);g.fillStyle='#2e2e33';g.fillRect((-400+o)*k,(760+o)*k,700*k,40*k);
+  /* base militar Fort Lowliad, estrada de acesso e posto LowFuel */
+  g.fillStyle='#59654a';g.fillRect((MIL.x0+o)*k,(MIL.z0+o)*k,(MIL.x1-MIL.x0)*k,(MIL.z1-MIL.z0)*k);
+  g.strokeStyle='#3d4538';g.lineWidth=2;g.strokeRect((MIL.x0+o)*k,(MIL.z0+o)*k,(MIL.x1-MIL.x0)*k,(MIL.z1-MIL.z0)*k);
+  g.fillStyle='#3b3b40';g.fillRect((504+o)*k,(MIL.gateZ-6+o)*k,(MIL.x0-504)*k,12*k);
+  g.fillStyle='#2e2e33';g.fillRect((612+o)*k,(-475+o)*k,210*k,26*k);
+  g.fillStyle='#4f5a48';g.fillRect((632+o)*k,(-367+o)*k,46*k,34*k);g.fillRect((722+o)*k,(-367+o)*k,46*k,34*k);
+  g.fillStyle='#d8d0a0';g.font='bold 11px sans-serif';g.textAlign='center';g.fillText('FORT LOWLIAD',(717+o)*k,(-345+o)*k);
+  g.fillStyle='#f06a28';g.fillRect((-159+o)*k,(544+o)*k,34*k,24*k);g.fillStyle='#fff';g.font='bold 7px sans-serif';g.fillText('LOWFUEL',(-142+o)*k,(557+o)*k);
+  g.textAlign='left';
 })();
 /* ---------- ciclo dia/noite ---------- */
 const sky={d:new THREE.Color(0x8ec8ff),n:new THREE.Color(0x070b1c),o:new THREE.Color(0xff8a50),c:new THREE.Color(0x8ec8ff)};
@@ -894,6 +1200,94 @@ function setTime(min,px,pz){
   lampMat.color.lerpColors(lgray,lwarm,night);if(window.rwMat)window.rwMat.color.setRGB(.35+.65*night,.35+.6*night,.45+.4*night);
   return night;
 }
+
+</script>
+<script>
+'use strict';
+/* ---------- clima dinâmico: nuvens em movimento, chuva, neblina, relâmpagos e previsão ---------- */
+const WX={type:'clear',w:{clear:1,cloudy:0,rain:0,fog:0},dur:rnd(70,120),flash:0,nextFlash:5,wind:1};
+const WLABEL={clear:'Ensolarado',cloudy:'Nublado',rain:'Chuva',fog:'Neblina',snow:'Neve'};
+const WICON={clear:'☀️',cloudy:'☁️',rain:'🌧️',fog:'🌫️',snow:'❄️'};
+/* nuvens low-poly em InstancedMesh (1 draw call) */
+const CLD_N=42,cldData=[],cldMesh=(()=>{
+  const im=new THREE.InstancedMesh(BOX,new THREE.MeshLambertMaterial({color:0xffffff}),CLD_N);im.frustumCulled=false;im.castShadow=false;im.receiveShadow=false;
+  for(let i=0;i<CLD_N;i++){const g=i/3|0;cldData.push({x:rnd(-950,950)+(i%3)*14,y:rnd(125,185),z:rnd(-950,950),w:rnd(34,64),h:rnd(7,12),d:rnd(28,52),sp:rnd(3,6)});}
+  scene.add(im);return im;
+})();
+const _cm=new THREE.Matrix4();
+function cldTick(dt,px,pz){
+  for(let i=0;i<CLD_N;i++){const c=cldData[i];c.x+=c.sp*WX.wind*dt;if(c.x>px+980)c.x-=1960;if(c.x<px-980)c.x+=1960;if(c.z>pz+980)c.z-=1960;if(c.z<pz-980)c.z+=1960;
+    _cm.makeScale(c.w*(1+WX.w.cloudy*.25),c.h,c.d);_cm.setPosition(c.x,c.y+(WX.w.cloudy*18),c.z);cldMesh.setMatrixAt(i,_cm);}
+  cldMesh.instanceMatrix.needsUpdate=true;
+}
+/* chuva em partículas (Points) */
+const RAIN_N=1500,rainPos=new Float32Array(RAIN_N*3),rainGeo=new THREE.BufferGeometry();
+for(let i=0;i<RAIN_N;i++){rainPos[i*3]=rnd(-70,70);rainPos[i*3+1]=rnd(5,55);rainPos[i*3+2]=rnd(-70,70);}
+rainGeo.setAttribute('position',new THREE.BufferAttribute(rainPos,3));
+const rainMat=new THREE.PointsMaterial({color:0xa8c8f0,size:.32,transparent:true,opacity:0,depthWrite:false});
+const rainMesh=new THREE.Points(rainGeo,rainMat);rainMesh.frustumCulled=false;rainMesh.visible=false;scene.add(rainMesh);
+/* neblina: mantém base do fog definida pelos presets gráficos */
+let fogBaseN=null,fogBaseF=null,lastFogN=0,lastFogF=0;
+function weatherFog(){
+  const curN=scene.fog.near,curF=scene.fog.far;
+  if(curN!==lastFogN)fogBaseN=curN;if(curF!==lastFogF)fogBaseF=curF;
+  if(fogBaseN==null)return;
+  const f=WX.w.fog,r=WX.w.rain,c=WX.w.cloudy;
+  const n=Math.max(12,fogBaseN*(1-f*.55-r*.22-c*.08)),far=Math.max(100,fogBaseF*(1-f*.7-r*.38-c*.12));
+  scene.fog.near=n;scene.fog.far=far;lastFogN=n;lastFogF=far;
+}
+/* cores do céu/iluminação depois do ciclo dia/noite */
+const _setTimeW=setTime;
+setTime=function(min,px,pz){
+  const n=_setTimeW(min,px,pz);
+  const r=WX.w.rain,f=WX.w.fog,c=WX.w.cloudy,dim=Math.max(r*.38,f*.28,c*.16);
+  if(dim>0){sky.c.multiplyScalar(1-dim*.5);scene.fog.color.copy(sky.c)}
+  if(WX.flash>0){const k=Math.min(1,WX.flash/.16);sky.c.lerp(_whiteC,k*.75);scene.fog.color.copy(sky.c);hemi.intensity+=k*.85;sun.intensity+=k*.4}
+  weatherFog();
+  return n;
+};
+const _whiteC=new THREE.Color(0xffffff);
+function weatherTick(dt){
+  const px=(P.car||P).x,pz=(P.car||P).z;
+  WX.dur-=dt;
+  if(WX.dur<=0){
+    const r=Math.random();
+    WX.type=r<.34?'clear':r<.58?'cloudy':r<.84?'rain':'fog';
+    WX.dur=rnd(65,130);WX.wind=rnd(.7,1.5);
+    const msg={clear:'O tempo abriu.',cloudy:'O céu ficou nublado.',rain:'Começou a chover.',fog:'A neblina chegou à cidade.'}[WX.type];
+    if(typeof started!=='undefined'&&started&&typeof say==='function'&&(typeof panel==='undefined'||!panel)&&(typeof CINE==='undefined'||!CINE))say(msg);
+  }
+  for(const k in WX.w){const tgt=WX.type===k?1:0;WX.w[k]+=(tgt-WX.w[k])*Math.min(1,dt*.35)}
+  if(WX.w.rain>.15){WX.nextFlash-=dt;if(WX.nextFlash<=0){WX.flash=.18;WX.nextFlash=rnd(5,15);if((typeof night!=='undefined')&&night>.2&&typeof nb==='function')setTimeout(()=>nb(1.2,.12,120,.4),40)}}
+  if(WX.flash>0)WX.flash=Math.max(0,WX.flash-dt);
+  cldTick(dt,px,pz);
+  const rw=WX.w.rain;
+  rainMesh.visible=rw>.03;
+  if(rainMesh.visible){
+    rainMat.opacity=rw*.75;rainMesh.position.set(px,0,pz);
+    for(let i=0;i<RAIN_N;i++){const o=i*3;rainPos[o+1]-=(38+WX.wind*6)*dt;rainPos[o]+=WX.wind*2.2*dt;
+      if(rainPos[o+1]<6){rainPos[o]=rnd(-75,75);rainPos[o+2]=rnd(-75,75);rainPos[o+1]=rnd(40,60)}else if(rainPos[o]>75)rainPos[o]-=150;}
+    rainGeo.attributes.position.needsUpdate=true;
+  }
+  weatherFog();
+}
+const _uwW=updWorld;
+updWorld=function(dt){_uwW(dt);weatherTick(dt)};
+function weatherTemp(){
+  const n=(typeof night==='number')?night:0,t=(typeof tod==='number')?tod:480;
+  return Math.round(24-7*n-6*WX.w.rain-2*WX.w.cloudy-3*WX.w.fog+3*Math.sin(t/1439*Math.PI*2));
+}
+function weatherForecast(){
+  const day=Math.floor(((typeof tod==='number')?tod:0)/1440),r=mulberry(777+day*31),types=['clear','clear','cloudy','rain','fog'],out=[];
+  for(let i=0;i<5;i++){
+    const ty=i===0?WX.type:types[r()*types.length|0];
+    const hi=Math.round(26+r()*6-(ty==='rain'?5:ty==='cloudy'||ty==='fog'?2:0)),lo=Math.round(hi-rnd(7,11));
+    out.push({d:i,type:ty,label:WLABEL[ty],icon:WICON[ty],hi,lo});
+  }
+  return out;
+}
+window.WEATHER={get type(){return WX.type},get label(){return WLABEL[WX.type]},get icon(){return WICON[WX.type]},get temp(){return weatherTemp()},get wind(){return Math.round(WX.wind*12)},get rain(){return WX.w.rain},get fog(){return WX.w.fog},forecast:weatherForecast,WLABEL,WICON};
+window.WX=WX;
 
 </script>
 <script>
@@ -1370,6 +1764,8 @@ function updCar(c,dt){
       if(!blk)for(const o of peds){if(o.dead)continue;const rx=o.x-c.x,rz=o.z-c.z,f=rx*l.dx+rz*l.dz,s=-rx*l.dz+rz*l.dx;if(f>0&&f<7&&Math.abs(s)<1.8){blk=1;break}}
       if(!blk&&!P.car){const rx=P.x-c.x,rz=P.z-c.z,f=rx*l.dx+rz*l.dz,s=-rx*l.dz+rz*l.dx;if(f>0&&f<7&&Math.abs(s)<1.8)blk=1}
     }else c.ghost-=dt;
+    /* semáforo sincronizado: para ao aproximar do cruzamento com sinal vermelho/amarelo */
+    if(!blk&&!c.fugitive&&typeof lightStops==='function'&&lightStops(l.dx,l.dz)&&(l.len-c.u*l.len)<8)blk=1;
     const prevSp=c.sp;c.sp+=((blk?0:(c.fugitive?22:13))-c.sp)*Math.min(1,3*dt);
     c.brake=c.sp<prevSp-.4;
     if(blk&&c.sp<.5){if((c.stuck+=dt)>5){c.ghost=3;c.stuck=0}}else c.stuck=0;
@@ -1654,7 +2050,7 @@ function updHUD(){
   const m=Math.floor(tod)%1440;setT('clock','Dia '+(Math.floor(tod/1440)+1)+' · '+String(m/60|0).padStart(2,'0')+':'+String(m%60).padStart(2,'0'));{const q=P.car||P;setT('street',streetAt(q.x,q.z))}setT('pbadge',(unread.gram+unread.zap)||'');$('pbadge').style.display=(unread.gram+unread.zap)?'block':'none';
   $('hp').style.width=clamp(S.hp,0,100)+'%';
   const W=WEAPONS[S.cur];setH('wpn',IC(W.melee?'fist':'gun')+W.n+(W.melee?'':' · '+S.ammo[S.cur]));
-  const v=$('veh');if(P.car){v.style.display='block';setH('veh',IC('car')+Math.round(Math.abs(P.car.v)*3.6)+' km/h · Casco '+Math.max(0,Math.round(P.car.hp))+(P.car.t.plane?' · Alt '+Math.round(P.car.y-Math.max(0,gh(P.car.x,P.car.z)))+' m · Motor '+Math.round((P.car.thr||0)*100)+'%':''))}else v.style.display='none';
+  const v=$('veh');if(P.car){v.style.display='block';setH('veh',IC('car')+Math.round(Math.abs(P.car.v)*3.6)+' km/h · Casco '+Math.max(0,Math.round(P.car.hp))+(P.car.t.plane?' · Alt '+Math.round(P.car.y-Math.max(0,gh(P.car.x,P.car.z)))+' m · VS '+((P.car.vy||0)>=0?'+':'')+Math.round(P.car.vy||0)+' m/s · Motor '+Math.round((P.car.thr||0)*100)+'% · Trem '+((P.car.gearUp||0)>.5?'recolhido':'baixado'):''))}else v.style.display='none';
   $('cross').style.display=(fp||(!P.car&&!WEAPONS[S.cur].melee))?'block':'none';
   const me=$('mission');
   if(M){const p=stagePos(),s=M.stages[M.i];me.style.display='block';me.innerHTML=`<b>${M.title}</b><br>${s.t} · ${Math.round(Math.hypot(p.x-P.x,p.z-P.z))} m · ${Math.max(0,M.time|0)}s · $${M.reward}`}else me.style.display='none';
@@ -2756,6 +3152,148 @@ HOOKS.push(dt=>{
 </script>
 <script>
 'use strict';
+/* ---------- aviação: aeronaves no pátio, tráfego aéreo NPC, trem retrátil e câmera de asa ---------- */
+/* --- aeronaves estáticas no pátio do aeroporto + caminhões de bagagem --- */
+{
+  const B=mkBuf();
+  const AB=(w,h,d,c,x,y,z)=>addBox(B,x,y,z,w,h,d,c,8,8);
+  /* jato comercial estacionado */
+  {
+    const cx=-62,cz=688;
+    AB(2.6,2.6,30,0xf2f2f6,cx,4.0,cz);AB(2.2,2.0,3.2,0xf2f2f6,cx,3.9,cz+16.2);AB(1.9,1.7,2,0x2f6fd0,cx,3.9,cz+17.8);
+    AB(.4,4.4,3.4,0xf2f2f6,cx,6.6,cz-14.6);AB(12,.4,3,0xf2f2f6,cx,7.0,cz-14.6);
+    AB(30,.45,4.6,0xe8e8ee,cx,3.6,cz-.4);AB(30,.2,1.2,0x2f6fd0,cx,3.85,cz-.4);
+    AB(8,.45,2.6,0xe8e8ee,cx,3.6,cz-12.6);
+    for(const sx of [-12,-6,6,12])AB(1.5,1.4,3.4,0x3a3f4a,cx,3.0,cz+.4+sx*0+0),AB(1.5,1.4,3.4,0x2a2e36,cx+sx,2.9,cz+1.0);
+    for(const sx of [-3.4,3.4])AB(1.2,1.2,4,0x151515,cx+sx,1.4,cz+9);
+    AB(1.6,1.6,1.6,0x151515,cx,1.2,cz-11.4);
+    /* faixa de bagagem */
+    AB(2.4,1.6,1.2,0x777c84,cx+2.6,1.0,cz+13.4);
+  }
+  /* jato executivo */
+  {
+    const cx=-136,cz=686;
+    AB(1.9,1.9,14,0xffffff,cx,3.0,cz);AB(1.6,1.5,2.4,0xffffff,cx,2.9,cz+8);AB(1.2,1.1,1.2,0x15171c,cx,2.9,cz+9);
+    AB(15,.35,3.2,0xffffff,cx,2.8,cz-.3);AB(15,.18,.8,0xd02030,cx,2.95,cz-.3);
+    AB(.3,3.2,2.2,0xffffff,cx,4.8,cz-6.8);AB(6,.3,1.6,0xffffff,cx,6.2,cz-6.8);
+    for(const sx of [-1.6,1.6])AB(.9,.9,2.2,0x2a2e36,cx+sx,3.3,cz-6.4);
+    for(const sx of [-1,1])for(const pz of [4.2,-4])AB(.7,.7,1.6,0x151515,cx+sx*.9,1.1,cz+pz);
+  }
+  /* caminhões de bagagem */
+  for(const [x,z] of [[-22,662],[6,668],[-100,678]]){
+    AB(2,1.5,2,0xe0c040,x,1.4,z+1.4);AB(1.7,.7,1.2,0x334,x,1.9,z+1.8);
+    AB(2.2,.35,3.2,0x9a9ea6,x,1.05,z-.8);for(const sx of [-.9,.9])AB(.4,.6,.6,0x151515,x+sx,.5,z+1.3);
+  }
+  bufMesh(B,imat,true);
+  solids.push({x0:-78,x1:-46,z0:684,z1:692,h:7},{x0:-144,x1:-128,z0:683,z1:689,h:5});
+}
+
+/* --- modelos de aeronaves NPC --- */
+const aviRed=new THREE.MeshBasicMaterial({color:0xff3030}),aviGreen=new THREE.MeshBasicMaterial({color:0x30ff60}),aviWhite=new THREE.MeshBasicMaterial({color:0xffffff});
+function aviPart(list,parent){const B=mkBuf();for(const q of list)addBox(B,q[4],q[5],q[6],q[0],q[1],q[2],q[3],4,4);const m=new THREE.Mesh(bufGeo(B),hmat);m.castShadow=!mobile;parent.add(m);return m}
+function makeNPCPlane(kind){
+  const g=new THREE.Group();g.rotation.order='YXZ';const K=[],W=[],C=[],R=[],G=[];
+  const A=(w,h,d,c,x,y,z)=>K.push([w,h,d,c,x,y,z]);
+  if(kind==='airliner'){
+    A(2.6,2.6,30,0xf4f4f8,0,2,0);A(2.4,2.2,3.4,0xf4f4f8,0,1.9,16.6);A(1.9,1.6,1.4,0x2f6fd0,0,1.9,16.6);
+    K.push([30,.45,4.8,0xe8e8ee,0,1.2,-.4],[30,.18,1.2,0x2f6fd0,0,1.45,-.4],[9,.45,2.6,0xe8e8ee,0,1.4,-12.8]);
+    A(.4,4.6,3.6,0xf4f4f8,0,4.8,-14.8);A(10,.4,2.8,0xf4f4f8,0,5.1,-14.8);
+    A(.9,.9,3.2,0x8a94a8,-6.5,.6,1.8);A(.9,.9,3.2,0x8a94a8,6.5,.6,1.8);A(.9,.9,3.2,0x8a94a8,-12.5,.6,1.8);A(.9,.9,3.2,0x8a94a8,12.5,.6,1.8);
+    W.push([1.2,.7,2.6,0x9fc8ee,-1,2.6,14.4],[1.2,.4,2.6,0x9fc8ee,1,2.3,16.4],[1.2,.4,2.6,0x9fc8ee,-1,2.3,16.4]);
+  }else if(kind==='cargo'){
+    A(3.6,3.6,32,0xd8d2b8,0,2.6,0);A(3.0,2.6,4,0xd8d2b8,0,2.2,17.6);
+    K.push([38,.5,5.4,0xc8c2a8,0,5.2,-1],[38,.22,1.4,0xb8a02a,0,5.5,-1],[11,.5,3,0xc8c2a8,0,5.2,-14.2]);
+    A(.5,5.4,3.6,0xd8d2b8,0,8.0,-15.4);A(11,.5,3.2,0xd8d2b8,0,8.6,-15.4);
+    for(const sx of [-14,-7,7,14])A(1.2,1.2,4,0x5a6050,sx,4.4,1.2);
+    W.push([1.2,.8,2.4,0x9fc8ee,1.0,3.4,16.6]);
+  }else{
+    A(1.9,1.9,14,0xffffff,0,2.4,0);A(1.5,1.4,2.2,0xffffff,0,2.3,8);A(1.1,1,1,0x15171c,0,2.3,8.8);
+    K.push([15,.35,3.2,0xffffff,0,2.2,-.3],[15,.18,.8,0xd02030,0,2.35,-.3],[6,.3,1.6,0xffffff,0,5.0,-6.6]);
+    A(.3,3.0,2.2,0xffffff,0,3.8,-6.8);A(.9,.9,2,0x8a8ea0,-1.6,2.7,-6.2);A(.9,.9,2,0x8a8ea0,1.6,2.7,-6.2);
+    W.push([1.0,.6,2.4,0x9fc8ee,0,3.0,6.4],[1.0,.6,2.4,0x9fc8ee,-1,3.0,5.0],[1.0,.6,2.4,0x9fc8ee,1,3.0,5.0]);
+  }
+  aviPart(K,g);
+  if(W.length)aviPart(W,g);
+  const tip=(mt,x,y,z)=>{const m=new THREE.Mesh(BOX,mt);m.scale.set(.5,.5,.5);m.position.set(x,y,z);g.add(m);return m};
+  R.push(tip(aviRed,-8,2.2,0),tip(aviRed,0,6,-15));G.push(tip(aviGreen,8,2.2,0));C.push(tip(aviWhite,0,4.2,2),tip(aviWhite,0,4.2,-15));
+  g.lights={r:R,g:G,w:C};
+  scene.add(g);return g;
+}
+function makeTVHeli(){
+  const g=new THREE.Group();const K=[[2.4,2,4.6,0x2f6fd0,0,1.8,0],[.5,.5,4.4,0x2f6fd0,0,2.2,-4.2],[.16,1.4,.16,0x2f6fd0,0,3,-6],[2.2,1.2,1.8,0x9fd0ee,0,2.4,1.6],[.12,1.1,.12,0x2a2e36,0,3.1,0],[.25,.25,3.2,0x2a2e36,-1,1,-.4],[.25,.25,3.2,0x2a2e36,1,1,-.4]];
+  aviPart(K,g);
+  const r1=new THREE.Mesh(BOX,mat(0x222222));r1.scale.set(11,.09,.55);r1.position.set(0,3.9,0);g.add(r1);
+  const r2=new THREE.Mesh(BOX,mat(0x222222));r2.scale.set(.55,.09,11);r2.position.set(0,3.9,0);g.add(r2);
+  g.rot=[r1,r2];
+  const lamp=new THREE.Mesh(BOX,aviRed);lamp.scale.set(.4,.4,.4);lamp.position.set(0,1.2,2.4);g.add(lamp);
+  scene.add(g);return g;
+}
+/* --- tráfego aéreo NPC --- */
+const NPC_AIR=[
+  {kind:'airliner',mesh:makeNPCPlane('airliner'),mode:'ellipse',cx:-120,cz:80,rx:760,rz:440,alt:128,w:.038,ph:0},
+  {kind:'cargo',mesh:makeNPCPlane('cargo'),mode:'line',x0:-1500,z0:-420,x1:1150,z1:620,alt:148,sp:52,s:0},
+  {kind:'biz',mesh:makeNPCPlane('biz'),mode:'ellipse',cx:150,cz:-60,rx:520,rz:300,alt:172,w:-.055,ph:2.1},
+  {kind:'heli',mesh:makeTVHeli(),mode:'ellipse',cx:0,cz:0,rx:230,rz:190,alt:96,w:.085,ph:0}
+];
+for(const a of NPC_AIR){
+  if(a.mode==='line'){const dx=a.x1-a.x0,dz=a.z1-a.z0;a.len=Math.hypot(dx,dz);a.ux=dx/a.len;a.uz=dz/a.len}
+}
+function aviTick(dt){
+  const strobe=(performance.now()%1300)<95;
+  for(const a of NPC_AIR){
+    const g=a.mesh;let x,z,y=a.alt,roll=0;
+    if(a.mode==='ellipse'){
+      a.ph+=a.w*dt;
+      const dx=-Math.sin(a.ph)*a.rx*Math.sign(a.w),dz=Math.cos(a.ph)*a.rz*Math.sign(a.w);
+      x=a.cx+Math.cos(a.ph)*a.rx;z=a.cz+Math.sin(a.ph)*a.rz;
+      g.rotation.set(-.03,a.w>0?Math.atan2(dx,dz):Math.atan2(dx,dz),-Math.sign(a.w)*.16);roll=0;
+      if(a.kind==='heli'){g.rotation.set(0,a.ph*Math.sign(a.w)+Math.PI,0);for(const r of g.rot)r.rotation.y+=dt*26;y=a.alt+Math.sin(a.ph*3)*4}
+      else y=a.alt+Math.sin(a.ph*2.3)*3;
+    }else{
+      a.s+=a.sp*dt;const total=a.len*2;if(a.s>total)a.s-=total;
+      if(a.s<a.len){x=a.x0+a.ux*a.s;z=a.z0+a.uz*a.s;g.rotation.set(-.02,Math.atan2(a.ux,a.uz),0)}
+      else{const s=a.s-a.len;x=a.x1-a.ux*s;z=a.z1-a.uz*s;g.rotation.set(-.02,Math.atan2(-a.ux,-a.uz),0)}
+    }
+    g.position.set(x,y,z);
+    if(g.lights){
+      for(const l of g.lights.w)l.visible=strobe;
+      for(const l of g.lights.r)l.visible=Math.sin(performance.now()/420+a.ph)>.2;
+      for(const l of g.lights.g)l.visible=true;
+    }
+  }
+}
+
+/* --- trem de pouso retrátil e câmera de asa no avião do jogador --- */
+function gearTick(dt){
+  const c=P.car;if(!c||!c.t.plane||!c.mesh||!c.mesh.wheels||!c.mesh.wheels.length)return;
+  const m=c.mesh;if(!m._g0)m._g0=m.wheels.map(w=>({x:w.position.x,y:w.position.y,z:w.position.z}));
+  const alt=c.y-Math.max(0,gh(c.x,c.z)),want=alt>7?1:0;
+  c.gearUp=(c.gearUp||0)+(want-(c.gearUp||0))*Math.min(1,dt*2.2);
+  const k=clamp(c.gearUp,0,1);
+  m.wheels.forEach((w,i)=>{const o=m._g0[i];w.position.set(o.x*(1-k*.72),o.y+k*.26,o.z-k*.1);w.rotation.z=k*Math.PI*.5;w.scale.setScalar(Math.max(.06,1-k*.95));w.visible=k<.97});
+}
+const _uwAvi=updWorld;
+updWorld=function(dt){_uwAvi(dt);aviTick(dt);gearTick(dt)};
+const _ucAvi=updCam;
+updCam=function(dt){
+  _ucAvi(dt);
+  const c=P.car;
+  if(started&&c&&c.t.plane&&!c.dead&&c.camMode===1&&!fp){
+    const h=c.h,sx=Math.sin(h),cz=Math.cos(h),rx=Math.cos(h),rz=-Math.sin(h);
+    camera.position.set(c.x+rx*3.4+sx*.6,c.y+1.5,c.z+rz*3.4+cz*.6);
+    camera.lookAt(c.x+sx*25,c.y+1.0,c.z+cz*25);
+  }
+};
+addEventListener('keydown',e=>{
+  if(e.code!=='KeyC'||!started||paused||(typeof CINE!=='undefined'&&CINE))return;
+  const c=P.car;if(!c||!c.t.plane||c.dead)return;
+  c.camMode=c.camMode?0:1;say(c.camMode?'Câmera: asa do avião':'Câmera: padrão');
+});
+window.NPC_AIR=NPC_AIR;
+
+</script>
+<script>
+'use strict';
 /* ===== INTERFACE: tela inicial, menu de pausa com mapa, tela cheia, botões contextuais, celular ===== */
 window.VOL=1;window.VOICE=true;
 try{const a=JSON.parse(localStorage.getItem('lpc.audio')||'null');if(a){if(Number.isFinite(a.volume))VOL=Math.max(0,Math.min(1,a.volume));if(typeof a.voice==='boolean')VOICE=a.voice}}catch(_){}
@@ -2818,7 +3356,7 @@ function pauseBody(t){
     <h3>Tela</h3><button data-pa="fs">Tela cheia</button>`;
   }
   if(t==='help'){
-    return `<div class="dim" style="line-height:1.7"><b>Andar</b> WASD · <b>Correr</b> Shift · <b>Pular</b> Espaço · <b>Câmera</b> mouse · <b>V</b> 1ª pessoa<br><b>Atirar</b> clique · <b>Roda de armas</b> segure Q · <b>Colete</b> B · <b>Lanche</b> H<br><b>Veículo</b> E · <b>Buzina</b> G · <b>Moto</b>: Espaço dá grau · <b>Avião</b>: W/S motor, Espaço sobe, Shift desce<br><b>Celular</b> P · <b>Mapa/Pausa</b> M, Tab, Esc ou toque no minimapa<br><b>Interagir</b> F (lojas, bancos, missões)<br><br>Dica: longe demais da ilha pelo mar, avião ou barco, o motor falha e há tubarões.</div>`;
+    return `<div class="dim" style="line-height:1.7"><b>Andar</b> WASD · <b>Correr</b> Shift · <b>Pular</b> Espaço · <b>Câmera</b> mouse · <b>V</b> 1ª pessoa<br><b>Atirar</b> clique · <b>Roda de armas</b> segure Q · <b>Colete</b> B · <b>Lanche</b> H<br><b>Veículo</b> E · <b>Buzina</b> G · <b>Moto</b>: Espaço dá grau · <b>Avião</b>: W/S motor, Espaço sobe, Shift desce, C troca a câmera (padrão/asa)<br><b>Celular</b> P · <b>Mapa/Pausa</b> M, Tab, Esc ou toque no minimapa<br><b>Interagir</b> F (lojas, bancos, missões)<br><br>Dica: longe demais da ilha pelo mar, avião ou barco, o motor falha e há tubarões.<br>A base militar Fort Lowliad, a nordeste da cidade, é área restrita: entrar gera 5 estrelas de procurado.</div>`;
   }
   if(t==='secrets'){
     return `<div class="dim">Segredos encontrados: ${S.eggs.length}/6 · Peças da nave: ${S.parts.length}/8</div>`+Object.entries(EGGS).map(([k,n])=>`<div class="row"><span>${S.eggs.includes(k)?n:'???'}</span><b>${S.eggs.includes(k)?'✓':'?'}</b></div>`).join('')+'<div class="dim" style="margin-top:8px">Explore a ilha, as montanhas, o mar e a cidade em diferentes horários.</div>';
@@ -3109,6 +3647,109 @@ function svcInit(){for(const cid of['seguro','mec']){const t=thread(cid);if(!t.m
 let webPage=null,liSel=null,liQ='',wasWeb=false,feedShown=6;
 const spark=s=>{const mn=Math.min(...s.h),mx=Math.max(...s.h),sc=mx-mn||1;return`<svg width="80" height="26" viewBox="0 0 80 26"><polyline fill="none" stroke="${s.p>=s.h[0]?'#16c784':'#ea3943'}" stroke-width="1.6" points="${s.h.map((v,i)=>(i/(s.h.length-1||1)*80).toFixed(1)+','+(24-(v-mn)/sc*22).toFixed(1)).join(' ')}"/></svg>`};
 const SITES={bolsa:['lowstreet.lc/mercado','LowStreet','#16c784'],li:['lifeinvader.lc','Life Invader','#4a7aff'],seg:['lowmotors.lc/seguros','Low Motors','#2f8fff'],cars:['lowcars.lc/ofertas','Lowcars','#e0902a']};
+/* ---------- novos sites fictícios com integração real ao jogo ---------- */
+S.props=S.props||[];S.ads=S.ads||[];S.prefs=S.prefs||{};S.tx=S.tx||[];S.rentDay=(typeof S.rentDay==='number')?S.rentDay:Math.floor((typeof tod!=='undefined'?tod:0)/1440);
+Object.assign(SITES,{
+  news:['lowcitynews.lc','LowCity News','#c0392b'],weather:['tempo.lc','Tempo Low','#2f8fff'],
+  realty:['lowlar.lc','LowLar Imóveis','#7a5af5'],classificados:['classificados.lc','Classificados','#e0902a'],
+  travel:['lowtrip.lc','LowTrip','#0aa6a6'],bank:['bancolow.lc','Banco Low Online','#2fa860'],
+  tech:['lowtech.lc','LowTech','#5a5ad0'],comedy:['zuera.lc','Zuera LowCity','#e052b0'],corp:['lowcorp.lc','LowCorp','#44506a']
+});
+const REALTY=[
+  {id:'kit',n:'Kitnet na Orla',d:'Perto da praia · ideal para começar',p:45000,rent:220,ico:'🏠'},
+  {id:'apto',n:'Apartamento no Centro',d:'2 quartos · vista para a avenida',p:85000,rent:420,ico:'🏢'},
+  {id:'casa',n:'Casa na Bela Vista',d:'3 quartos · quintal e garagem',p:160000,rent:780,ico:'🏡'},
+  {id:'sitio',n:'Sítio na Serra Lowliad',d:'Ar puro · a 2 km da cidade',p:240000,rent:900,ico:'🌄'},
+  {id:'cobertura',n:'Cobertura Low Tower',d:'Cobertura com piscina e vista 360º',p:420000,rent:2100,ico:'🏙️'}
+];
+const ADS=[
+  {id:'old',n:'Sedan Antigo 2015',d:'Roda bem, precisa de um trato',p:700,act:'car'},
+  {id:'hatch',n:'Compacto econômico',d:'Único dono, bem cuidado',p:1100,act:'car'},
+  {id:'med',n:'Kit médico',d:'Novo, lacrado',p:80,act:'med'},
+  {id:'snack',n:'Mochila de lanches',d:'5 lanches variados',p:55,act:'snack'},
+  {id:'vest',n:'Colete Médio',d:'Pouco uso',p:520,act:'vest'}
+];
+const TRIPS=[
+  {id:'northvale',n:'Northvale — Ilha de Gelo',d:'Passagem para a ilha nevada: você desembarca perto da estação',p:300},
+  {id:'airport',n:'Tour no Aeroporto de Low City',d:'Leva você até o pátio do aeroporto',p:80},
+  {id:'marina',n:'Passeio na Marina',d:'Leva você até a Marina Porto Azul',p:60}
+];
+const TECHS=[
+  {id:'pro',n:'Lowphone Pro',d:'Borda dourada e acabamento premium no celular',p:1200},
+  {id:'wp_ocean',n:'Papel de parede: Oceano',d:'Fundo azul do mar de Low City',p:60},
+  {id:'wp_sunset',n:'Papel de parede: Pôr do sol',d:'Fundo quente para a tela do celular',p:60},
+  {id:'wp_neon',n:'Papel de parede: Neon',d:'Fundo roxo com luzes neon',p:60}
+];
+const WPS={wp_ocean:'linear-gradient(160deg,#0a3a6a,#1f78b4 55%,#9fd0f0)',wp_sunset:'linear-gradient(160deg,#3a1430,#c0502a 55%,#ffb060)',wp_neon:'linear-gradient(160deg,#140a2a,#5a1a8a 55%,#e040b0)'};
+function applyPhoneLook(){const ph=$('phone');if(!ph)return;ph.classList.toggle('pro',!!S.prefs.pro);ph.style.background=WPS[S.prefs.wp]||''}
+function addTx(t,a){S.tx.unshift({t,a,day:Math.floor((typeof tod!=='undefined'?tod:0)/1440)+1,h:clockStr()});if(S.tx.length>20)S.tx.pop()}
+function buyProp(id){
+  const q=REALTY.find(r=>r.id===id);if(!q||S.props.includes(id))return;
+  if(!pay(q.p))return;S.props.push(id);toast('Imóvel comprado: '+q.n+' (+'+money(q.rent)+'/dia)');beep(700,.2,'triangle',.07);save();
+}
+function buyAd(id){
+  const a=ADS.find(x=>x.id===id);if(!a||S.ads.includes(id))return;
+  if(a.act==='vest'&&S.vests.length>=5){say('Mochila cheia (máx. 5 coletes)');return}
+  if(!pay(a.p))return;
+  if(a.act==='car'){const p=deliverPos(id);spawnOwned(newEntry(id),p.x,p.z,p.h);toast(a.n+' entregue perto de você!')}
+  else if(a.act==='med'){S.med++}
+  else if(a.act==='snack'){for(const sn of SNACKS)S.bag[sn[0]]=(S.bag[sn[0]]||0)+1}
+  else if(a.act==='vest'){S.vests.push(1)}
+  S.ads.push(id);beep(650,.15,'triangle',.06);save();
+}
+function buyTrip(id){
+  const t=TRIPS.find(x=>x.id===id);if(!t)return;
+  if(P.car){say('Saia do veículo para viajar');return}
+  if(!pay(t.p))return;
+  let ok=false;
+  if(id==='northvale'){P.x=NV.x-14;P.z=NV.z+14;ok=true}
+  else if(id==='airport'){P.x=-22;P.z=676;ok=true}
+  else if(typeof MARINA!=='undefined'){P.x=MARINA.x-6;P.z=MARINA.z+2;ok=true}
+  if(ok){pushOut(P,.5);P.y=Math.max(gh(P.x,P.z),SEA);P.vy=0;closePanel();toast('Boa viagem! '+t.n);beep(600,.18,'triangle',.07)}
+}
+function bankAct(op,amt){
+  const v=amt==='all'?null:+amt;let a=0;
+  if(op==='dep'){a=amt==='all'?S.money:Math.min(v,S.money);if(a<=0)return;S.money-=a;S.bank+=a;addTx('Depósito',a)}
+  else{a=amt==='all'?S.bank:Math.min(v,S.bank);if(a<=0)return;S.bank-=a;S.money+=a;addTx('Saque',-a)}
+  beep(600,.08,'triangle',.05);save();
+}
+function buyTech(id){
+  const t=TECHS.find(x=>x.id===id);if(!t)return;
+  if(id==='pro'&&S.prefs.pro){say('Você já tem o Lowphone Pro');return}
+  if(id.indexOf('wp_')===0&&S.prefs.wp===id){say('Este papel de parede já está ativo');return}
+  if(!pay(t.p))return;
+  if(id==='pro')S.prefs.pro=1;else S.prefs.wp=id;
+  applyPhoneLook();toast(t.n+' instalado!');beep(700,.15,'triangle',.06);save();
+}
+const JOKES=[
+  'Por que o policial de Low City nunca fica perdido? Porque ele sempre segue o GPS do procurado.',
+  'Qual é o carro mais rápido de Low City? O Sedan Antigo com o tanque vazio e a polícia atrás.',
+  'Notícia de última hora: o trânsito da Av. Diagonal Norte decidiu morar no mesmo lugar.',
+  'Minha dieta começa amanhã. Igual ao meu novo jogo.',
+  'O Banco Low cobra taxa até para o ar-condicionado da agência.',
+  'Cuidado ao entrar em Fort Lowliad: eles dão 5 estrelas de avaliação (e de procurado).',
+  'Lowgram: a única rede onde todo mundo tem a vida perfeita e ninguém sabe estacionar.',
+  'Chefe do Tião: "Relaxa, é rapidinho". Três horas depois...'
+];
+let jokeIdx=Math.random()*100%JOKES.length|0;
+function jokeHTML(){
+  const extra=[];
+  if(typeof WEATHER!=='undefined')extra.push('Previsão do tempo: '+WEATHER.label+', '+WEATHER.temp+'°C. Recomendação: sair de casa na fé.');
+  if(S.wanted>=5)extra.push('Com 5 estrelas de procurado, o melhor app de transporte de Low City é o seu próprio tênis.');
+  if(S.garage&&S.garage.length)extra.push('Você tem '+S.garage.length+' veículo(s) na garagem. Ela agradece.');
+  const all=JOKES.concat(extra);
+  return all[((jokeIdx%all.length)+all.length)%all.length];
+}
+HOOKS.push(()=>{
+  const day=Math.floor(tod/1440);
+  if(typeof S.rentDay!=='number')S.rentDay=day;
+  if(day>S.rentDay){
+    const days=Math.min(7,day-S.rentDay);let total=0;
+    for(const id of S.props){const q=REALTY.find(r=>r.id===id);if(q)total+=q.rent*days}
+    if(total>0){S.bank+=total;addTx('Aluguel de imóveis',total);toast('Aluguéis recebidos: +'+money(total)+' no Banco Low')}
+    S.rentDay=day;save();
+  }
+});
 function bust(c,p){const g=c.getContext('2d');g.fillStyle='#223';g.fillRect(0,0,72,72);g.fillStyle=hex(p.shirt);g.fillRect(14,52,44,20);g.fillStyle=hex(p.skin);g.beginPath();g.arc(36,34,18,0,7);g.fill();g.fillStyle=hex(p.hair);if(p.hs!==2)g.fillRect(18,14,36,10);if(p.hs===1){g.fillRect(16,20,6,30);g.fillRect(50,20,6,30)}g.fillStyle='#222';g.fillRect(28,32,4,4);g.fillRect(40,32,4,4);g.fillRect(31,43,10,2)}
 function pageHTML(){
   if(!webPage)return `<div class="sp"><div class="logo">Lowgle</div><div class="sbox">Pesquisar na web ou digitar endereço</div><div class="tiles">${Object.entries(SITES).map(([k,v])=>`<button class="tile" data-w="site:${k}"><i style="background:${v[2]}">${v[1][0]}</i><span>${v[1]}</span></button>`).join('')}</div></div>`;
@@ -3136,6 +3777,40 @@ function pageHTML(){
     <h3>Seus veículos</h3>${S.garage.length?S.garage.map(e=>`<div class="row2"><span>${CARS[e.id].n} · ${e.plate}</span><small>${e.tracker?'rastreador ✓':'sem rastreador'} · ${e.ins?'seguro ✓':'sem seguro'} · ${e.status==='ok'?'ok':e.status==='wreck'?'destruído':'perdido'}</small></div>`).join(''):'<div class="dim">Nenhum veículo registrado.</div>'}
     <div class="news">Para contratar ou recuperar um veículo, fale com a seguradora pelo Lowzap.<br><button data-w="open:zap:seguro" class="primary">Abrir conversa</button></div>`;
   if(webPage==='cars')return `<div class="hero"><div><h1>Lowcars</h1><small>Entrega no seu local (+15%)</small></div></div><div class="grid2">${Object.entries(CARS).map(([k,c])=>`<div class="sc car"><div class="cimg" style="background:${hex(c.c)}"><svg class="ic"><use href="#i-car"/></svg></div><b>${c.n}</b><small>${Math.round(c.max*3.6)} km/h · casco ${c.hp}</small><button data-w="carbuy:${k}">${money(Math.round(c.price*1.15))}</button></div>`).join('')}</div>`;
+  if(webPage==='news'){
+    const hl=[];
+    if(S.wanted>=3)hl.push('Cidade em alerta: foragido com '+S.wanted+' estrela(s) é procurado pela polícia');
+    if(typeof EV!=='undefined'&&EV)hl.push(EV.type==='chase'?'Perseguição policial em andamento nas ruas de Low City':'Assalto a loja mobiliza a polícia');
+    if(typeof WEATHER!=='undefined')hl.push('Tempo em Low City: '+WEATHER.icon+' '+WEATHER.label+', '+WEATHER.temp+'°C');
+    for(const n of NEWS.slice(0,5))hl.push(n.t);
+    hl.push('Fort Lowliad reforça a segurança após novas tentativas de invasão','Northvale abre a temporada de neve para turistas','Low Motors anuncia carros elétricos para o ano que vem','Moradores reclamam do trânsito na Av. Diagonal Norte');
+    return `<div class="hero nhero"><div><h1>LowCity News</h1><small>As notícias da ilha, atualizadas em tempo real</small></div><div><small>Dia ${Math.floor(tod/1440)+1}</small><br><b>${clockStr()}</b></div></div>
+    <div class="lead"><b>${hl[0]}</b><small>Última hora · ${clockStr()}</small></div>
+    ${hl.slice(1).map(t=>`<div class="news"><small>${clockStr()} · Dia ${Math.floor(tod/1440)+1}</small><br>${t}</div>`).join('')}`;
+  }
+  if(webPage==='weather'){
+    if(typeof WEATHER==='undefined')return '<div class="dim">Sem dados de clima.</div>';
+    const w=WEATHER,fc=w.forecast();
+    return `<div class="whero"><div><small>Tempo agora em Low City</small><h1>${w.icon} ${w.temp}°C</h1><b>${w.label}</b><br><small>Vento ${w.wind} km/h${w.type==='rain'?' · leve o guarda-chuva':w.type==='fog'?' · visibilidade reduzida':''}</small></div></div>
+    <h3>Próximos dias</h3><div class="wgrid">${fc.map(d=>`<div class="wday"><small>${d.d===0?'Hoje':d.d===1?'Amanhã':'Dia +'+d.d}</small><b>${d.icon}</b><span>${d.hi}° / ${d.lo}°</span><small>${d.label}</small></div>`).join('')}</div>
+    <div class="news">Em Northvale, a ilha nevada, o tempo segue frio com neve.</div>`;
+  }
+  if(webPage==='realty'){
+    return `<div class="hero lhero"><div><h1>LowLar Imóveis</h1><small>Realize o sonho da casa própria em Low City</small></div><div><small>Seu dinheiro</small><b>${money(S.money)}</b></div></div>
+    <h3>Seus imóveis (aluguel diário)</h3>${S.props.length?S.props.map(id=>{const q=REALTY.find(r=>r.id===id);return `<div class="row2"><span>${q.ico} ${q.n}</span><b>+${money(q.rent)}/dia</b></div>`}).join(''):'<div class="dim">Nenhum imóvel ainda.</div>'}
+    <h3>À venda</h3><div class="grid2">${REALTY.map(q=>{const has=S.props.includes(q.id);return `<div class="sc prop"><div class="pico">${q.ico}</div><b>${q.n}</b><small>${q.d}</small><small>Aluguel: +${money(q.rent)}/dia</small><button data-w="buyprop:${q.id}" ${has?'disabled style="opacity:.5"':''}>${has?'Comprado':money(q.p)}</button></div>`}).join('')}</div>`;
+  }
+  if(webPage==='classificados')return `<div class="hero chero"><div><h1>Classificados LowCity</h1><small>Compre e venda com os vizinhos</small></div></div><div class="grid2">${ADS.map(a=>{const got=S.ads.includes(a.id);return `<div class="sc ad"><small>${a.d}</small><b>${a.n}</b><button data-w="buyad:${a.id}" ${got?'disabled style="opacity:.5"':''}>${got?'Comprado':money(a.p)}</button></div>`}).join('')}</div>`;
+  if(webPage==='travel')return `<div class="hero thero"><div><h1>LowTrip</h1><small>Passagens e passeios pela ilha</small></div><div><small>Saldo</small><b>${money(S.money)}</b></div></div><div class="grid2">${TRIPS.map(t=>`<div class="sc trip"><div class="pico">✈️</div><b>${t.n}</b><small>${t.d}</small><button data-w="gobuy:${t.id}">${money(t.p)}</button></div>`).join('')}</div>`;
+  if(webPage==='bank'){
+    return `<div class="hero bhero"><div><small>Conta corrente · Banco Low</small><h1>${money(S.bank)}</h1></div><div><small>Dinheiro em mãos</small><b>${money(S.money)}</b></div></div>
+    <h3>Depositar</h3>${[100,500,'all'].map(v=>`<button data-w="bk:dep:${v}">${v==='all'?'Tudo':money(v)}</button>`).join(' ')}
+    <h3>Sacar</h3>${[100,500,'all'].map(v=>`<button data-w="bk:wd:${v}">${v==='all'?'Tudo':money(v)}</button>`).join(' ')}
+    <h3>Extrato</h3>${S.tx.length?S.tx.map(e=>`<div class="row2"><span>${e.t}<br><small>Dia ${e.day} · ${e.h}</small></span><b style="color:${e.a>=0?'#16c784':'#ea3943'}">${e.a>=0?'+':''}${money(Math.abs(e.a))}</b></div>`).join(''):'<div class="dim">Sem movimentos ainda.</div>'}`;
+  }
+  if(webPage==='tech')return `<div class="hero xhero"><div><h1>LowTech</h1><small>Celulares, acessórios e personalização</small></div><div><small>Saldo</small><b>${money(S.money)}</b></div></div><div class="grid2">${TECHS.map(t=>{const has=t.id==='pro'?S.prefs.pro:S.prefs.wp===t.id;return `<div class="sc tech"><b>${t.n}</b><small>${t.d}</small><button data-w="tech:${t.id}" ${has?'disabled style="opacity:.5"':''}>${has?'Instalado':money(t.p)}</button></div>`}).join('')}</div>`;
+  if(webPage==='comedy')return `<div class="hero zhero"><div><h1>Zuera LowCity</h1><small>Memes e piadas para passar o tempo</small></div></div><div class="joke">${jokeHTML()}</div><button data-w="joke" class="primary">Gerar outra piada 😂</button>`;
+  if(webPage==='corp')return `<div class="hero ohero"><div><h1>LowCorp</h1><small>O grupo que move a economia de Low City</small></div></div><div class="news">A LowCorp reúne as maiores empresas da ilha: alimentos, bancos, montadoras, seguros e tecnologia. Acompanhe o desempenho de cada uma na bolsa LowStreet.</div><div class="grid2">${STOCKS.map(x=>`<div class="sc corp"><b>${x.n}</b><small>${x.id} · ${money(Math.round(x.p*100)/100)}</small><button data-w="site:bolsa">Ver na bolsa</button></div>`).join('')}</div>`;
   return '';
 }
 function browserHTML(){
@@ -3187,7 +3862,7 @@ renderPhone=function(){
     h+=`<h2 class="zp">${c.n}</h2><div class="chat" id="chat">`+t.msgs.map(m=>`<div class="b ${m.f}">${m.t}</div>`).join('')+(t.typing?'<div class="b n typing">digitando…</div>':'')+'</div><div class="opts">'+(t.opts&&!t.typing?t.opts.map((o,i)=>`<button data-o="${i}">${o.t}</button>`).join(''):'')+'</div>';
   }
   h+='</div>'+(web?'':'<div class="ph-nav"><button data-p="back">Voltar</button><button data-p="home">Início</button><button data-p="close">Fechar</button></div>');
-  ph.innerHTML=h;const ch=$('chat');if(ch)ch.scrollTop=ch.scrollHeight;
+  ph.innerHTML=h;applyPhoneLook();const ch=$('chat');if(ch)ch.scrollTop=ch.scrollHeight;
   document.querySelectorAll('#phone canvas.av2').forEach(c=>bust(c,ROSTER[+c.dataset.av]));
   if(phoneApp==='gram')paintFeed();else if(typeof stopFeed==='function')stopFeed();
 };
@@ -3211,6 +3886,12 @@ $('phone').addEventListener('click',e=>{
     else if(a[0]==='li'){if(a[1]==='search'){const i=$('liq');liQ=i?i.value:''}else liSel=+a[2]}
     else if(a[0]==='mech'){const en=S.garage.find(x=>String(x.k)===a[1]);if(en)callMechanic(en)}
     else if(a[0]==='carbuy'){const id=a[1],pr=Math.round(CARS[id].price*1.15);if(pay(pr)){const en=newEntry(id);toast('Pedido confirmado. Entrega em instantes...');setTimeout(()=>deliverNear(en),6000);save()}}
+    else if(a[0]==='buyprop')buyProp(a[1]);
+    else if(a[0]==='buyad')buyAd(a[1]);
+    else if(a[0]==='gobuy')buyTrip(a[1]);
+    else if(a[0]==='bk')bankAct(a[1],a[2]);
+    else if(a[0]==='tech')buyTech(a[1]);
+    else if(a[0]==='joke')jokeIdx++;
     else if(a[0]==='like'){const idx=+a[1],q=POSTS[idx];if(q){q.liked=!q.liked;b.classList.toggle('on',!!q.liked);const lk=document.querySelector(`#phone .likes[data-likes="${idx}"]`);if(lk)lk.textContent=(q.likes+Math.floor((tod-q.t)*q.rate)+(q.liked?1:0))+' curtidas'}return}
     else if(a[0]==='open'){phoneApp='zap';phoneChat=a[2];svcMenu(a[2])}
   }
@@ -3902,7 +4583,8 @@ window.extraSave=function(){
     threads:THREADS.filter(t=>t.cid!=='seguro'&&t.cid!=='mec').map(t=>({cid:t.cid,msgs:t.msgs.slice(-25),unread:t.unread})),
     posts:POSTS.slice(0,8).map(q=>({...q})),prices:Object.fromEntries(STOCKS.map(x=>[x.id,x.p])),
     dead:ROSTER.filter(q=>q.dead).map(q=>({id:q.id,day:q.day,where:q.where,cause:q.cause})),
-    atms:ATMOBJS.map(a=>a.cd?'1':'0').join(''),cams:CAMOBJS.map(c=>c.dead?'1':'0').join(''),unread:{gram:unread.gram,zap:unread.zap}};
+    atms:ATMOBJS.map(a=>a.cd?'1':'0').join(''),cams:CAMOBJS.map(c=>c.dead?'1':'0').join(''),unread:{gram:unread.gram,zap:unread.zap},
+    props:S.props||[],ads:S.ads||[],prefs:S.prefs||{},tx:S.tx||[],rentDay:S.rentDay};
 };
 (function restore(){
   try{

@@ -5,7 +5,8 @@ window.extraSave=function(){
     threads:THREADS.filter(t=>t.cid!=='seguro'&&t.cid!=='mec').map(t=>({cid:t.cid,msgs:t.msgs.slice(-25),unread:t.unread})),
     posts:POSTS.slice(0,8).map(q=>({...q})),prices:Object.fromEntries(STOCKS.map(x=>[x.id,x.p])),
     dead:ROSTER.filter(q=>q.dead).map(q=>({id:q.id,day:q.day,where:q.where,cause:q.cause})),
-    atms:ATMOBJS.map(a=>a.cd?'1':'0').join(''),cams:CAMOBJS.map(c=>c.dead?'1':'0').join(''),unread:{gram:unread.gram,zap:unread.zap}};
+    atms:ATMOBJS.map(a=>a.cd?'1':'0').join(''),cams:CAMOBJS.map(c=>c.dead?'1':'0').join(''),unread:{gram:unread.gram,zap:unread.zap},
+    props:S.props||[],ads:S.ads||[],prefs:S.prefs||{},tx:S.tx||[],rentDay:S.rentDay};
 };
 (function restore(){
   try{

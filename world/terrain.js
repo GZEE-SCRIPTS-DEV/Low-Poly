@@ -6,9 +6,13 @@ function vnoise(x,y){const i=Math.floor(x),j=Math.floor(y),fx=x-i,fy=y-j,u=fx*fx
 function fbm(x,y){let a=.5,t=0,f=1;for(let k=0;k<4;k++){t+=a*vnoise(x*f,y*f);f*=2;a*=.5}return t/.9375}
 const sstep=(a,b,x)=>{const t=Math.max(0,Math.min(1,(x-a)/(b-a)));return t*t*(3-2*t)};
 const islandR=a=>1060+110*(vnoise(a*1.7+3,7)-.5)*2+60*Math.sin(a*3+1);
+const MIL={x0:572,x1:862,z0:-508,z1:-192,gateZ:-350,ix0:584,ix1:850,iz0:-498,iz1:-202};
 function flatW(x,z){
   const dx=Math.max(AP.x0-x,0,x-AP.x1),dz=Math.max(AP.z0-z,0,z-AP.z1);let w=1-sstep(0,80,Math.hypot(dx,dz));
   if(z>HALF-20&&z<AP.z0+20)w=Math.max(w,1-sstep(10,40,Math.abs(x-HWX)));
+  /* planalto da base militar a nordeste + estrada de acesso */
+  const dmx=Math.max(MIL.x0-x,0,x-MIL.x1),dmz=Math.max(MIL.z0-z,0,z-MIL.z1);w=Math.max(w,1-sstep(0,78,Math.hypot(dmx,dmz)));
+  if(x>HALF-14&&x<MIL.x0+16)w=Math.max(w,1-sstep(10,36,Math.abs(z-MIL.gateZ)));
   return w;
 }
 function terrainH(x,z){

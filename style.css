@@ -253,3 +253,27 @@ body.cine #phonebtn{display:none}
 .feedend{text-align:center;padding:10px 0 4px;font-size:12px;opacity:.65}
 #creditsBox{line-height:1.9;text-align:center}
 #creditsBox b{color:#ffd23f}
+
+/* ---------- novos sites do celular: notícias, clima, imóveis, classificados, viagens, banco, eletrônicos, humor e institucional ---------- */
+#phone.pro{border-color:#ffd23f!important;box-shadow:0 0 0 2px #8a6a10,0 0 26px #ffd23f55}
+.th-news{background:#f6f1ea!important}.th-weather{background:#eef5ff!important}.th-realty{background:#f3f0ff!important}
+.th-classificados{background:#fbf4ec!important}.th-travel{background:#eefafa!important}.th-bank{background:#f0f7f2!important}
+.th-tech{background:#f1f1fb!important}.th-comedy{background:#fdf0f7!important}.th-corp{background:#eef0f4!important}
+.nhero{background:linear-gradient(135deg,#c0392b,#6a1810)!important}
+.lead{background:#fff;border-left:5px solid #c0392b;border-radius:10px;padding:10px 12px;margin:8px 0;display:flex;flex-direction:column;gap:3px;box-shadow:0 1px 4px #0002}
+.whero{background:linear-gradient(135deg,#2f8fff,#1a3f8a);color:#fff;border-radius:14px;padding:16px;margin-bottom:12px}
+.whero h1{margin:4px 0!important;font-size:30px!important}.whero small,.whero b{color:#e8f2ff!important}
+.wgrid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.wday{background:#fff;border-radius:12px;padding:8px 4px;text-align:center;display:flex;flex-direction:column;gap:2px;box-shadow:0 1px 4px #0002;font-size:11px}
+.wday b{font-size:18px}
+.lhero{background:linear-gradient(135deg,#7a5af5,#2d1a7a)!important}
+.pico{font-size:28px}
+.chero{background:linear-gradient(135deg,#e0902a,#8a4a10)!important}
+.thero{background:linear-gradient(135deg,#0aa6a6,#065a5a)!important}
+.bhero{background:linear-gradient(135deg,#2fa860,#0e5a30)!important}
+.xhero{background:linear-gradient(135deg,#5a5ad0,#2a2a70)!important}
+.zhero{background:linear-gradient(135deg,#e052b0,#7a145a)!important}
+.ohero{background:linear-gradient(135deg,#44506a,#1a2236)!important}
+.joke{background:#fff;border-radius:14px;padding:18px;font-size:15px;line-height:1.5;margin-bottom:10px;box-shadow:0 2px 8px #0002;border-left:6px solid #e052b0}
+.sc button:disabled{cursor:default;opacity:.5}
+.tile i{width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:18px}

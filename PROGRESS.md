@@ -94,3 +94,20 @@ Index autossuficiente com scripts e CSS incorporados; módulos originais preserv
 - Base militar com 5 estrelas e perseguição aérea/terrestre.
 - Sites adicionais do navegador (loja de veículos, imobiliária, notícias, clima, banco, classificados, viagens, eletrônicos) — o navegador existente foi preservado.
 - Interiores detalhados, abertura/fechamento de portas de veículos, testes em mobile real.
+
+## Etapa 14 — Reconstrução do mundo, trânsito, clima, aviação, base militar e sites
+### Concluído
+- Mapa/terreno: platô e estrada de acesso à base militar a nordeste (x 572..862, z -508..-192) e área plana do posto LowFuel na rodovia do aeroporto.
+- Ruas (world/roads.js): rotatórias em cruzamentos largos, semáforos sincronizados (ciclo de 16 s com verde/amarelo/vermelho), trânsito que para no vermelho e no amarelo (main.js `updCar`), placas com texto (`rSign`) e Posto LowFuel (cobertura, bombas, loja, ponto de interação).
+- Base militar Fort Lowliad (world/military.js): pátio, pista, 2 hangares, torre, torres de vigia, tanques de combustível, caças, cargueiro, helicóptero, 4 tanques de guerra, 3 caminhões, guarita, cerca com portão, placas e colisões; guarnição de 3 soldados; invasão da área restrita gera 5 estrelas e resposta com até 6 soldados e 2 viaturas militares. Desenhada no mapa e minimapa.
+- Clima dinâmico (world/weather.js): céu limpo/nublado/chuva/neblina com troca a cada 65–130 s, 42 nuvens low-poly em InstancedMesh, 1500 partículas de chuva, neblina que afeta o fog, relâmpagos com trovão à noite, temperatura, vento e previsão de 5 dias.
+- Aviação (world/aviation.js): aeronaves estáticas no pátio (jato comercial, jato executivo, caminhões de bagagem), 4 aeronaves NPC voando (jato comercial, cargueiro, jatinho e helicóptero de TV com rotores), trem de pouso retrátil no monomotor do jogador, câmera de asa (C) e HUD com velocidade vertical e estado do trem.
+- Celular/Navegador: 9 sites novos funcionais — LowCity News (manchetes dinâmicas do estado do jogo), Tempo Low (clima atual e previsão via WEATHER), LowLar Imóveis (compra de imóveis com aluguel diário creditado no banco), Classificados LowCity (carros entregues na hora, itens médicos, lanches e coletes), LowTrip (passagens que teleportam para Northvale, aeroporto ou marina), Banco Low Online (depósito, saque e extrato), LowTech (Lowphone Pro com borda dourada e papéis de parede no celular), Zuera LowCity (piadas com contexto do jogo) e LowCorp (empresas da bolsa). Novos dados salvos no localStorage.
+- Build: template.html e build.py atualizados (27 módulos; marcadores sincronizados); index-modular.html com a ordem nova.
+- Validado no navegador (desktop, WebGL): carregamento sem erros; compra de imóvel/veículo/upgrade, depósito, piada e viagem; save/restauração dos campos novos; invasão da base (5 estrelas, soldados e viaturas); clima chuva/neblina com neblina, chuva e retorno ao limpo; nuvens e 4 aeronaves NPC; avião do jogador com 3 rodas, trem recolhendo/baixando e câmera C; semáforos (ciclo g→y observado) e lightStops; todos os 13 sites renderizando.
+### Pendências (não feitas)
+- Interiores detalhados e exploração de interiores.
+- Abertura/fechamento de portas de veículos.
+- Faixas de pedestres e IA de pedestres avançada; mudança de faixa e rotas variadas de trânsito; mais pontes, túneis e viadutos; mundo curvo amplo.
+- Perseguição aérea militar; tráfego aéreo com pousos/decolagens.
+- Testes em mobile real.

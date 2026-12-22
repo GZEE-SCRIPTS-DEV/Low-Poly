@@ -3,6 +3,109 @@
 let webPage=null,liSel=null,liQ='',wasWeb=false,feedShown=6;
 const spark=s=>{const mn=Math.min(...s.h),mx=Math.max(...s.h),sc=mx-mn||1;return`<svg width="80" height="26" viewBox="0 0 80 26"><polyline fill="none" stroke="${s.p>=s.h[0]?'#16c784':'#ea3943'}" stroke-width="1.6" points="${s.h.map((v,i)=>(i/(s.h.length-1||1)*80).toFixed(1)+','+(24-(v-mn)/sc*22).toFixed(1)).join(' ')}"/></svg>`};
 const SITES={bolsa:['lowstreet.lc/mercado','LowStreet','#16c784'],li:['lifeinvader.lc','Life Invader','#4a7aff'],seg:['lowmotors.lc/seguros','Low Motors','#2f8fff'],cars:['lowcars.lc/ofertas','Lowcars','#e0902a']};
+/* ---------- novos sites fictícios com integração real ao jogo ---------- */
+S.props=S.props||[];S.ads=S.ads||[];S.prefs=S.prefs||{};S.tx=S.tx||[];S.rentDay=(typeof S.rentDay==='number')?S.rentDay:Math.floor((typeof tod!=='undefined'?tod:0)/1440);
+Object.assign(SITES,{
+  news:['lowcitynews.lc','LowCity News','#c0392b'],weather:['tempo.lc','Tempo Low','#2f8fff'],
+  realty:['lowlar.lc','LowLar Imóveis','#7a5af5'],classificados:['classificados.lc','Classificados','#e0902a'],
+  travel:['lowtrip.lc','LowTrip','#0aa6a6'],bank:['bancolow.lc','Banco Low Online','#2fa860'],
+  tech:['lowtech.lc','LowTech','#5a5ad0'],comedy:['zuera.lc','Zuera LowCity','#e052b0'],corp:['lowcorp.lc','LowCorp','#44506a']
+});
+const REALTY=[
+  {id:'kit',n:'Kitnet na Orla',d:'Perto da praia · ideal para começar',p:45000,rent:220,ico:'🏠'},
+  {id:'apto',n:'Apartamento no Centro',d:'2 quartos · vista para a avenida',p:85000,rent:420,ico:'🏢'},
+  {id:'casa',n:'Casa na Bela Vista',d:'3 quartos · quintal e garagem',p:160000,rent:780,ico:'🏡'},
+  {id:'sitio',n:'Sítio na Serra Lowliad',d:'Ar puro · a 2 km da cidade',p:240000,rent:900,ico:'🌄'},
+  {id:'cobertura',n:'Cobertura Low Tower',d:'Cobertura com piscina e vista 360º',p:420000,rent:2100,ico:'🏙️'}
+];
+const ADS=[
+  {id:'old',n:'Sedan Antigo 2015',d:'Roda bem, precisa de um trato',p:700,act:'car'},
+  {id:'hatch',n:'Compacto econômico',d:'Único dono, bem cuidado',p:1100,act:'car'},
+  {id:'med',n:'Kit médico',d:'Novo, lacrado',p:80,act:'med'},
+  {id:'snack',n:'Mochila de lanches',d:'5 lanches variados',p:55,act:'snack'},
+  {id:'vest',n:'Colete Médio',d:'Pouco uso',p:520,act:'vest'}
+];
+const TRIPS=[
+  {id:'northvale',n:'Northvale — Ilha de Gelo',d:'Passagem para a ilha nevada: você desembarca perto da estação',p:300},
+  {id:'airport',n:'Tour no Aeroporto de Low City',d:'Leva você até o pátio do aeroporto',p:80},
+  {id:'marina',n:'Passeio na Marina',d:'Leva você até a Marina Porto Azul',p:60}
+];
+const TECHS=[
+  {id:'pro',n:'Lowphone Pro',d:'Borda dourada e acabamento premium no celular',p:1200},
+  {id:'wp_ocean',n:'Papel de parede: Oceano',d:'Fundo azul do mar de Low City',p:60},
+  {id:'wp_sunset',n:'Papel de parede: Pôr do sol',d:'Fundo quente para a tela do celular',p:60},
+  {id:'wp_neon',n:'Papel de parede: Neon',d:'Fundo roxo com luzes neon',p:60}
+];
+const WPS={wp_ocean:'linear-gradient(160deg,#0a3a6a,#1f78b4 55%,#9fd0f0)',wp_sunset:'linear-gradient(160deg,#3a1430,#c0502a 55%,#ffb060)',wp_neon:'linear-gradient(160deg,#140a2a,#5a1a8a 55%,#e040b0)'};
+function applyPhoneLook(){const ph=$('phone');if(!ph)return;ph.classList.toggle('pro',!!S.prefs.pro);ph.style.background=WPS[S.prefs.wp]||''}
+function addTx(t,a){S.tx.unshift({t,a,day:Math.floor((typeof tod!=='undefined'?tod:0)/1440)+1,h:clockStr()});if(S.tx.length>20)S.tx.pop()}
+function buyProp(id){
+  const q=REALTY.find(r=>r.id===id);if(!q||S.props.includes(id))return;
+  if(!pay(q.p))return;S.props.push(id);toast('Imóvel comprado: '+q.n+' (+'+money(q.rent)+'/dia)');beep(700,.2,'triangle',.07);save();
+}
+function buyAd(id){
+  const a=ADS.find(x=>x.id===id);if(!a||S.ads.includes(id))return;
+  if(a.act==='vest'&&S.vests.length>=5){say('Mochila cheia (máx. 5 coletes)');return}
+  if(!pay(a.p))return;
+  if(a.act==='car'){const p=deliverPos(id);spawnOwned(newEntry(id),p.x,p.z,p.h);toast(a.n+' entregue perto de você!')}
+  else if(a.act==='med'){S.med++}
+  else if(a.act==='snack'){for(const sn of SNACKS)S.bag[sn[0]]=(S.bag[sn[0]]||0)+1}
+  else if(a.act==='vest'){S.vests.push(1)}
+  S.ads.push(id);beep(650,.15,'triangle',.06);save();
+}
+function buyTrip(id){
+  const t=TRIPS.find(x=>x.id===id);if(!t)return;
+  if(P.car){say('Saia do veículo para viajar');return}
+  if(!pay(t.p))return;
+  let ok=false;
+  if(id==='northvale'){P.x=NV.x-14;P.z=NV.z+14;ok=true}
+  else if(id==='airport'){P.x=-22;P.z=676;ok=true}
+  else if(typeof MARINA!=='undefined'){P.x=MARINA.x-6;P.z=MARINA.z+2;ok=true}
+  if(ok){pushOut(P,.5);P.y=Math.max(gh(P.x,P.z),SEA);P.vy=0;closePanel();toast('Boa viagem! '+t.n);beep(600,.18,'triangle',.07)}
+}
+function bankAct(op,amt){
+  const v=amt==='all'?null:+amt;let a=0;
+  if(op==='dep'){a=amt==='all'?S.money:Math.min(v,S.money);if(a<=0)return;S.money-=a;S.bank+=a;addTx('Depósito',a)}
+  else{a=amt==='all'?S.bank:Math.min(v,S.bank);if(a<=0)return;S.bank-=a;S.money+=a;addTx('Saque',-a)}
+  beep(600,.08,'triangle',.05);save();
+}
+function buyTech(id){
+  const t=TECHS.find(x=>x.id===id);if(!t)return;
+  if(id==='pro'&&S.prefs.pro){say('Você já tem o Lowphone Pro');return}
+  if(id.indexOf('wp_')===0&&S.prefs.wp===id){say('Este papel de parede já está ativo');return}
+  if(!pay(t.p))return;
+  if(id==='pro')S.prefs.pro=1;else S.prefs.wp=id;
+  applyPhoneLook();toast(t.n+' instalado!');beep(700,.15,'triangle',.06);save();
+}
+const JOKES=[
+  'Por que o policial de Low City nunca fica perdido? Porque ele sempre segue o GPS do procurado.',
+  'Qual é o carro mais rápido de Low City? O Sedan Antigo com o tanque vazio e a polícia atrás.',
+  'Notícia de última hora: o trânsito da Av. Diagonal Norte decidiu morar no mesmo lugar.',
+  'Minha dieta começa amanhã. Igual ao meu novo jogo.',
+  'O Banco Low cobra taxa até para o ar-condicionado da agência.',
+  'Cuidado ao entrar em Fort Lowliad: eles dão 5 estrelas de avaliação (e de procurado).',
+  'Lowgram: a única rede onde todo mundo tem a vida perfeita e ninguém sabe estacionar.',
+  'Chefe do Tião: "Relaxa, é rapidinho". Três horas depois...'
+];
+let jokeIdx=Math.random()*100%JOKES.length|0;
+function jokeHTML(){
+  const extra=[];
+  if(typeof WEATHER!=='undefined')extra.push('Previsão do tempo: '+WEATHER.label+', '+WEATHER.temp+'°C. Recomendação: sair de casa na fé.');
+  if(S.wanted>=5)extra.push('Com 5 estrelas de procurado, o melhor app de transporte de Low City é o seu próprio tênis.');
+  if(S.garage&&S.garage.length)extra.push('Você tem '+S.garage.length+' veículo(s) na garagem. Ela agradece.');
+  const all=JOKES.concat(extra);
+  return all[((jokeIdx%all.length)+all.length)%all.length];
+}
+HOOKS.push(()=>{
+  const day=Math.floor(tod/1440);
+  if(typeof S.rentDay!=='number')S.rentDay=day;
+  if(day>S.rentDay){
+    const days=Math.min(7,day-S.rentDay);let total=0;
+    for(const id of S.props){const q=REALTY.find(r=>r.id===id);if(q)total+=q.rent*days}
+    if(total>0){S.bank+=total;addTx('Aluguel de imóveis',total);toast('Aluguéis recebidos: +'+money(total)+' no Banco Low')}
+    S.rentDay=day;save();
+  }
+});
 function bust(c,p){const g=c.getContext('2d');g.fillStyle='#223';g.fillRect(0,0,72,72);g.fillStyle=hex(p.shirt);g.fillRect(14,52,44,20);g.fillStyle=hex(p.skin);g.beginPath();g.arc(36,34,18,0,7);g.fill();g.fillStyle=hex(p.hair);if(p.hs!==2)g.fillRect(18,14,36,10);if(p.hs===1){g.fillRect(16,20,6,30);g.fillRect(50,20,6,30)}g.fillStyle='#222';g.fillRect(28,32,4,4);g.fillRect(40,32,4,4);g.fillRect(31,43,10,2)}
 function pageHTML(){
   if(!webPage)return `<div class="sp"><div class="logo">Lowgle</div><div class="sbox">Pesquisar na web ou digitar endereço</div><div class="tiles">${Object.entries(SITES).map(([k,v])=>`<button class="tile" data-w="site:${k}"><i style="background:${v[2]}">${v[1][0]}</i><span>${v[1]}</span></button>`).join('')}</div></div>`;
@@ -30,6 +133,40 @@ function pageHTML(){
     <h3>Seus veículos</h3>${S.garage.length?S.garage.map(e=>`<div class="row2"><span>${CARS[e.id].n} · ${e.plate}</span><small>${e.tracker?'rastreador ✓':'sem rastreador'} · ${e.ins?'seguro ✓':'sem seguro'} · ${e.status==='ok'?'ok':e.status==='wreck'?'destruído':'perdido'}</small></div>`).join(''):'<div class="dim">Nenhum veículo registrado.</div>'}
     <div class="news">Para contratar ou recuperar um veículo, fale com a seguradora pelo Lowzap.<br><button data-w="open:zap:seguro" class="primary">Abrir conversa</button></div>`;
   if(webPage==='cars')return `<div class="hero"><div><h1>Lowcars</h1><small>Entrega no seu local (+15%)</small></div></div><div class="grid2">${Object.entries(CARS).map(([k,c])=>`<div class="sc car"><div class="cimg" style="background:${hex(c.c)}"><svg class="ic"><use href="#i-car"/></svg></div><b>${c.n}</b><small>${Math.round(c.max*3.6)} km/h · casco ${c.hp}</small><button data-w="carbuy:${k}">${money(Math.round(c.price*1.15))}</button></div>`).join('')}</div>`;
+  if(webPage==='news'){
+    const hl=[];
+    if(S.wanted>=3)hl.push('Cidade em alerta: foragido com '+S.wanted+' estrela(s) é procurado pela polícia');
+    if(typeof EV!=='undefined'&&EV)hl.push(EV.type==='chase'?'Perseguição policial em andamento nas ruas de Low City':'Assalto a loja mobiliza a polícia');
+    if(typeof WEATHER!=='undefined')hl.push('Tempo em Low City: '+WEATHER.icon+' '+WEATHER.label+', '+WEATHER.temp+'°C');
+    for(const n of NEWS.slice(0,5))hl.push(n.t);
+    hl.push('Fort Lowliad reforça a segurança após novas tentativas de invasão','Northvale abre a temporada de neve para turistas','Low Motors anuncia carros elétricos para o ano que vem','Moradores reclamam do trânsito na Av. Diagonal Norte');
+    return `<div class="hero nhero"><div><h1>LowCity News</h1><small>As notícias da ilha, atualizadas em tempo real</small></div><div><small>Dia ${Math.floor(tod/1440)+1}</small><br><b>${clockStr()}</b></div></div>
+    <div class="lead"><b>${hl[0]}</b><small>Última hora · ${clockStr()}</small></div>
+    ${hl.slice(1).map(t=>`<div class="news"><small>${clockStr()} · Dia ${Math.floor(tod/1440)+1}</small><br>${t}</div>`).join('')}`;
+  }
+  if(webPage==='weather'){
+    if(typeof WEATHER==='undefined')return '<div class="dim">Sem dados de clima.</div>';
+    const w=WEATHER,fc=w.forecast();
+    return `<div class="whero"><div><small>Tempo agora em Low City</small><h1>${w.icon} ${w.temp}°C</h1><b>${w.label}</b><br><small>Vento ${w.wind} km/h${w.type==='rain'?' · leve o guarda-chuva':w.type==='fog'?' · visibilidade reduzida':''}</small></div></div>
+    <h3>Próximos dias</h3><div class="wgrid">${fc.map(d=>`<div class="wday"><small>${d.d===0?'Hoje':d.d===1?'Amanhã':'Dia +'+d.d}</small><b>${d.icon}</b><span>${d.hi}° / ${d.lo}°</span><small>${d.label}</small></div>`).join('')}</div>
+    <div class="news">Em Northvale, a ilha nevada, o tempo segue frio com neve.</div>`;
+  }
+  if(webPage==='realty'){
+    return `<div class="hero lhero"><div><h1>LowLar Imóveis</h1><small>Realize o sonho da casa própria em Low City</small></div><div><small>Seu dinheiro</small><b>${money(S.money)}</b></div></div>
+    <h3>Seus imóveis (aluguel diário)</h3>${S.props.length?S.props.map(id=>{const q=REALTY.find(r=>r.id===id);return `<div class="row2"><span>${q.ico} ${q.n}</span><b>+${money(q.rent)}/dia</b></div>`}).join(''):'<div class="dim">Nenhum imóvel ainda.</div>'}
+    <h3>À venda</h3><div class="grid2">${REALTY.map(q=>{const has=S.props.includes(q.id);return `<div class="sc prop"><div class="pico">${q.ico}</div><b>${q.n}</b><small>${q.d}</small><small>Aluguel: +${money(q.rent)}/dia</small><button data-w="buyprop:${q.id}" ${has?'disabled style="opacity:.5"':''}>${has?'Comprado':money(q.p)}</button></div>`}).join('')}</div>`;
+  }
+  if(webPage==='classificados')return `<div class="hero chero"><div><h1>Classificados LowCity</h1><small>Compre e venda com os vizinhos</small></div></div><div class="grid2">${ADS.map(a=>{const got=S.ads.includes(a.id);return `<div class="sc ad"><small>${a.d}</small><b>${a.n}</b><button data-w="buyad:${a.id}" ${got?'disabled style="opacity:.5"':''}>${got?'Comprado':money(a.p)}</button></div>`}).join('')}</div>`;
+  if(webPage==='travel')return `<div class="hero thero"><div><h1>LowTrip</h1><small>Passagens e passeios pela ilha</small></div><div><small>Saldo</small><b>${money(S.money)}</b></div></div><div class="grid2">${TRIPS.map(t=>`<div class="sc trip"><div class="pico">✈️</div><b>${t.n}</b><small>${t.d}</small><button data-w="gobuy:${t.id}">${money(t.p)}</button></div>`).join('')}</div>`;
+  if(webPage==='bank'){
+    return `<div class="hero bhero"><div><small>Conta corrente · Banco Low</small><h1>${money(S.bank)}</h1></div><div><small>Dinheiro em mãos</small><b>${money(S.money)}</b></div></div>
+    <h3>Depositar</h3>${[100,500,'all'].map(v=>`<button data-w="bk:dep:${v}">${v==='all'?'Tudo':money(v)}</button>`).join(' ')}
+    <h3>Sacar</h3>${[100,500,'all'].map(v=>`<button data-w="bk:wd:${v}">${v==='all'?'Tudo':money(v)}</button>`).join(' ')}
+    <h3>Extrato</h3>${S.tx.length?S.tx.map(e=>`<div class="row2"><span>${e.t}<br><small>Dia ${e.day} · ${e.h}</small></span><b style="color:${e.a>=0?'#16c784':'#ea3943'}">${e.a>=0?'+':''}${money(Math.abs(e.a))}</b></div>`).join(''):'<div class="dim">Sem movimentos ainda.</div>'}`;
+  }
+  if(webPage==='tech')return `<div class="hero xhero"><div><h1>LowTech</h1><small>Celulares, acessórios e personalização</small></div><div><small>Saldo</small><b>${money(S.money)}</b></div></div><div class="grid2">${TECHS.map(t=>{const has=t.id==='pro'?S.prefs.pro:S.prefs.wp===t.id;return `<div class="sc tech"><b>${t.n}</b><small>${t.d}</small><button data-w="tech:${t.id}" ${has?'disabled style="opacity:.5"':''}>${has?'Instalado':money(t.p)}</button></div>`}).join('')}</div>`;
+  if(webPage==='comedy')return `<div class="hero zhero"><div><h1>Zuera LowCity</h1><small>Memes e piadas para passar o tempo</small></div></div><div class="joke">${jokeHTML()}</div><button data-w="joke" class="primary">Gerar outra piada 😂</button>`;
+  if(webPage==='corp')return `<div class="hero ohero"><div><h1>LowCorp</h1><small>O grupo que move a economia de Low City</small></div></div><div class="news">A LowCorp reúne as maiores empresas da ilha: alimentos, bancos, montadoras, seguros e tecnologia. Acompanhe o desempenho de cada uma na bolsa LowStreet.</div><div class="grid2">${STOCKS.map(x=>`<div class="sc corp"><b>${x.n}</b><small>${x.id} · ${money(Math.round(x.p*100)/100)}</small><button data-w="site:bolsa">Ver na bolsa</button></div>`).join('')}</div>`;
   return '';
 }
 function browserHTML(){
@@ -81,7 +218,7 @@ renderPhone=function(){
     h+=`<h2 class="zp">${c.n}</h2><div class="chat" id="chat">`+t.msgs.map(m=>`<div class="b ${m.f}">${m.t}</div>`).join('')+(t.typing?'<div class="b n typing">digitando…</div>':'')+'</div><div class="opts">'+(t.opts&&!t.typing?t.opts.map((o,i)=>`<button data-o="${i}">${o.t}</button>`).join(''):'')+'</div>';
   }
   h+='</div>'+(web?'':'<div class="ph-nav"><button data-p="back">Voltar</button><button data-p="home">Início</button><button data-p="close">Fechar</button></div>');
-  ph.innerHTML=h;const ch=$('chat');if(ch)ch.scrollTop=ch.scrollHeight;
+  ph.innerHTML=h;applyPhoneLook();const ch=$('chat');if(ch)ch.scrollTop=ch.scrollHeight;
   document.querySelectorAll('#phone canvas.av2').forEach(c=>bust(c,ROSTER[+c.dataset.av]));
   if(phoneApp==='gram')paintFeed();else if(typeof stopFeed==='function')stopFeed();
 };
@@ -105,6 +242,12 @@ $('phone').addEventListener('click',e=>{
     else if(a[0]==='li'){if(a[1]==='search'){const i=$('liq');liQ=i?i.value:''}else liSel=+a[2]}
     else if(a[0]==='mech'){const en=S.garage.find(x=>String(x.k)===a[1]);if(en)callMechanic(en)}
     else if(a[0]==='carbuy'){const id=a[1],pr=Math.round(CARS[id].price*1.15);if(pay(pr)){const en=newEntry(id);toast('Pedido confirmado. Entrega em instantes...');setTimeout(()=>deliverNear(en),6000);save()}}
+    else if(a[0]==='buyprop')buyProp(a[1]);
+    else if(a[0]==='buyad')buyAd(a[1]);
+    else if(a[0]==='gobuy')buyTrip(a[1]);
+    else if(a[0]==='bk')bankAct(a[1],a[2]);
+    else if(a[0]==='tech')buyTech(a[1]);
+    else if(a[0]==='joke')jokeIdx++;
     else if(a[0]==='like'){const idx=+a[1],q=POSTS[idx];if(q){q.liked=!q.liked;b.classList.toggle('on',!!q.liked);const lk=document.querySelector(`#phone .likes[data-likes="${idx}"]`);if(lk)lk.textContent=(q.likes+Math.floor((tod-q.t)*q.rate)+(q.liked?1:0))+' curtidas'}return}
     else if(a[0]==='open'){phoneApp='zap';phoneChat=a[2];svcMenu(a[2])}
   }

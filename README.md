@@ -8,6 +8,8 @@ Jogo de mundo aberto em low poly, em desenvolvimento contínuo. Consulte PROGRES
 
 ## Controles
 - WASD/setas: mover; mouse: câmera; E: interagir; F: Veículo/Entrar-sair; J: trocar de personagem; G: celular; M: mapa; Enter/Esc/Espaço/clique: pular cutscene.
+- Avião: W/S motor, Espaço sobe, Shift desce, C troca a câmera (padrão/asa).
+- Celular: Lowgram, Lowzap, Navegador (13 sites: LowStreet, Life Invader, Low Motors Seguros, Lowcars, LowCity News, Tempo Low, LowLar Imóveis, Classificados, LowTrip, Banco Low, LowTech, Zuera LowCity, LowCorp) e Mecânico.
 
 ## Créditos
 - GzeeScriptsDev — Desenvolvedor geral

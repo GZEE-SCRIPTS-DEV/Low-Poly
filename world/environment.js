@@ -30,6 +30,15 @@ const MAPR=2200,MS=.4,MB=document.createElement('canvas');MB.width=MB.height=MAP
   g.strokeStyle='#5a5a60';g.lineWidth=12*k;g.beginPath();coastPath.forEach((p,i)=>i?g.lineTo((p.x+o)*k,(p.z+o)*k):g.moveTo((p.x+o)*k,(p.z+o)*k));g.stroke();g.fillStyle='#2b2b33';for(const p of coastBuildings)g.fillRect((p.x-6+o)*k,(p.z-5+o)*k,12*k,10*k);
   g.fillStyle='#2b2b33';for(const f of foots)g.fillRect((f.x-f.w/2+o)*k,(f.z-f.d/2+o)*k,f.w*k,f.d*k);
   g.fillStyle='#7a7c82';g.fillRect((AP.x0+o)*k,(AP.z0+o)*k,(AP.x1-AP.x0)*k,(AP.z1-AP.z0)*k);g.fillStyle='#2e2e33';g.fillRect((-400+o)*k,(760+o)*k,700*k,40*k);
+  /* base militar Fort Lowliad, estrada de acesso e posto LowFuel */
+  g.fillStyle='#59654a';g.fillRect((MIL.x0+o)*k,(MIL.z0+o)*k,(MIL.x1-MIL.x0)*k,(MIL.z1-MIL.z0)*k);
+  g.strokeStyle='#3d4538';g.lineWidth=2;g.strokeRect((MIL.x0+o)*k,(MIL.z0+o)*k,(MIL.x1-MIL.x0)*k,(MIL.z1-MIL.z0)*k);
+  g.fillStyle='#3b3b40';g.fillRect((504+o)*k,(MIL.gateZ-6+o)*k,(MIL.x0-504)*k,12*k);
+  g.fillStyle='#2e2e33';g.fillRect((612+o)*k,(-475+o)*k,210*k,26*k);
+  g.fillStyle='#4f5a48';g.fillRect((632+o)*k,(-367+o)*k,46*k,34*k);g.fillRect((722+o)*k,(-367+o)*k,46*k,34*k);
+  g.fillStyle='#d8d0a0';g.font='bold 11px sans-serif';g.textAlign='center';g.fillText('FORT LOWLIAD',(717+o)*k,(-345+o)*k);
+  g.fillStyle='#f06a28';g.fillRect((-159+o)*k,(544+o)*k,34*k,24*k);g.fillStyle='#fff';g.font='bold 7px sans-serif';g.fillText('LOWFUEL',(-142+o)*k,(557+o)*k);
+  g.textAlign='left';
 })();
 /* ---------- ciclo dia/noite ---------- */
 const sky={d:new THREE.Color(0x8ec8ff),n:new THREE.Color(0x070b1c),o:new THREE.Color(0xff8a50),c:new THREE.Color(0x8ec8ff)};

@@ -471,6 +471,8 @@ function updCar(c,dt){
       if(!blk)for(const o of peds){if(o.dead)continue;const rx=o.x-c.x,rz=o.z-c.z,f=rx*l.dx+rz*l.dz,s=-rx*l.dz+rz*l.dx;if(f>0&&f<7&&Math.abs(s)<1.8){blk=1;break}}
       if(!blk&&!P.car){const rx=P.x-c.x,rz=P.z-c.z,f=rx*l.dx+rz*l.dz,s=-rx*l.dz+rz*l.dx;if(f>0&&f<7&&Math.abs(s)<1.8)blk=1}
     }else c.ghost-=dt;
+    /* semáforo sincronizado: para ao aproximar do cruzamento com sinal vermelho/amarelo */
+    if(!blk&&!c.fugitive&&typeof lightStops==='function'&&lightStops(l.dx,l.dz)&&(l.len-c.u*l.len)<8)blk=1;
     const prevSp=c.sp;c.sp+=((blk?0:(c.fugitive?22:13))-c.sp)*Math.min(1,3*dt);
     c.brake=c.sp<prevSp-.4;
     if(blk&&c.sp<.5){if((c.stuck+=dt)>5){c.ghost=3;c.stuck=0}}else c.stuck=0;
@@ -755,7 +757,7 @@ function updHUD(){
   const m=Math.floor(tod)%1440;setT('clock','Dia '+(Math.floor(tod/1440)+1)+' · '+String(m/60|0).padStart(2,'0')+':'+String(m%60).padStart(2,'0'));{const q=P.car||P;setT('street',streetAt(q.x,q.z))}setT('pbadge',(unread.gram+unread.zap)||'');$('pbadge').style.display=(unread.gram+unread.zap)?'block':'none';
   $('hp').style.width=clamp(S.hp,0,100)+'%';
   const W=WEAPONS[S.cur];setH('wpn',IC(W.melee?'fist':'gun')+W.n+(W.melee?'':' · '+S.ammo[S.cur]));
-  const v=$('veh');if(P.car){v.style.display='block';setH('veh',IC('car')+Math.round(Math.abs(P.car.v)*3.6)+' km/h · Casco '+Math.max(0,Math.round(P.car.hp))+(P.car.t.plane?' · Alt '+Math.round(P.car.y-Math.max(0,gh(P.car.x,P.car.z)))+' m · Motor '+Math.round((P.car.thr||0)*100)+'%':''))}else v.style.display='none';
+  const v=$('veh');if(P.car){v.style.display='block';setH('veh',IC('car')+Math.round(Math.abs(P.car.v)*3.6)+' km/h · Casco '+Math.max(0,Math.round(P.car.hp))+(P.car.t.plane?' · Alt '+Math.round(P.car.y-Math.max(0,gh(P.car.x,P.car.z)))+' m · VS '+((P.car.vy||0)>=0?'+':'')+Math.round(P.car.vy||0)+' m/s · Motor '+Math.round((P.car.thr||0)*100)+'% · Trem '+((P.car.gearUp||0)>.5?'recolhido':'baixado'):''))}else v.style.display='none';
   $('cross').style.display=(fp||(!P.car&&!WEAPONS[S.cur].melee))?'block':'none';
   const me=$('mission');
   if(M){const p=stagePos(),s=M.stages[M.i];me.style.display='block';me.innerHTML=`<b>${M.title}</b><br>${s.t} · ${Math.round(Math.hypot(p.x-P.x,p.z-P.z))} m · ${Math.max(0,M.time|0)}s · $${M.reward}`}else me.style.display='none';

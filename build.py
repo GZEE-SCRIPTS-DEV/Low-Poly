@@ -5,8 +5,9 @@ import base64, os, re, sys
 ROOT = os.path.dirname(os.path.abspath(__file__))
 MODULES = [
     'world/core.js', 'world/terrain.js', 'world/roads.js', 'world/buildings.js',
-    'world/airport.js', 'world/scenery.js', 'world/expansion.js', 'world/environment.js',
-    'main.js', 'vehicles.js', 'systems.js', 'world/coast-traffic.js',
+    'world/airport.js', 'world/scenery.js', 'world/expansion.js', 'world/military.js',
+    'world/environment.js', 'world/weather.js',
+    'main.js', 'vehicles.js', 'systems.js', 'world/coast-traffic.js', 'world/aviation.js',
     'ui/core.js', 'ui/map.js', 'ui/hud-editor.js', 'ui/lowgram.js', 'ui/lowzap.js', 'ui/internet.js',
     'story/northvale.js', 'story/cinematics.js', 'story/campaign.js',
     'story/characters.js', 'story/actors.js', 'ui/save.js',
