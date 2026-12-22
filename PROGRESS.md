@@ -157,5 +157,13 @@ Index autossuficiente com scripts e CSS incorporados; módulos originais preserv
 - Terreno nivelado (terrainH retorna 0 na região) para evitar buracos.
 - Portas dos veículos animam (abrem ao entrar, fecham ao sair) via updCar.
 ### Pendências (não feitas)
-- Demais regiões (industrial, rural, portuária, residencial rica) ainda não criadas.
+- Demais regiões (industrial, portuária, residencial rica) ainda não criadas.
+- Interiores detalhados, IA avançada de pedestres/trânsito.
+
+## Etapa 19 — Região rural/fazenda a leste
+### Concluído
+- Nova região rural a leste (platô nivelado, estrada de terra, celeiros, árvores, cercas, plantações e colisões).
+- Terreno nivelado para a região.
+### Pendências (não feitas)
+- Regiões industrial e portuária ainda não criadas.
 - Interiores detalhados, IA avançada de pedestres/trânsito.

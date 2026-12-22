@@ -41,3 +41,22 @@ const coastBuildings=[];
   for(const [x,z] of [[-720,-120],[-800,90]]){addBox(b,x,1.6,z,8,3.2,8,0x8a7a6a);solids.push({x0:x-4,x1:x+4,z0:z-4,z1:z+4,h:3.2})}
   bufMesh(b,imat,true);
 }
+
+/* ---------- região rural/fazenda a leste (platô nivelado) ---------- */
+{
+  const cx=760,cz=0;
+  const ground=new THREE.Mesh(BOX,new THREE.MeshLambertMaterial({color:0x7fa06a}));
+  ground.scale.set(300,.08,520);ground.position.set(cx,.04,cz);scene.add(ground);
+  const road=new THREE.Mesh(BOX,new THREE.MeshLambertMaterial({color:0x8a7a5a}));
+  road.scale.set(12,.06,520);road.position.set(cx,.07,cz);scene.add(road);
+  const barns=new THREE.BufferGeometry();
+  for(const [x,z] of [[700,-150],[820,100],[740,200]]){addBox(barns,x,2.5,z,14,5,10,0x8a5a3a);addBox(barns,x,5.2,z,15,.6,11,0x5a3a2a);solids.push({x0:x-7,x1:x+7,z0:z-5,z1:z+5,h:5.5})}
+  bufMesh(barns,imat,true);
+  const fences=[],trees=[];
+  for(let i=0;i<40;i++){const x=cx+rnd(-130,130),z=cz+rnd(-240,240);trees.push({p:[x,2,z],s:[.5,4,.5]});fences.push({p:[x+.6,.6,z],s:[.1,1.2,.1]})}
+  inst(mat(0x705037),trees,false);inst(mat(0x9a8a60),fences,false);
+  /* plantações (linhas) */
+  const crops=[];
+  for(let r=-4;r<=4;r++)for(let c=-6;c<=6;c++)crops.push({p:[cx-80+r*18,.15,cz-180+c*22],s:[14,.3,1.2]});
+  inst(mat(0x4a8a3a),crops,false);
+}
