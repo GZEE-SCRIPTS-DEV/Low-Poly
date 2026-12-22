@@ -250,3 +250,12 @@ Index autossuficiente com scripts e CSS incorporados; módulos originais preserv
 - Novas avenidas e cruzamentos não retangulares.
 - IA avançada de pedestres/trânsito (parar em semáforos).
 - Interiores detalhados, gráficos/otimização.
+
+## Etapa 32 — Distritos urbanos
+### Concluído
+- Cidade dividida em distritos: centro financeiro (arranha-céus 40-95), residencial de luxo (oeste), popular (sul), comercial (leste), industrial (norte), suburbano (periferia).
+- Altura e tipo de prédio variam por distrito.
+### Pendências (não feitas)
+- Avenidas não retangulares, rotatórias, viadutos.
+- IA avançada de pedestres/trânsito (parar em semáforos).
+- Interiores detalhados, gráficos/otimização.
