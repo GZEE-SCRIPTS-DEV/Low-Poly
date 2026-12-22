@@ -46,6 +46,8 @@ function terrainH(x,z){
   if(x>400&&z>200&&z<700){const pt=sstep(400,750,x)*sstep(200,700,z);h=Math.max(h,pt*(6+15*fbm(x*.006,z*.006))*coast)}
   /* túnel ao norte (corredor nivelado) */
   if(Math.abs(z+600)<18&&x>-180&&x<180)h=Math.min(h,2);
+  /* passagem de montanha (estrada nivelada) */
+  {const d=Math.hypot(x-0,z+420);if(d<260&&d>180)h=Math.min(h,12+8*fbm(x*.01,z*.01))}
   /* ilha pequena a leste */
   {const id=Math.hypot(x-950,z-180);if(id<120){const ic=1-sstep(100,120,id);h=Math.max(h,ic*(8+12*fbm(x*.02,z*.02)))}}
   /* falésias costeiras */
