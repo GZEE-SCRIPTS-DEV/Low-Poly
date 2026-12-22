@@ -97,6 +97,7 @@ const PLACES=[
   {id:'pol',ic:'pol',n:'7ª Delegacia — Jardim Central',c:0x4060ff,bx:11,bz:2},
   {id:'mall',ic:'bag',n:'Shopping Low City',c:0xc050d0,bx:9,bz:9},
   {id:'uni',ic:'star',n:'Universidade Low',c:0x4060ff,bx:3,bz:3},
+  {id:'arena',ic:'star',n:'Arena Low City',c:0xff9030,bx:15,bz:15},
   {id:'bank',ic:'bank',n:'Banco Low',c:0x2fa860,bx:10,bz:6,brand:'BLOW'},{id:'bank',ic:'bank',n:'CredBank',c:0x2fa860,bx:2,bz:14,brand:'CRBK'},
   {id:'cloth',ic:'cloth',n:'Moda Urbana',c:0xc050d0,bx:7,bz:11},{id:'cloth',ic:'cloth',n:'Estilo & Cia',c:0xc050d0,bx:13,bz:2},{id:'cloth',ic:'cloth',n:'Closet Low',c:0xc050d0,bx:3,bz:9},
   {id:'food',ic:'food',n:'Burger Low',c:0xe0902a,bx:9,bz:9,brand:'BRGR'},{id:'food',ic:'food',n:'Grill King',c:0xe0902a,bx:4,bz:4,brand:'GRLK'},{id:'food',ic:'food',n:'Lanchonete da Vovó',c:0xe0902a,bx:15,bz:6},
@@ -105,7 +106,7 @@ const PLACES=[
   {id:'seg',ic:'shield',n:'Low Motors Seguros',c:0x2f8fff,bx:7,bz:15,brand:'LMOT'},
   {id:'m',ic:'star',n:'Contato Dudu',c:0xffd400,bx:2,bz:7,out:1},{id:'m',ic:'star',n:'Contato Mari',c:0xffd400,bx:9,bz:16,out:1},{id:'m',ic:'star',n:'Contato Tião',c:0xffd400,bx:14,bz:5,out:1},{id:'m',ic:'star',n:'Ponto de Encontro',c:0xffd400,bx:16,bz:15,out:1}
 ];
-const PTYPE={deal:'loja',used:'loja',gun:'loja',bank:'banco',seg:'banco',cloth:'roupas',food:'lanche',conv:'lanche',work:'oficina',hosp:'escritorio',pol:'delegacia',mall:'loja',uni:'escritorio'};
+const PTYPE={deal:'loja',used:'loja',gun:'loja',bank:'banco',seg:'banco',cloth:'roupas',food:'lanche',conv:'lanche',work:'oficina',hosp:'escritorio',pol:'delegacia',mall:'loja',uni:'escritorio',arena:'escritorio'};
 const usedB=new Set();
 function bigBlock(bx,bz,minW){
   let best=null,bd=1e9;
@@ -139,7 +140,7 @@ for(let bi=0;bi<N;bi++)for(let bj=0;bj<N;bj++){
     const lx=x0+2+lw*(ix+.5),lz=z0+2+ld*(iz+.5);
     if(pl&&ix===0&&iz===0){
       const o={...pl,x:lx,z:lz,sx:XS[bi],sz:lz,bi,bj};places.push(o);
-      if(pl.out)pad(o,lx,lz,.35);else{const s=Math.min(pl.id==='hosp'?20:pl.id==='mall'?24:pl.id==='uni'?22:15,lw-2.5,ld-2.5);const bh=pl.id==='hosp'?14:pl.id==='mall'?8:pl.id==='uni'?12:11;makeBuilding(lx,lz,s,s,bh,pl.id==='hosp'?0xf0f0f4:pl.id==='mall'?0xd0c0e0:pl.id==='uni'?0xe0e0f4:0xd8d2c4,1,PTYPE[pl.id]||'loja',o);pad(o,lx,lz,.5)}
+      if(pl.out)pad(o,lx,lz,.35);else{const s=Math.min(pl.id==='hosp'?20:pl.id==='mall'?24:pl.id==='uni'?22:pl.id==='arena'?26:15,lw-2.5,ld-2.5);const bh=pl.id==='hosp'?14:pl.id==='mall'?8:pl.id==='uni'?12:pl.id==='arena'?10:11;makeBuilding(lx,lz,s,s,bh,pl.id==='hosp'?0xf0f0f4:pl.id==='mall'?0xd0c0e0:pl.id==='uni'?0xe0e0f4:pl.id==='arena'?0xe0d0c0:0xd8d2c4,1,PTYPE[pl.id]||'loja',o);pad(o,lx,lz,.5)}
       continue;
     }
     let near=false;for(const dg of DIAGS)if(diagDist(lx,lz,dg)<dg.w/2+Math.min(lw,ld)*.55+3)near=true;
