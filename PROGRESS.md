@@ -271,3 +271,12 @@ Index autossuficiente com scripts e CSS incorporados; módulos originais preserv
 ### Pendências (não feitas)
 - Viadutos adicionais e túneis extras.
 - Interiores detalhados, gráficos/otimização.
+
+## Etapas 40-43 — Infraestrutura e ilhas
+### Concluído
+- Ponte sobre o lago sul.
+- Mais pedestres e trânsito (PEDN 48→64, TRN 30→42).
+- Passagem de montanha (estrada nivelada).
+- Mais ilhas pequenas (sul e norte).
+### Pendências (não feitas)
+- Interiores detalhados, gráficos/otimização.
