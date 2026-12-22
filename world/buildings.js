@@ -162,7 +162,8 @@ for(let bi=0;bi<N;bi++)for(let bj=0;bj<N;bj++){
     const door=ed.length&&LR()<.72?lp(ed):-1;
     const typesByDistrict={financial:['escritorio','escritorio','loja'],luxury:['casa','casa','escritorio'],industrial:['escritorio','loja'],commercial:['loja','roupas','lanche'],popular:['casa','casa','loja'],suburban:['casa','casa','casa'],central:['escritorio','loja','casa']};
     const type=lp(typesByDistrict[district]||['casa','escritorio']);
-    makeBuilding(lx,lz,w,d,h,lp(palette),door,type,null);
+    const palByDistrict={financial:[0x9aa0b0,0x8a94a4,0xb0b8c4],luxury:[0xd8c8a8,0xc8b898,0xe0d0b0],industrial:[0x8a8a8a,0x7a7a7a,0x9a9a9a],commercial:[0xc9b99a,0xb7c4a8,0xe0d4a8],popular:[0xc98a7a,0xb59a8a,0xd8a090],suburban:[0x9fb4c7,0xa8b8c8,0xb8c8d8],central:[0xd7c7c0,0xc9b99a,0xe0d0c0]};
+    makeBuilding(lx,lz,w,d,h,lp(palByDistrict[district]||palette),door,type,null);
   }
 }
 for(const c of CHK.values()){bufMesh(c.E,wmat,true);bufMesh(c.I,imat,true);bufMesh(c.L,lmat,false);bufMesh(c.SW,smat,false)}
