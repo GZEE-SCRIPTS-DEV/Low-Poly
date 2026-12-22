@@ -4106,33 +4106,36 @@ function flatW(x,z){
   return w;
 }
 function terrainH(x,z){
-  /* região desértica/rochosa a oeste (platô nivelado) */
-  if(x>=-900&&x<=-620&&z>=-260&&z<=260)return 0;
-  /* região rural a leste (platô nivelado) */
-  if(x>=620&&x<=900&&z>=-260&&z<=260)return 0;
-  /* região industrial ao norte (platô nivelado) */
-  if(x>=-260&&x<=260&&z<=-620&&z>=-900)return 0;
-  /* região portuária ao sul (platô nivelado) */
-  if(x>=-260&&x<=260&&z>=620&&z<=900)return 0;
-  /* bairro residencial rico ao noroeste (platô nivelado) */
-  if(x>=-900&&x<=-620&&z>=-900&&z<=-620)return 0;
-  if(x>504&&x<790){const t=clamp((x-504)/230,0,1),cz=ZS[9]+95*Math.sin(t*Math.PI/2);if(Math.abs(z-cz)<45&&x<755)return 0;}
-  const nd=Math.hypot(x-1750,z+1200);if(nd<180)return 2+5*(1-sstep(125,180,nd));
-  const m=Math.max(Math.abs(x),Math.abs(z)),d=m-PLAT;if(d<=0)return 0;
-  const r=Math.hypot(x,z),ang=Math.atan2(z,x),R=islandR(ang),coast=1-sstep(R-170,R,r);
-  const rr=sstep(0,160,d),sec=Math.pow(.5+.5*Math.cos(ang+2.3),2);
-  const M=Math.pow(fbm(x*.0045+11,z*.0045-7),1.7)*340*rr*sec+(fbm(x*.02+3,z*.02)-.5)*8*rr;
-  let h=(M+.3*sstep(0,50,d))*coast-9*(1-coast);
-  /* cordilheira gigante ao norte (estilo GTA 5) */
-  if(z<-200){const mt=sstep(-200,-700,z);h+=mt*(120+200*fbm(x*.0025+5,z*.0025-9))*coast+mt*60*fbm(x*.008,z*.008)}
-  /* deserto ao nordeste (platô) */
-  if(x>300&&z<-200&&z>-800)h=Math.min(h,2*Math.max(0,1-fbm(x*.006,z*.006)));
-  /* floresta ao noroeste (colinas) */
-  if(x<-200&&z<-100){const ft=sstep(-100,-600,z)*sstep(-200,-700,x);h+=ft*30*fbm(x*.006+2,z*.006-3)}
-  /* lago ao norte */
-  {const ld=Math.hypot(x-100,z+350);if(ld<150){h=Math.min(h,-0.8+0.00003*ld*ld*ld);if(ld<120)h=-1.2}}
-  /* segunda cordilheira a leste */
-  if(x>300&&z>0&&z<600){const mt=sstep(0,500,z)*sstep(300,700,x);h+=mt*80*fbm(x*.004,z*.004+7)}
+  /* novo mapa: ilha alongada norte-sul, montanhas gigantes ao norte, deserto NE,
+     floresta NW, planícies rurais a leste, cidade ao centro-sul, oceano ao redor */
+  const r=Math.hypot(x,z),ang=Math.atan2(z,x);
+  /* formato da ilha: alongado norte-sul, mais irregular */
+  const R=1080+260*(vnoise(ang*1.1+4,6)-.5)*2+150*Math.cos(ang*2+1.3)+100*Math.sin(ang*3.7)+70*(vnoise(ang*6.2,13)-.5)+50*Math.cos(ang*5.1+2);
+  const coast=1-sstep(R-200,R,r);
+  if(coast<=0)return -9;
+  const m=Math.max(Math.abs(x),Math.abs(z)),d=m-PLAT;
+  /* base plana ao redor da cidade (centro) */
+  if(d<=0)return 0;
+  const rr=sstep(0,180,d);
+  let h=(fbm(x*.004+9,z*.004-3)-.45)*90*rr*coast+(fbm(x*.018+1,z*.018)-.5)*6*rr;
+  /* cordilheira principal ao norte (montanhas gigantes) */
+  if(z<-150){const mt=sstep(-150,-750,z);h+=mt*(150+260*fbm(x*.0022+7,z*.0022-11))*coast+mt*80*fbm(x*.009,z*.009+3)}
+  /* segunda cordilheira ao noroeste */
+  if(x<-150&&z<-100){const mt=sstep(-100,-600,z)*sstep(-150,-650,x);h+=mt*120*fbm(x*.003+2,z*.003-5)*coast}
+  /* deserto ao nordeste (platô com dunas) */
+  if(x>250&&z<-150&&z>-850){const dt=sstep(250,700,x)*sstep(-150,-850,z);h=Math.min(h,dt*(4+8*fbm(x*.008,z*.008)));if(h<0)h=0}
+  /* floresta densa ao noroeste (colinas) */
+  if(x<-200&&z<-50){const ft=sstep(-50,-500,z)*sstep(-200,-700,x);h+=ft*45*fbm(x*.007+4,z*.007-2)*coast}
+  /* planícies rurais a leste */
+  if(x>200&&z>-100&&z<400){const pt=sstep(200,700,x)*sstep(-100,400,z);h=Math.min(h,pt*8+2);if(h<0)h=0}
+  /* lago central-norte */
+  {const ld=Math.hypot(x-50,z+280);if(ld<180){h=Math.min(h,-1.0+0.00002*ld*ld*ld);if(ld<140)h=-1.2}}
+  /* lago sul */
+  {const ld=Math.hypot(x+200,z-300);if(ld<120){h=Math.min(h,-0.9+0.00004*ld*ld*ld);if(ld<90)h=-1.2}}
+  /* península a sudeste */
+  if(x>400&&z>200&&z<700){const pt=sstep(400,750,x)*sstep(200,700,z);h=Math.max(h,pt*(6+15*fbm(x*.006,z*.006))*coast)}
+  /* falésias costeiras */
+  if(coast<0.3&&r>R-220){h=Math.max(h,8*coast)}
   const fw=flatW(x,z);if(fw>0)h*=1-fw;
   return h;
 }
