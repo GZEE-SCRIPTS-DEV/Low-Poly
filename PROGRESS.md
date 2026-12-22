@@ -223,6 +223,8 @@ Index autossuficiente com scripts e CSS incorporados; módulos originais preserv
 - Cordilheira ao norte (montanhas mais altas no norte).
 - Deserto ao nordeste (platô nivelado).
 - Terreno mais variado e menos simétrico.
+- Formato da ilha mais irregular (islandR com mais termos).
+- Lago ao norte.
 ### Pendências (não feitas)
 - Reposicionamento da cidade para o sul (Los Santos style) e oceano ao redor.
 - IA avançada de pedestres/trânsito (parar em semáforos).
