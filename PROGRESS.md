@@ -229,3 +229,13 @@ Index autossuficiente com scripts e CSS incorporados; módulos originais preserv
 - Reposicionamento da cidade para o sul (Los Santos style) e oceano ao redor.
 - IA avançada de pedestres/trânsito (parar em semáforos).
 - Interiores detalhados, gráficos/otimização.
+
+## Etapa 30 — Mapa novo (relevo completamente redesenhado)
+### Concluído
+- Relevo totalmente redesenhado: ilha alongada norte-sul, cordilheira gigante ao norte, deserto ao nordeste, floresta ao noroeste, planícies rurais a leste, península a sudeste, dois lagos, falésias costeiras, oceano ao redor.
+- Formato da ilha mais irregular e natural.
+### Pendências (não feitas)
+- Novas estradas seguindo o novo relevo.
+- Novas regiões (industrial, rural, residencial) adaptadas.
+- IA avançada de pedestres/trânsito (parar em semáforos).
+- Interiores detalhados, gráficos/otimização.
