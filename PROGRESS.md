@@ -286,3 +286,20 @@ Index autossuficiente com scripts e CSS incorporados; módulos originais preserv
 - Cores de prédios variam por distrito (financeiro, luxo, industrial, comercial, popular, suburbano).
 ### Pendências (não feitas)
 - Interiores detalhados, gráficos/otimização.
+
+## Etapas 45-64 — Detalhes, infraestrutura e pontos de interesse
+### Concluído
+- Detalhes de interior (tapete e quadro).
+- Otimização do terreno (TS 320→240).
+- Ambulância e caminhão de bombeiros dirigíveis.
+- Hospitais maiores com cruz vermelha.
+- Shopping Low City, Universidade Low, Arena Low City, Cinema Low, Hotel Low City, Museu Low City, Restaurante Low, Farmácia Low, Barbearia Low, Biblioteca Central, Igreja Low City.
+- Letreiros luminosos (cinema, shopping, hotel, arena, museu).
+- Torre da igreja e bandeira da universidade.
+- Mais ilhas (sul e norte).
+- Passagem de montanha.
+- Mais pedestres e trânsito.
+### Pendências (não feitas)
+- Interiores com múltiplos andares.
+- Otimização avançada (LOD, culling).
+- Áudio adicional.
