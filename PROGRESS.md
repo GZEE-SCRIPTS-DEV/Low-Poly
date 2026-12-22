@@ -195,4 +195,10 @@ Index autossuficiente com scripts e CSS incorporados; módulos originais preserv
 - Reabastecimento automático ao parar perto do posto LowFuel (x=-142, z=556).
 - Aviso de combustível baixo e exibição de porcentagem no painel.
 ### Pendências (não feitas)
-- Interiores detalhados, IA avançada de pedestres/trânsito.
+- IA avançada de pedestres/trânsito (parar em semáforos).
+
+## Etapa 24 — Evitar atropelamento de pedestres
+### Concluído
+- Pedestres param quando há carro muito perto (reduz atropelamentos).
+### Pendências (não feitas)
+- IA avançada de pedestres/trânsito (parar em semáforos).
