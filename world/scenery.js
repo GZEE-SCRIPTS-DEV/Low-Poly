@@ -27,16 +27,16 @@ const sgn={p:[],u:[],i:[]};
 {const W=512,H=1024,cw=256,ch=32,cv=document.createElement('canvas');cv.width=W;cv.height=H;const g=cv.getContext('2d');
   g.textBaseline='middle';g.textAlign='center';g.font='bold 15px sans-serif';
   for(let r=0;r<=N;r++)for(let k=0;k<2;k++){g.fillStyle='#0b6a3a';g.fillRect(k*cw,r*ch,cw,ch);g.strokeStyle='#fff';g.lineWidth=2;g.strokeRect(k*cw+2,r*ch+2,cw-4,ch-4);g.fillStyle='#fff';g.fillText((k?EW:NS)[r],k*cw+cw/2,r*ch+ch/2+1)}
-  const quad=(c,k,r)=>{const b=sgn.p.length/3,u0=k*cw/W,u1=(k+1)*cw/W,vt=1-r*ch/H,vb=1-(r+1)*ch/H;for(const q of c)sgn.p.push(q[0],q[1],q[2]);sgn.u.push(u0,vb,u1,vb,u1,vt,u0,vt);sgn.i.push(b,b+1,b+2,b,b+2,b+3)};
+  const quad=(c,k,r,flip)=>{const b=sgn.p.length/3,u0=k*cw/W,u1=(k+1)*cw/W,vt=1-r*ch/H,vb=1-(r+1)*ch/H;for(const q of c)sgn.p.push(q[0],q[1],q[2]);if(flip)sgn.u.push(u1,vb,u0,vb,u0,vt,u1,vt);else sgn.u.push(u0,vb,u1,vb,u1,vt,u0,vt);sgn.i.push(b,b+1,b+2,b,b+2,b+3)};
   const hw=1.7,y0=5.35,y1=5.8,y2=5.9,y3=6.35;
   for(let i=0;i<=N;i++)for(let j=0;j<=N;j++){
     const x=XS[i]+RWX[i]/2+1.2,z=ZS[j]+RWZ[j]/2+1.2;
-    /* placa A: normal ±z, mostra a rua que cruza (EW[j]); frente +z e verso -z */
+    /* placa A: normal ±z, mostra a rua que cruza (EW[j]); frente +z e verso -z (texto legível dos dois lados) */
     quad([[x-hw,y2,z+.07],[x+hw,y2,z+.07],[x+hw,y3,z+.07],[x-hw,y3,z+.07]],1,j);
-    quad([[x+hw,y2,z-.07],[x-hw,y2,z-.07],[x-hw,y3,z-.07],[x+hw,y3,z-.07]],1,j);
+    quad([[x+hw,y2,z-.07],[x-hw,y2,z-.07],[x-hw,y3,z-.07],[x+hw,y3,z-.07]],1,j,1);
     /* placa B: normal ±x, mostra NS[i]; frente +x e verso -x */
     quad([[x+.07,y0,z+hw],[x+.07,y0,z-hw],[x+.07,y1,z-hw],[x+.07,y1,z+hw]],0,i);
-    quad([[x-.07,y0,z-hw],[x-.07,y0,z+hw],[x-.07,y1,z+hw],[x-.07,y1,z-hw]],0,i);
+    quad([[x-.07,y0,z-hw],[x-.07,y0,z+hw],[x-.07,y1,z+hw],[x-.07,y1,z-hw]],0,i,1);
     brk.push({p:[x,6.1,z],s:[.08,.5,.08],c:0x333333},{p:[x,5.6,z],s:[.08,.5,.08],c:0x333333});
     poles.push({p:[x,3.3,z],s:[.055,6.6,.055],c:0x3a4048});
     const sx=XS[i]-RWX[i]/2-1.2,sz=ZS[j]-RWZ[j]/2-1.2;poles.push({p:[sx,3.5,sz],s:[.25,7,.25],c:0x444a50});heads.push({p:[sx,7.1,sz],s:[.9,.3,.9]});

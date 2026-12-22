@@ -4,83 +4,37 @@
 {
   const B=mkBuf();
   const AB=(w,h,d,c,x,y,z)=>addBox(B,x,y,z,w,h,d,c,8,8);
-  /* jato comercial estacionado */
-  {
-    const cx=-62,cz=688;
-    AB(2.6,2.6,30,0xf2f2f6,cx,4.0,cz);AB(2.2,2.0,3.2,0xf2f2f6,cx,3.9,cz+16.2);AB(1.9,1.7,2,0x2f6fd0,cx,3.9,cz+17.8);
-    AB(.4,4.4,3.4,0xf2f2f6,cx,6.6,cz-14.6);AB(12,.4,3,0xf2f2f6,cx,7.0,cz-14.6);
-    AB(30,.45,4.6,0xe8e8ee,cx,3.6,cz-.4);AB(30,.2,1.2,0x2f6fd0,cx,3.85,cz-.4);
-    AB(8,.45,2.6,0xe8e8ee,cx,3.6,cz-12.6);
-    for(const sx of [-12,-6,6,12])AB(1.5,1.4,3.4,0x3a3f4a,cx,3.0,cz+.4+sx*0+0),AB(1.5,1.4,3.4,0x2a2e36,cx+sx,2.9,cz+1.0);
-    for(const sx of [-3.4,3.4])AB(1.2,1.2,4,0x151515,cx+sx,1.4,cz+9);
-    AB(1.6,1.6,1.6,0x151515,cx,1.2,cz-11.4);
-    /* faixa de bagagem */
-    AB(2.4,1.6,1.2,0x777c84,cx+2.6,1.0,cz+13.4);
-  }
+  /* jato comercial estacionado (modelo detalhado) */
+  {const g=makeAirlinerModel(0xf4f4f8,0x2f6fd0);g.position.set(-62,3.68,686);solids.push({x0:-79,x1:-45,z0:669,z1:703,h:7.2})}
   /* jato executivo */
-  {
-    const cx=-136,cz=686;
-    AB(1.9,1.9,14,0xffffff,cx,3.0,cz);AB(1.6,1.5,2.4,0xffffff,cx,2.9,cz+8);AB(1.2,1.1,1.2,0x15171c,cx,2.9,cz+9);
-    AB(15,.35,3.2,0xffffff,cx,2.8,cz-.3);AB(15,.18,.8,0xd02030,cx,2.95,cz-.3);
-    AB(.3,3.2,2.2,0xffffff,cx,4.8,cz-6.8);AB(6,.3,1.6,0xffffff,cx,6.2,cz-6.8);
-    for(const sx of [-1.6,1.6])AB(.9,.9,2.2,0x2a2e36,cx+sx,3.3,cz-6.4);
-    for(const sx of [-1,1])for(const pz of [4.2,-4])AB(.7,.7,1.6,0x151515,cx+sx*.9,1.1,cz+pz);
-  }
-  /* caminhões de bagagem */
+  {const g=makeBizJetModel(0xffffff,0xd02030);g.position.set(-136,1.3,686);solids.push({x0:-144,x1:-128,z0:679,z1:694,h:5})}
+  /* faixa de bagagem e caminhões de bagagem */
+  AB(2.4,1.6,1.2,0x777c84,-59.4,1.0,699.4);
   for(const [x,z] of [[-22,662],[6,668],[-100,678]]){
     AB(2,1.5,2,0xe0c040,x,1.4,z+1.4);AB(1.7,.7,1.2,0x334,x,1.9,z+1.8);
     AB(2.2,.35,3.2,0x9a9ea6,x,1.05,z-.8);for(const sx of [-.9,.9])AB(.4,.6,.6,0x151515,x+sx,.5,z+1.3);
   }
   bufMesh(B,imat,true);
-  solids.push({x0:-78,x1:-46,z0:684,z1:692,h:7},{x0:-144,x1:-128,z0:683,z1:689,h:5});
 }
 
 /* --- modelos de aeronaves NPC --- */
 const aviRed=new THREE.MeshBasicMaterial({color:0xff3030}),aviGreen=new THREE.MeshBasicMaterial({color:0x30ff60}),aviWhite=new THREE.MeshBasicMaterial({color:0xffffff});
 function aviPart(list,parent){const B=mkBuf();for(const q of list)addBox(B,q[4],q[5],q[6],q[0],q[1],q[2],q[3],4,4);const m=new THREE.Mesh(bufGeo(B),hmat);m.castShadow=!mobile;parent.add(m);return m}
 function makeNPCPlane(kind){
-  const g=new THREE.Group();g.rotation.order='YXZ';const K=[],W=[],C=[],R=[],G=[];
-  const A=(w,h,d,c,x,y,z)=>K.push([w,h,d,c,x,y,z]);
-  if(kind==='airliner'){
-    A(2.6,2.6,30,0xf4f4f8,0,2,0);A(2.4,2.2,3.4,0xf4f4f8,0,1.9,16.6);A(1.9,1.6,1.4,0x2f6fd0,0,1.9,16.6);
-    K.push([30,.45,4.8,0xe8e8ee,0,1.2,-.4],[30,.18,1.2,0x2f6fd0,0,1.45,-.4],[9,.45,2.6,0xe8e8ee,0,1.4,-12.8]);
-    A(.4,4.6,3.6,0xf4f4f8,0,4.8,-14.8);A(10,.4,2.8,0xf4f4f8,0,5.1,-14.8);
-    A(.9,.9,3.2,0x8a94a8,-6.5,.6,1.8);A(.9,.9,3.2,0x8a94a8,6.5,.6,1.8);A(.9,.9,3.2,0x8a94a8,-12.5,.6,1.8);A(.9,.9,3.2,0x8a94a8,12.5,.6,1.8);
-    W.push([1.2,.7,2.6,0x9fc8ee,-1,2.6,14.4],[1.2,.4,2.6,0x9fc8ee,1,2.3,16.4],[1.2,.4,2.6,0x9fc8ee,-1,2.3,16.4]);
-  }else if(kind==='cargo'){
-    A(3.6,3.6,32,0xd8d2b8,0,2.6,0);A(3.0,2.6,4,0xd8d2b8,0,2.2,17.6);
-    K.push([38,.5,5.4,0xc8c2a8,0,5.2,-1],[38,.22,1.4,0xb8a02a,0,5.5,-1],[11,.5,3,0xc8c2a8,0,5.2,-14.2]);
-    A(.5,5.4,3.6,0xd8d2b8,0,8.0,-15.4);A(11,.5,3.2,0xd8d2b8,0,8.6,-15.4);
-    for(const sx of [-14,-7,7,14])A(1.2,1.2,4,0x5a6050,sx,4.4,1.2);
-    W.push([1.2,.8,2.4,0x9fc8ee,1.0,3.4,16.6]);
-  }else{
-    A(1.9,1.9,14,0xffffff,0,2.4,0);A(1.5,1.4,2.2,0xffffff,0,2.3,8);A(1.1,1,1,0x15171c,0,2.3,8.8);
-    K.push([15,.35,3.2,0xffffff,0,2.2,-.3],[15,.18,.8,0xd02030,0,2.35,-.3],[6,.3,1.6,0xffffff,0,5.0,-6.6]);
-    A(.3,3.0,2.2,0xffffff,0,3.8,-6.8);A(.9,.9,2,0x8a8ea0,-1.6,2.7,-6.2);A(.9,.9,2,0x8a8ea0,1.6,2.7,-6.2);
-    W.push([1.0,.6,2.4,0x9fc8ee,0,3.0,6.4],[1.0,.6,2.4,0x9fc8ee,-1,3.0,5.0],[1.0,.6,2.4,0x9fc8ee,1,3.0,5.0]);
-  }
-  aviPart(K,g);
-  if(W.length)aviPart(W,g);
-  const tip=(mt,x,y,z)=>{const m=new THREE.Mesh(BOX,mt);m.scale.set(.5,.5,.5);m.position.set(x,y,z);g.add(m);return m};
-  R.push(tip(aviRed,-8,2.2,0),tip(aviRed,0,6,-15));G.push(tip(aviGreen,8,2.2,0));C.push(tip(aviWhite,0,4.2,2),tip(aviWhite,0,4.2,-15));
-  g.lights={r:R,g:G,w:C};
-  scene.add(g);return g;
+  if(kind==='airliner')return makeAirlinerModel(0xf4f4f8,0x2f6fd0);
+  if(kind==='cargo')return makeCargoModel(0xd8d2b8,0xb8a02a);
+  if(kind==='jet')return makeFighterJet(0x6a7660,0x3d4936);
+  return makeBizJetModel(0xffffff,0xd02030);
 }
-function makeTVHeli(){
-  const g=new THREE.Group();const K=[[2.4,2,4.6,0x2f6fd0,0,1.8,0],[.5,.5,4.4,0x2f6fd0,0,2.2,-4.2],[.16,1.4,.16,0x2f6fd0,0,3,-6],[2.2,1.2,1.8,0x9fd0ee,0,2.4,1.6],[.12,1.1,.12,0x2a2e36,0,3.1,0],[.25,.25,3.2,0x2a2e36,-1,1,-.4],[.25,.25,3.2,0x2a2e36,1,1,-.4]];
-  aviPart(K,g);
-  const r1=new THREE.Mesh(BOX,mat(0x222222));r1.scale.set(11,.09,.55);r1.position.set(0,3.9,0);g.add(r1);
-  const r2=new THREE.Mesh(BOX,mat(0x222222));r2.scale.set(.55,.09,11);r2.position.set(0,3.9,0);g.add(r2);
-  g.rot=[r1,r2];
-  const lamp=new THREE.Mesh(BOX,aviRed);lamp.scale.set(.4,.4,.4);lamp.position.set(0,1.2,2.4);g.add(lamp);
-  scene.add(g);return g;
-}
+function makeTVHeli(){return makeHeliModel(0x2f6fd0,{accent:0xffffff,cam:1});}
 /* --- tráfego aéreo NPC --- */
 const NPC_AIR=[
   {kind:'airliner',mesh:makeNPCPlane('airliner'),mode:'ellipse',cx:-120,cz:80,rx:760,rz:440,alt:128,w:.038,ph:0},
   {kind:'cargo',mesh:makeNPCPlane('cargo'),mode:'line',x0:-1500,z0:-420,x1:1150,z1:620,alt:148,sp:52,s:0},
   {kind:'biz',mesh:makeNPCPlane('biz'),mode:'ellipse',cx:150,cz:-60,rx:520,rz:300,alt:172,w:-.055,ph:2.1},
-  {kind:'heli',mesh:makeTVHeli(),mode:'ellipse',cx:0,cz:0,rx:230,rz:190,alt:96,w:.085,ph:0}
+  {kind:'heli',mesh:makeTVHeli(),mode:'ellipse',cx:0,cz:0,rx:230,rz:190,alt:96,w:.085,ph:0},
+  {kind:'jet',mesh:makeNPCPlane('jet'),mode:'ellipse',cx:-120,cz:-60,rx:760,rz:460,alt:152,w:.054,ph:3.6},
+  {kind:'jet',mesh:makeNPCPlane('jet'),mode:'ellipse',cx:-120,cz:-60,rx:760,rz:460,alt:152,w:.054,ph:3.6+.035}
 ];
 for(const a of NPC_AIR){
   if(a.mode==='line'){const dx=a.x1-a.x0,dz=a.z1-a.z0;a.len=Math.hypot(dx,dz);a.ux=dx/a.len;a.uz=dz/a.len}
@@ -102,6 +56,7 @@ function aviTick(dt){
       else{const s=a.s-a.len;x=a.x1-a.ux*s;z=a.z1-a.uz*s;g.rotation.set(-.02,Math.atan2(-a.ux,-a.uz),0)}
     }
     g.position.set(x,y,z);
+    if(g.flames)for(const f of g.flames){f.visible=true;f.scale.set(1,.85+((performance.now()/70|0)%2)*.3,1)}
     if(g.lights){
       for(const l of g.lights.w)l.visible=strobe;
       for(const l of g.lights.r)l.visible=Math.sin(performance.now()/420+a.ph)>.2;

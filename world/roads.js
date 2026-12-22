@@ -3,16 +3,29 @@
 const RD=mkBuf(),dashes=[],zebra=[],ZW=XS[N]-XS[0]+RWX[N]+4;
 for(let i=0;i<=N;i++){addBox(RD,XS[i],.03,0,RWX[i],.04,ZS[N]-ZS[0]+RWZ[N]+8,0xffffff,8,8);addBox(RD,0,.03,ZS[i],ZW,.04,RWZ[i],0xffffff,8,8)}
 const inCross=(arr,w,v)=>{for(let k=0;k<=N;k++)if(Math.abs(v-arr[k])<w[k]/2+3)return true;return false};
-for(let i=0;i<=N;i++)for(let s=ZS[0]-8;s<ZS[N]+8;s+=9)if(!inCross(ZS,RWZ,s))dashes.push({p:[XS[i],.07,s],s:[.25,.02,3.2]});
-for(let j=0;j<=N;j++)for(let s=XS[0]-8;s<XS[N]+8;s+=9)if(!inCross(XS,RWX,s))dashes.push({p:[s,.07,ZS[j]],s:[3.2,.02,.25]});
+/* faixa central dupla amarela (em vez de tracejado branco no meio) */
+const yline=[];
+for(let i=0;i<=N;i++)for(let s=ZS[0]-8;s<ZS[N]+8;s+=9)if(!inCross(ZS,RWZ,s)&&!inCross(ZS,RWZ,s+3.2)){
+  yline.push({p:[XS[i]-.2,.072,s+1.6],s:[.14,.02,3.2]},{p:[XS[i]+.2,.072,s+1.6],s:[.14,.02,3.2]});
+}
+for(let j=0;j<=N;j++)for(let s=XS[0]-8;s<XS[N]+8;s+=9)if(!inCross(XS,RWX,s)&&!inCross(XS,RWX,s+3.2)){
+  yline.push({p:[s+1.6,.072,ZS[j]-.2],s:[3.2,.02,.14]},{p:[s+1.6,.072,ZS[j]+.2],s:[3.2,.02,.14]});
+}
 const zs=mobile?3:2;
 for(let i=0;i<=N;i++)for(let j=0;j<=N;j++){
   const wx=RWX[i],wz=RWZ[j];
   for(const sx of[-1,1]){const px=XS[i]+sx*(wx/2+2.4);for(let k=-wz/2+1;k<wz/2-.5;k+=zs)zebra.push({p:[px,.07,ZS[j]+k],s:[2.6,.02,.8]})}
   for(const sz of[-1,1]){const pz=ZS[j]+sz*(wz/2+2.4);for(let k=-wx/2+1;k<wx/2-.5;k+=zs)zebra.push({p:[XS[i]+k,.07,pz],s:[.8,.02,2.6]})}
 }
+/* linhas de retenção antes das faixas de pedestre */
+const stops=[];
+for(let i=0;i<=N;i++)for(let j=0;j<=N;j++){
+  const wx=RWX[i],wz=RWZ[j],x=XS[i],z=ZS[j],off=4.6;
+  stops.push({p:[x-wx/4,.072,z-(wz/2+off)],s:[wx/2-.9,.02,.32]},{p:[x+wx/4,.072,z+(wz/2+off)],s:[wx/2-.9,.02,.32]});
+  stops.push({p:[x-(wx/2+off),.072,z+wz/4],s:[.32,.02,wz/2-.9]},{p:[x+(wx/2+off),.072,z-wz/4],s:[.32,.02,wz/2-.9]});
+}
 bufMesh(RD,rmat,false);
-inst(new THREE.MeshBasicMaterial({color:0xe8e8e8}),dashes,false);inst(new THREE.MeshBasicMaterial({color:0xf2f2f2}),zebra,false);
+inst(new THREE.MeshBasicMaterial({color:0xf0c020}),yline,false);inst(new THREE.MeshBasicMaterial({color:0xe8e8e8}),dashes,false);inst(new THREE.MeshBasicMaterial({color:0xf2f2f2}),zebra,false);inst(new THREE.MeshBasicMaterial({color:0xf2f2f2}),stops,false);
 for(const d of DIAGS){
   const t=asphT.clone();t.needsUpdate=true;t.repeat.set(d.len/8,d.w/8);
   const m=new THREE.Mesh(BOX,new THREE.MeshLambertMaterial({map:t}));m.scale.set(d.len,.3,d.w);m.position.set((d.x0+d.x1)/2,.16,(d.z0+d.z1)/2);m.rotation.y=-d.ang;m.receiveShadow=true;scene.add(m);
@@ -53,22 +66,31 @@ for(let i=1;i<N&&ROUNDABOUTS.length<2;i++)for(let j=1;j<N&&ROUNDABOUTS.length<2;
   ROUNDABOUTS.push({x,z,i,j});
 }
 
-/* ---------- semáforos sincronizados (ciclo global de 16 s) ---------- */
-const LIGHT_C=[],POSTES=[],CXS=[];
+/* ---------- semáforos sincronizados (ciclo global de 16 s), em quatro cantos com cabeças legíveis ---------- */
+const LIGHT_C=[],POSTES=[],CXS=[],SIG={ns:[],ew:[]};
 for(let i=0;i<=N;i++)for(let j=0;j<=N;j++){
   if(RWX[i]<15&&RWZ[j]<15)continue;
   LIGHT_C.push({i,j});
-  const nx=XS[i]+RWX[i]/2+1.3,nz=ZS[j]+RWZ[j]/2+1.3,ex=XS[i]-RWX[i]/2-1.3,ez=ZS[j]-RWZ[j]/2-1.3;
-  POSTES.push({p:[nx,2.3,nz],s:[.16,4.6,.16],c:0x3a4048},{p:[ex,2.3,ez],s:[.16,4.6,.16],c:0x3a4048});
-  CXS.push({p:[nx,4.25,nz],s:[.55,1.3,.3],c:0x15171c},{p:[ex,4.25,ez],s:[.3,1.3,.55],c:0x15171c});
+  const hx=RWX[i]/2+1.1,hz=RWZ[j]/2+1.1,x=XS[i],z=ZS[j];
+  const corners=[
+    {x:x-hx,z:z-hz,nx:0,nz:-1,axis:'ns'}, /* tráfego no sentido +Z */
+    {x:x+hx,z:z+hz,nx:0,nz:1,axis:'ns'},  /* sentido -Z */
+    {x:x-hx,z:z+hz,nx:-1,nz:0,axis:'ew'}, /* sentido +X */
+    {x:x+hx,z:z-hz,nx:1,nz:0,axis:'ew'}   /* sentido -X */
+  ];
+  for(const c of corners){
+    POSTES.push({p:[c.x,3.2,c.z],s:[.16,6.4,.16],c:0x2a3038});
+    POSTES.push({p:[c.x+c.nx*.35,5.95,c.z+c.nz*.35],s:[c.nx?.7:.14,.14,c.nz?.7:.14],c:0x2a3038});
+    CXS.push({p:[c.x+c.nx*.55,5.35,c.z+c.nz*.55],s:[c.nx?.42:1.05,1.5,c.nz?.42:1.05],c:0x15171c});
+    SIG[c.axis].push(c);
+  }
 }
-const lampCol={R:[0xff3030,0x3a0c0c],Y:[0xffc030,0x3a2a08],G:[0x30ff70,0x0c3a1a]};
+const lampCol={R:[0xff3030,0x2a0808],Y:[0xffc030,0x2a1e06],G:[0x30ff70,0x0a2a14]};
 const TL={ns:'g',ew:'r',cols:{ns:{},ew:{}}};
 for(const axis of ['ns','ew'])for(const c of ['R','Y','G']){
   const arr=[],oy=[.42,0,-.42][{R:0,Y:1,G:2}[c]];
-  for(const cc of LIGHT_C){
-    const nx=XS[cc.i]+RWX[cc.i]/2+1.3,nz=ZS[cc.j]+RWZ[cc.j]/2+1.3,ex=XS[cc.i]-RWX[cc.i]/2-1.3,ez=ZS[cc.j]-RWZ[cc.j]/2-1.3;
-    if(axis==='ns')arr.push({p:[nx,4.3+oy,nz+.18],s:[.3,.3,.12],c:0xffffff});else arr.push({p:[ex+.18,4.3+oy,ez],s:[.12,.3,.3],c:0xffffff});
+  for(const cc of SIG[axis]){
+    arr.push({p:[cc.x+cc.nx*.79,5.35+oy,cc.z+cc.nz*.79],s:[cc.nx?.06:.28,.28,cc.nz?.06:.28],c:0xffffff});
   }
   const m=inst(new THREE.MeshBasicMaterial({color:lampCol[c][1]}),arr,false);
   TL.cols[axis][c]=m&&m.material;

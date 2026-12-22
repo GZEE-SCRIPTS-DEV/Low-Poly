@@ -4,10 +4,10 @@ import base64, os, re, sys
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 MODULES = [
-    'world/core.js', 'world/terrain.js', 'world/roads.js', 'world/buildings.js',
-    'world/airport.js', 'world/scenery.js', 'world/expansion.js', 'world/military.js',
+    'world/core.js', 'world/terrain.js', 'world/roads.js', 'world/buildings.js', 'world/cityglb.js',
+    'world/airport.js', 'world/scenery.js', 'world/expansion.js', 'world/models3d.js', 'world/military.js',
     'world/environment.js', 'world/weather.js',
-    'main.js', 'vehicles.js', 'systems.js', 'world/coast-traffic.js', 'world/aviation.js',
+    'main.js', 'vehicles.js', 'systems.js', 'world/coast-traffic.js', 'world/aviation.js', 'world/life.js',
     'ui/core.js', 'ui/map.js', 'ui/hud-editor.js', 'ui/lowgram.js', 'ui/lowzap.js', 'ui/internet.js',
     'story/northvale.js', 'story/cinematics.js', 'story/campaign.js',
     'story/characters.js', 'story/actors.js', 'ui/save.js',
@@ -32,6 +32,8 @@ def main():
     markers = [m.start() for m in re.finditer(r'<script>/\*__MODULE__\*/</script>', tpl)]
     if not markers:
         sys.exit('template sem marcadores de modulo')
+    if len(markers) != len(MODULES):
+        sys.exit('template tem %d marcadores, mas MODULES tem %d' % (len(markers), len(MODULES)))
     out = []
     last = 0
     for i, pos in enumerate(markers):
