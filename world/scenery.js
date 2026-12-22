@@ -98,3 +98,15 @@ inst(mat(0xffffff),tlPoles,false);inst(mat(0xffffff),tlRed,false);inst(mat(0xfff
   for(let x=x0+20;x<x1;x+=40)addBox(b,x,by+bh-0.5,z,0.3,0.2,0.3,0xffd080,8,8);
   bufMesh(b,imat,true);
 }
+
+
+/* ---------- ponte sobre o lago sul ---------- */
+{
+  const x=-200,bz0=180,bz1=420,by=3.5,bw=14;
+  const b=mkBuf();
+  addBox(b,x,by,(bz0+bz1)/2,bw,bz1-bz0,.6,0x8a8c92,8,8);
+  addBox(b,x,by+1.2,(bz0+bz1)/2-bw/2+0.3,.25,bz1-bz0,.9,0xb8bcc4,8,8);
+  addBox(b,x,by+1.2,(bz0+bz1)/2+bw/2-0.3,.25,bz1-bz0,.9,0xb8bcc4,8,8);
+  for(let z=bz0+20;z<bz1;z+=40){addBox(b,x,by/2,z,1.6,by,1.6,0x6a6a72,8,8);solids.push({x0:x-.8,x1:x+.8,z0:z-.8,z1:z+.8,h:by})}
+  bufMesh(b,imat,true);
+}
