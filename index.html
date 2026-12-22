@@ -4474,6 +4474,9 @@ function makeBuilding(px,pz,w,d,h,col,door,type,sign){
   addBox(I,px,Y0+.05,pz,iw,.1,id,pick([0x8a6a4a,0xb8b0a0,0x6a7078,0x9a8a7a]));
   addBox(I,px,Y0+CH+.15,pz,iw,.3,id,0xe8e4dc);addBox(I,px,Y0+h+.2,pz,w,.4,d,0x77797e);
   addBox(L,px,Y0+CH-.05,pz,1.4,.1,1.4,0xfff2c0);
+  /* tapete central e quadro na parede */
+  addBox(I,px,Y0+.08,pz,Math.min(w-4,8),.06,Math.min(d-4,6),pick([0x8a3a3a,0x3a5a8a,0x3a7a5a,0x6a4a2a]));
+  addBox(I,px,Y0+CH*1.5,pz-d/2+T+.05,3,.04,2.2,pick([0x5a4a3a,0x4a5a6a,0x6a5a4a]));
   rooms.push({x0:px-w/2+T,x1:px+w/2-T,z0:pz-d/2+T,z1:pz+d/2-T});
   const[dx,dz]=SIDES[door],bx=-dx,bz=-dz,sx_=-bz,sz_=bx,ra=(bx?w:d)/2-T,rs=(bx?d:w)/2-T;
   const wp=(a,s)=>[px+a*bx+s*sx_,pz+a*bz+s*sz_];
