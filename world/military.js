@@ -59,17 +59,7 @@ const MILB={soldiers:[],alarmT:0,cars:[]};
   {const g=makeCargoModel(0x6a7660,0x3d4936);g.position.set(800,3.05,-318);g.rotation.y=Math.PI/2;solids.push({x0:783,x1:818,z0:-338,z1:-298,h:8})}
   /* helicóptero militar estacionado */
   {const g=makeHeliModel(0x5d6956,{accent:0x3d4936,cam:1});g.position.set(790,1.35,-402);g.rotation.y=Math.PI/2;solids.push({x0:787,x1:793,z0:-408,z1:-395,h:4.2})}
-  /* tanques de guerra (veículos fictícios) */
-  for(let i=0;i<4;i++){
-    const x=636+i*13,z=-250;
-    const g=makeTankModel(0x55604a,0x3d4538);g.position.set(x,0,z);
-    solids.push({x0:x-2.2,x1:x+2.2,z0:z-3.2,z1:z+3.2,h:3.4});
-  }
-  /* caminhões militares */
-  for(const [x,z,ry] of [[600,-236,0],[620,-236,0],[596,-300,Math.PI/2]]){
-    const g=makeMilTruckModel(0x4a5540,0x5f6b52);g.position.set(x,0,z);g.rotation.y=ry;
-    solids.push({x0:x-2.6,x1:x+2.6,z0:z-3.3,z1:z+3.3,h:2.8});
-  }
+  /* tanques de guerra e caminhões militares (dirigíveis) são criados em milInit, após o carregamento dos módulos */
   /* cerca perimetral com portão a oeste */
   const fp=[],fr=[];
   const fence=(ax,az,bx,bz,gateZ)=>{
@@ -108,6 +98,10 @@ let milSpawned=false;
 function milInit(){
   if(milSpawned)return;milSpawned=true;
   spawnSoldier(576.5,MIL.gateZ-16);spawnSoldier(576.5,MIL.gateZ+16);spawnSoldier(586,MIL.gateZ+3);
+  /* tanques de guerra (dirigíveis) */
+  for(let i=0;i<4;i++){const x=636+i*13,z=-250;const c=spawnCar('tank',x,z,0,'parked',0x55604a);c.r=2.6;if(c.mesh)c.mesh.rotation.y=0}
+  /* caminhões militares (dirigíveis) */
+  for(const [x,z,ry] of [[600,-236,0],[620,-236,0],[596,-300,Math.PI/2]]){const c=spawnCar('miltruck',x,z,ry,'parked',0x4a5540);c.r=2.4}
 }
 /* resposta à invasão: soldados e viaturas militares */
 function milRespond(){
