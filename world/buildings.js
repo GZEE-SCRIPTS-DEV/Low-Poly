@@ -137,7 +137,7 @@ for(let bi=0;bi<N;bi++)for(let bj=0;bj<N;bj++){
     const lx=x0+2+lw*(ix+.5),lz=z0+2+ld*(iz+.5);
     if(pl&&ix===0&&iz===0){
       const o={...pl,x:lx,z:lz,sx:XS[bi],sz:lz,bi,bj};places.push(o);
-      if(pl.out)pad(o,lx,lz,.35);else{const s=Math.min(15,lw-2.5,ld-2.5);makeBuilding(lx,lz,s,s,11,0xd8d2c4,1,PTYPE[pl.id]||'loja',o);pad(o,lx,lz,.5)}
+      if(pl.out)pad(o,lx,lz,.35);else{const s=Math.min(pl.id==='hosp'?20:15,lw-2.5,ld-2.5);const bh=pl.id==='hosp'?14:11;makeBuilding(lx,lz,s,s,bh,pl.id==='hosp'?0xf0f0f4:0xd8d2c4,1,PTYPE[pl.id]||'loja',o);pad(o,lx,lz,.5)}
       continue;
     }
     let near=false;for(const dg of DIAGS)if(diagDist(lx,lz,dg)<dg.w/2+Math.min(lw,ld)*.55+3)near=true;
