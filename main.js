@@ -63,8 +63,19 @@ function audioInit(){
 function audioUpd(dt){
   if(!AC||!eng)return;
   const t=AC.currentTime,c=P.car,live=!paused,sp=c&&live?Math.abs(c.v):0;
-  eng.frequency.setTargetAtTime(48+(sp%10)*5+Math.min(3,sp/10|0)*14,t,.06);
-  engG.gain.setTargetAtTime(c&&live&&!c.dead?.05+.05*Math.min(1,sp/25)+(keys.KeyW?.02:0):0,t,.08);
+  /* som do motor por tipo de veículo */
+  let ef=48,eg=0;
+  if(c&&live&&!c.dead){
+    if(c.t.plane)ef=80+(c.thr||0)*170+sp*.6;
+    else if(c.t.boat)ef=38+sp*4.5;
+    else if(c.t.moto)ef=72+sp*11+(keys.KeyW?8:0);
+    else if(c.t.truck)ef=34+sp*4.2+(keys.KeyW?8:0);
+    else if(c.t.sport)ef=52+sp*9+(keys.KeyW?10:0);
+    else ef=44+sp*6.5+(keys.KeyW?8:0);
+    eg=.035+.055*Math.min(1,sp/28)+(keys.KeyW?.022:0)+(c.t.plane?.03*(c.thr||0):0);
+  }
+  eng.frequency.setTargetAtTime(ef,t,.06);
+  engG.gain.setTargetAtTime(eg,t,.08);
   let nd=999,nc=null,pd=999;
   for(const o of cars){if(o===c||o.dead)continue;const d=dist2(o,P);if(o.kind==='police'&&d<pd)pd=d;if(d<nd&&Math.abs(o.v)>1){nd=d;nc=o}}
   eng2.frequency.setTargetAtTime(nc?45+Math.abs(nc.v)*4:50,t,.1);eng2G.gain.setTargetAtTime(nc&&live?.05*clamp(1-nd/45,0,1):0,t,.1);
@@ -426,6 +437,7 @@ function driveCar(c,dt,th,st,hb,boost){
   c.v-=c.v*(th?.12:.45)*dt;
   if(hb)c.v-=c.v*Math.min(1,3*dt);
   c.v=clamp(c.v,-9,mx);
+  c.brake=!!(hb||(th<0&&c.v>.4));
   c.h-=st*dt*1.9*clamp(c.v/7,-1,1)*(1-clamp(Math.abs(c.v)/mx,0,1)*.45)*(hb?1.5:1);
   carMove(c,dt);
 }
@@ -459,7 +471,8 @@ function updCar(c,dt){
       if(!blk)for(const o of peds){if(o.dead)continue;const rx=o.x-c.x,rz=o.z-c.z,f=rx*l.dx+rz*l.dz,s=-rx*l.dz+rz*l.dx;if(f>0&&f<7&&Math.abs(s)<1.8){blk=1;break}}
       if(!blk&&!P.car){const rx=P.x-c.x,rz=P.z-c.z,f=rx*l.dx+rz*l.dz,s=-rx*l.dz+rz*l.dx;if(f>0&&f<7&&Math.abs(s)<1.8)blk=1}
     }else c.ghost-=dt;
-    c.sp+=((blk?0:(c.fugitive?22:13))-c.sp)*Math.min(1,3*dt);
+    const prevSp=c.sp;c.sp+=((blk?0:(c.fugitive?22:13))-c.sp)*Math.min(1,3*dt);
+    c.brake=c.sp<prevSp-.4;
     if(blk&&c.sp<.5){if((c.stuck+=dt)>5){c.ghost=3;c.stuck=0}}else c.stuck=0;
     c.u+=c.sp*dt/l.len;if(c.u>=1){c.u-=1;nextNode(c)}
     const n=lane(c),k=Math.min(1,5*dt);c.x+=(n.x-c.x)*k;c.z+=(n.z-c.z)*k;c.h=lerpA(c.h,Math.atan2(n.dx,n.dz),Math.min(1,4*dt));c.v=c.sp;c.y+=(gh(c.x,c.z)-c.y)*Math.min(1,10*dt);
@@ -977,7 +990,7 @@ function update(dt){
   /* respawn de população e polícia */
   if(peds.length<PEDN)spawnPed();
   if(cops.filter(c=>c.patrol&&!c.dead).length<PATN){const q=sidewalkPoint(P.x,P.z,60,110);spawnCop(q.x,q.z,1)}
-  while(cars.filter(c=>c.kind==='traffic').length<TRN)spawnTraffic();
+  if(Math.abs(P.x)<HALF && Math.abs(P.z)<HALF){for(let attempt=0;attempt<2 && cars.filter(c=>c.kind==='traffic').length<TRN;attempt++)spawnTraffic();}
   spawnT-=dt;const pc=cars.filter(c=>c.kind==='police'&&!c.dead).length;
   if(S.wanted&&pc<Math.min(1+S.wanted,6)&&spawnT<=0){
     spawnT=3.5;const c=spawnCar('police',0,0,0,'police');
@@ -994,7 +1007,7 @@ function update(dt){
 }
 function loop(t){
   requestAnimationFrame(loop);const dt=Math.min(.05,(t-last)/1000);last=t;
-  if(started&&!paused)update(dt);if(started)audioUpd(dt);
+  if(started&&!paused){if(CINE)cineTick(dt);else update(dt)}if(started)audioUpd(dt);
   if(panel==='map')drawBig();updCam(dt);updHUD();renderer.render(scene,camera);
 }
 

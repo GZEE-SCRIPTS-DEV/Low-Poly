@@ -8,8 +8,9 @@ const renderer=new THREE.WebGLRenderer({canvas:document.getElementById('c'),anti
 renderer.setPixelRatio(Math.min(devicePixelRatio,mobile?1.5:2));renderer.shadowMap.enabled=!mobile;
 const scene=new THREE.Scene();scene.fog=new THREE.Fog(0x88aacc,120,1000);
 const camera=new THREE.PerspectiveCamera(65,1,.1,1900);
-const resize=()=>{renderer.setSize(innerWidth,innerHeight);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix()};
-addEventListener('resize',resize);resize();
+const resize=()=>{const w=Math.max(1,renderer.domElement.clientWidth||document.documentElement.clientWidth||innerWidth),h=Math.max(1,renderer.domElement.clientHeight||document.documentElement.clientHeight||innerHeight);renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()};
+const refreshViewport=()=>{resize();requestAnimationFrame(resize);setTimeout(resize,250);setTimeout(resize,700)};
+addEventListener('resize',refreshViewport);addEventListener('orientationchange',refreshViewport);document.addEventListener('fullscreenchange',refreshViewport);window.visualViewport?.addEventListener('resize',refreshViewport);resize();
 const hemi=new THREE.HemisphereLight(0xffffff,0x556655,.6),sun=new THREE.DirectionalLight(0xffffff,1);
 sun.castShadow=!mobile;sun.shadow.mapSize.set(1024,1024);sun.shadow.bias=-.0008;
 Object.assign(sun.shadow.camera,{left:-55,right:55,top:55,bottom:-55,near:1,far:300});scene.add(hemi,sun,sun.target);
@@ -36,4 +37,3 @@ const DIAGS=[{x0:-HALF-6,z0:-HALF*.62,x1:HALF+6,z1:HALF*.3,w:18,n:'Av. Diagonal 
 for(const d of DIAGS){d.dx=d.x1-d.x0;d.dz=d.z1-d.z0;d.len=Math.hypot(d.dx,d.dz);d.ux=d.dx/d.len;d.uz=d.dz/d.len;d.ang=Math.atan2(d.dz,d.dx)}
 function diagDist(x,z,d){const px=x-d.x0,pz=z-d.z0,t=px*d.ux+pz*d.uz;if(t<-4||t>d.len+4)return 999;return Math.abs(px*d.uz-pz*d.ux)}
 const onDiag=(x,z)=>{for(const d of DIAGS)if(diagDist(x,z,d)<d.w/2)return true;return false};
-

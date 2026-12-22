@@ -1,6 +1,6 @@
 'use strict';
 /* ---------- Navegador de verdade: o celular vira e abre um browser ---------- */
-let webPage=null,liSel=null,liQ='',wasWeb=false;
+let webPage=null,liSel=null,liQ='',wasWeb=false,feedShown=6;
 const spark=s=>{const mn=Math.min(...s.h),mx=Math.max(...s.h),sc=mx-mn||1;return`<svg width="80" height="26" viewBox="0 0 80 26"><polyline fill="none" stroke="${s.p>=s.h[0]?'#16c784':'#ea3943'}" stroke-width="1.6" points="${s.h.map((v,i)=>(i/(s.h.length-1||1)*80).toFixed(1)+','+(24-(v-mn)/sc*22).toFixed(1)).join(' ')}"/></svg>`};
 const SITES={bolsa:['lowstreet.lc/mercado','LowStreet','#16c784'],li:['lifeinvader.lc','Life Invader','#4a7aff'],seg:['lowmotors.lc/seguros','Low Motors','#2f8fff'],cars:['lowcars.lc/ofertas','Lowcars','#e0902a']};
 function bust(c,p){const g=c.getContext('2d');g.fillStyle='#223';g.fillRect(0,0,72,72);g.fillStyle=hex(p.shirt);g.fillRect(14,52,44,20);g.fillStyle=hex(p.skin);g.beginPath();g.arc(36,34,18,0,7);g.fill();g.fillStyle=hex(p.hair);if(p.hs!==2)g.fillRect(18,14,36,10);if(p.hs===1){g.fillRect(16,20,6,30);g.fillRect(50,20,6,30)}g.fillStyle='#222';g.fillRect(28,32,4,4);g.fillRect(40,32,4,4);g.fillRect(31,43,10,2)}
@@ -43,9 +43,24 @@ function mechHTML(){
 }
 function gramHTML(){
   const users=[...new Set(POSTS.map(p=>p.user))].slice(0,8);
+  const feed=POSTS.slice(0,feedShown);
   let h='<div class="gr-top"><b class="grl">Lowgram</b><svg class="ic"><use href="#i-heart"/></svg></div>';
   h+='<div class="stories"><div class="st you"><i><b>+</b></i><small>Seu story</small></div>'+users.map(u=>`<div class="st"><i style="background:linear-gradient(135deg,#f9a03c,#e1306c,#833ab4)"><b>${u[1].toUpperCase()}</b></i><small>${u.slice(1,9)}</small></div>`).join('')+'</div>';
-  h+=POSTS.length?POSTS.map((p,i)=>`<div class="post"><div class="ph"><span class="av ring" style="background:${p.col}">${p.user[1].toUpperCase()}</span><div><b>${p.user}${p.ver?'<em class="ver">✔</em>':''}</b><small>${p.street}${p.video?' · vídeo':''}</small></div></div><canvas class="ph" data-i="${i}" data-v="${p.video?1:0}" width="280" height="175"></canvas><div class="acts"><button data-w="like:${i}" class="${p.liked?'on':''}"><svg class="ic"><use href="#i-heart"/></svg></button><svg class="ic"><use href="#i-chat"/></svg></div><div class="likes">${p.likes+Math.floor((tod-p.t)*p.rate)+(p.liked?1:0)} curtidas</div><div class="cap"><b>${p.user}</b> ${p.cap}</div>${p.comments.map(c=>`<div class="cm"><b>${HANDLES[(c.length+i)%HANDLES.length]}</b> ${c}</div>`).join('')}<small class="when">há ${Math.max(1,Math.round(tod-p.t))} min</small></div>`).join(''):'<div class="empty">Nenhuma publicação ainda.</div>';
+  if(!POSTS.length){h+='<div class="empty">Nenhuma publicação ainda.</div>';return h}
+  h+='<div class="feed-list">';
+  for(let i=0;i<feed.length;i++){
+    const p=feed[i],likes=p.likes+Math.floor((tod-p.t)*p.rate)+(p.liked?1:0);
+    h+='<div class="post"><div class="ph"><span class="av ring" style="background:'+p.col+'">'+p.user[1].toUpperCase()+'</span><div><b>'+p.user+(p.ver?'<em class="ver">✔</em>':'')+'</b><small>'+p.street+(p.video?' · vídeo':'')+'</small></div></div>';
+    h+='<canvas class="ph" data-i="'+i+'" data-v="'+(p.video?1:0)+'" width="280" height="175"></canvas>';
+    h+='<div class="acts"><button data-w="like:'+i+'" class="'+(p.liked?'on':'')+'"><svg class="ic"><use href="#i-heart"/></svg></button><svg class="ic"><use href="#i-chat"/></svg></div>';
+    h+='<div class="likes" data-likes="'+i+'">'+likes+' curtidas</div>';
+    h+='<div class="cap"><b>'+p.user+'</b> '+p.cap+'</div>';
+    h+=p.comments.map(c=>'<div class="cm"><b>'+HANDLES[(c.length+i)%HANDLES.length]+'</b> '+c+'</div>').join('');
+    h+='<small class="when">há '+Math.max(1,Math.round(tod-p.t))+' min</small></div>';
+  }
+  h+='</div>';
+  if(POSTS.length>feedShown)h+='<button class="loadmore" data-w="moreposts">Carregar mais publicações ('+(POSTS.length-feedShown)+')</button>';
+  else h+='<div class="dim feedend">Você está em dia com o Lowgram.</div>';
   return h;
 }
 renderPhone=function(){
@@ -68,13 +83,13 @@ renderPhone=function(){
   h+='</div>'+(web?'':'<div class="ph-nav"><button data-p="back">Voltar</button><button data-p="home">Início</button><button data-p="close">Fechar</button></div>');
   ph.innerHTML=h;const ch=$('chat');if(ch)ch.scrollTop=ch.scrollHeight;
   document.querySelectorAll('#phone canvas.av2').forEach(c=>bust(c,ROSTER[+c.dataset.av]));
-  if(phoneApp==='gram')paintFeed();
+  if(phoneApp==='gram')paintFeed();else if(typeof stopFeed==='function')stopFeed();
 };
 $('phone').addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;e.stopPropagation();
   const p=b.dataset.p,w=b.dataset.w,o=b.dataset.o;
   if(o!==undefined)zapReply(phoneChat,+o);
-  else if(p==='gram'){phoneApp='gram';unread.gram=0}
+  else if(p==='gram'){phoneApp='gram';unread.gram=0;feedShown=6}
   else if(p==='zap'){phoneApp='zap';phoneChat=null}
   else if(p==='web'){phoneApp='web';webPage=null;liSel=null}
   else if(p==='mech')phoneApp='mech';
@@ -85,15 +100,15 @@ $('phone').addEventListener('click',e=>{
   else if(w){
     const a=w.split(':');
     if(a[0]==='site'){webPage=a[1];liSel=null}
+    else if(a[0]==='moreposts'){feedShown+=6}
     else if(a[0]==='buy')buyStock(a[1],+a[2]);else if(a[0]==='sell')sellStock(a[1],+a[2]);
     else if(a[0]==='li'){if(a[1]==='search'){const i=$('liq');liQ=i?i.value:''}else liSel=+a[2]}
     else if(a[0]==='mech'){const en=S.garage.find(x=>String(x.k)===a[1]);if(en)callMechanic(en)}
     else if(a[0]==='carbuy'){const id=a[1],pr=Math.round(CARS[id].price*1.15);if(pay(pr)){const en=newEntry(id);toast('Pedido confirmado. Entrega em instantes...');setTimeout(()=>deliverNear(en),6000);save()}}
-    else if(a[0]==='like'){const q=POSTS[+a[1]];if(q)q.liked=!q.liked}
+    else if(a[0]==='like'){const idx=+a[1],q=POSTS[idx];if(q){q.liked=!q.liked;b.classList.toggle('on',!!q.liked);const lk=document.querySelector(`#phone .likes[data-likes="${idx}"]`);if(lk)lk.textContent=(q.likes+Math.floor((tod-q.t)*q.rate)+(q.liked?1:0))+' curtidas'}return}
     else if(a[0]==='open'){phoneApp='zap';phoneChat=a[2];svcMenu(a[2])}
   }
   renderPhone();
 },true);
 $('phone').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='liq'){liQ=e.target.value;renderPhone()}});
 svcInit();
-

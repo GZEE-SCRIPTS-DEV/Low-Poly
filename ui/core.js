@@ -13,9 +13,9 @@ addEventListener('keyup',e=>{if(e.target&&e.target.tagName==='INPUT')e.stopImmed
 /* ---------- tela cheia automática ao deitar o celular ---------- */
 const isLand=()=>matchMedia('(orientation:landscape)').matches;
 function tryFS(){const e=document.documentElement;if(document.fullscreenElement||!e.requestFullscreen)return;try{e.requestFullscreen({navigationUI:'hide'}).then(()=>{try{screen.orientation.lock('landscape')}catch(_){}}).catch(()=>{})}catch(_){}}
-addEventListener('orientationchange',()=>setTimeout(()=>{if(started&&isLand())tryFS()},200));
-addEventListener('resize',()=>{if(started&&mobile&&isLand())tryFS()});
-document.addEventListener('touchend',()=>{if(started&&mobile&&isLand()&&!document.fullscreenElement)tryFS()},{passive:true});
+
+// Fullscreen is available manually in settings.
+
 
 /* ---------- tela inicial (câmera orbitando a ilha) ---------- */
 let menuT=0;
@@ -26,9 +26,9 @@ updCam=function(dt){
 };
 $('play').addEventListener('click',()=>{
   const nm=($('pname').value||'').trim();if(nm){S.name=nm.slice(0,16);ROSTER[0].name=S.name;ROSTER[0].handle='@'+S.name.toLowerCase().replace(/[^a-z]+/g,'_')}
-  document.body.classList.add('playing');tryFS();save();
+  document.body.classList.add('playing');if(!mobile)tryFS();save();
 });
-$('newgame').addEventListener('click',()=>{if(confirm('Apagar o progresso salvo e começar um novo jogo?')){try{localStorage.removeItem('lpc');localStorage.removeItem('lpc.story')}catch(e){}location.reload()}});
+$('newgame').addEventListener('click',()=>{if(confirm('Apagar todo o progresso salvo (campanha, dinheiro e veículos) e começar um novo jogo?')){try{for(const k of ['lpc','lpc.story','lpc.story2','lpc.checkpoint','lpc.cast','lpc.audio','lpc_ui'])localStorage.removeItem(k)}catch(e){}location.reload()}});
 $('howto').addEventListener('click',()=>$('howbox').classList.toggle('hidden'));
 $('pname').value=S.name&&S.name!=='Low'?S.name:'';
 try{$('play').textContent=localStorage.lpc?'SINGLE PLAYER — CONTINUAR':'SINGLE PLAYER'}catch(e){}
@@ -52,6 +52,7 @@ function pauseBody(t){
     return `<h3>Som</h3><div class="row"><span>Volume dos efeitos</span><input type="range" min="0" max="100" value="${VOL*100}" data-pa="vol"></div>
     <div class="row"><span>Voz da polícia</span><button data-pa="voice">${VOICE?'Ligada':'Desligada'}</button></div>
     <h3>Gráficos</h3><div>${['Muito baixo','Baixo','Médio','Alto','Ultra'].map((q,i)=>`<button data-pa="gfx" data-v="${i}" class="${(window.GFX??2)===i?'sel':''}">${q}</button>`).join('')}</div>
+    <div class="dim" style="font-size:12px;opacity:.75">Presets ajustam resolução, sombras, distância de visão, neblina e luzes dos veículos.</div>
     <h3>Botões e HUD</h3>
     <div class="row"><span>Tamanho geral</span><input type="range" min="60" max="160" value="${UIS.sc*100}" data-pa="uisc"></div>
     <div class="row"><span>Opacidade</span><input type="range" min="25" max="100" value="${UIS.op*100}" data-pa="uiop"></div>
@@ -73,8 +74,13 @@ renderPanel=function(){_rp2();if(panel==='map'){if(!mapWas){mapWas=true;mapZ=2.2
 document.querySelectorAll('.ptabs button').forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.t)));
 function setGfx(q){
   q=Math.max(0,Math.min(4,Math.round(Number(q)||0)));window.GFX=q;
-  renderer.setPixelRatio(Math.min(devicePixelRatio,[.65,1,1.5,2,2.5][q]));
-  renderer.shadowMap.enabled=q>=3&&!mobile;sun.castShadow=q>=3&&!mobile;resize();
+  renderer.setPixelRatio(Math.min(devicePixelRatio,[.6,1,1.4,1.8,2.25][q]));
+  renderer.shadowMap.enabled=q>=3&&!mobile;sun.castShadow=q>=3&&!mobile;
+  if(sun.shadow&&sun.shadow.mapSize){const ms=[512,1024,1024,1536,2048][q];sun.shadow.mapSize.set(ms,ms);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null}}
+  scene.fog.near=[40,80,120,160,190][q];scene.fog.far=[420,600,820,1050,1350][q];
+  camera.far=[760,1100,1500,1900,2300][q];camera.updateProjectionMatrix();
+  window.GFX_NPC=[.45,.65,.8,1,1][q];window.GFX_LIGHTS=q>=1;
+  resize();
   try{localStorage.setItem('lpc.graphics',String(q))}catch(_){}
 }
 $('pbody').addEventListener('click',e=>{
@@ -90,7 +96,7 @@ $('psave').addEventListener('click',()=>{save();toast('Jogo salvo')});
 $('pquit').addEventListener('click',()=>{save();location.reload()});
 /* Tab / I abrem a pausa; perder o ponteiro do mouse também */
 addEventListener('keydown',e=>{if((e.code==='Tab'||e.code==='KeyI')&&started){e.preventDefault();e.stopImmediatePropagation();toggleMap()}},true);
-document.addEventListener('pointerlockchange',()=>{if(started&&!document.pointerLockElement&&!panel&&!wheelOpen)setTimeout(()=>{if(!document.pointerLockElement&&!panel&&started)toggleMap()},80)});
+document.addEventListener('pointerlockchange',()=>{if(started&&!document.pointerLockElement&&!panel&&!wheelOpen&&!(typeof CINE!=='undefined'&&CINE))setTimeout(()=>{if(!document.pointerLockElement&&!panel&&started&&!(typeof CINE!=='undefined'&&CINE))toggleMap()},80)});
 
 /* ---------- botões de toque contextuais e HUD ---------- */
 HOOKS.push(dt=>{
@@ -103,4 +109,3 @@ const _upd=update;
 update=function(dt){if(wheelOpen)dt*=.2;_upd(dt);for(const h of HOOKS)h(dt)};
 const _updHUD=updHUD;
 updHUD=function(){_updHUD();$('ar').parentElement.style.display=S.armor>0?'block':'none'};
-

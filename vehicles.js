@@ -41,6 +41,14 @@ function makeCar2(c,police,id){
   if(police){g.red=mk(.5,.2,.4,0xff2020,-.4,top+.15,cz,g);g.blu=mk(.5,.2,.4,0x2050ff,.4,top+.15,cz,g)}
   g.door=new THREE.Group();g.door.position.set(hw+.06,.78,cz+cab*.3);g.add(g.door);mk(.05,.5,1.1,body,0,0,-.55,g.door);mk(.04,.06,.2,0x222222,0,.1,-1.0,g.door);
   mk(.5,.14,.03,0xf4f4f4,0,.5,L/2+.09,g);mk(.5,.14,.03,0xf4f4f4,0,.5,-L/2-.09,g);mk(.1,.1,.35,0x555555,-.6,.32,-L/2-.1,g);
+  /* luzes funcionais: faróis, freio, ré e setas */
+  const lM={head:new THREE.MeshBasicMaterial({color:0x6a6555}),brake:new THREE.MeshBasicMaterial({color:0x661414}),rev:new THREE.MeshBasicMaterial({color:0x555555}),ind:new THREE.MeshBasicMaterial({color:0xffa020})};
+  const LM=(w,h,d,mt,x,y,z)=>{const q=new THREE.Mesh(BOX,mt);q.scale.set(w,h,d);q.position.set(x,y,z);q.frustumCulled=false;g.add(q);return q};
+  g.lM=lM;
+  g.lHead=[LM(.42,.17,.06,lM.head,-.66,.74,L/2+.07),LM(.42,.17,.06,lM.head,.66,.74,L/2+.07)];
+  g.lBrake=[LM(.44,.15,.06,lM.brake,-.68,.76,-L/2-.07),LM(.44,.15,.06,lM.brake,.68,.76,-L/2-.07)];
+  g.lRev=[LM(.16,.1,.06,lM.rev,0,.6,-L/2-.07)];
+  g.lInd=[LM(.2,.1,.06,lM.ind,-.98,.74,L/2+.07),LM(.2,.1,.06,lM.ind,.98,.74,L/2+.07),LM(.2,.1,.06,lM.ind,-.98,.76,-L/2-.07),LM(.2,.1,.06,lM.ind,.98,.76,-L/2-.07)];
   g.wheels=[];
   for(const[x,z]of[[-1.05,L*.3],[1.05,L*.3],[-1.05,-L*.3],[1.05,-L*.3]]){const w=new THREE.Group();w.position.set(x,.42,z);w.add(new THREE.Mesh(WG,wm),new THREE.Mesh(RG,rimM));g.add(w);g.wheels.push(w)}
   scene.add(g);return g;
@@ -282,22 +290,68 @@ const ripples=[];let rippleT=0;
 const rippleG=new THREE.RingGeometry(.35,.55,24).rotateX(-Math.PI/2);
 function makeRipple(x,z){const m=new THREE.Mesh(rippleG,new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.5,depthWrite:false}));m.position.set(x,SEA+.04,z);scene.add(m);ripples.push({m,t:0})}
 animHuman=function(o,mv,dt){
-  const m=o.mesh,tt=performance.now()/1000,lg=(r,v)=>{r.x+=(v-r.x)*Math.min(1,dt*14)};
+  const m=o.mesh,tt=performance.now()/1000,lg=(r,v,k)=>r.x+=(v-r.x)*Math.min(1,dt*(k||13));
   o.swim=(o===P)&&!P.car&&gh(o.x,o.z)<SEA;
   if(o.swim){
     o.ph+=(mv>.5?4.4:1.3)*dt*2.2;const ph=o.ph;
     m.l1.rotation.x=Math.sin(ph*2)*.35;m.l2.rotation.x=-Math.sin(ph*2)*.35;m.l1.low.rotation.x=m.l2.low.rotation.x=.25;
-    m.a1.rotation.x=ph;m.a2.rotation.x=ph+Math.PI;m.a1.low.rotation.x=m.a2.low.rotation.x=-.35;m.body.position.y=0;
-    m.position.set(o.x,SEA-.5+Math.sin(tt*3)*.04,o.z);m.rotation.set(-1.3,o.h,Math.sin(ph)*.14);return;
+    m.a1.rotation.x=ph;m.a2.rotation.x=ph+Math.PI;m.a1.low.rotation.x=m.a2.low.rotation.x=-.35;m.body.position.y=0;m.body.rotation.x=0;m.body.rotation.y=0;m.body.rotation.z=0;
+    m.position.set(o.x,SEA-.5+Math.sin(tt*3)*.04,o.z);m.rotation.set(-1.3,o.h,Math.sin(ph)*.14);o._py=null;return;
   }
-  const walk=clamp(mv/5,0,1),run=clamp((mv-5)/5,0,1);o.ph+=mv*dt*2.2*(1+run*.2);
-  const amp=.55*walk+.5*run,s=Math.sin(o.ph)*amp,idle=1-walk,k=1.1+.5*run;
-  lg(m.l1,s);lg(m.l2,-s);lg(m.l1.low,Math.max(0,s)*k);lg(m.l2.low,Math.max(0,-s)*k);
-  lg(m.a1,-s*.9+Math.sin(tt*1.5)*.04*idle);lg(m.a2,o.armed?-1.5:s*.9-Math.sin(tt*1.5)*.04*idle);
-  lg(m.a1.low,-.3-run*.9-Math.max(0,-s)*.5);lg(m.a2.low,o.armed?-.1:-.3-run*.9-Math.max(0,s)*.5);
-  if(o===P&&!P.car&&P.y>gh(P.x,P.z)+.45){lg(m.l1,-.6);lg(m.l2,.15);lg(m.l1.low,.9);lg(m.a1,-2.4);if(!o.armed)lg(m.a2,-2.4)}
+  /* transição suave de velocidade (parado <-> andar <-> correr) */
+  if(o._mvs==null)o._mvs=mv;
+  o._mvs+=(mv-o._mvs)*Math.min(1,dt*10);const mvS=o._mvs;
+  o.gait=(o.gait||0)+(Math.min(1,mvS/1.6)-(o.gait||0))*(1-Math.exp(-dt*10));
+  const a=o.gait,walk=clamp(mvS/5,0,1),run=clamp((mvS-5)/5,0,1);
+  if(mvS>.05)o.ph+=mvS*(2.02+.24*run)*dt;
+  const s=Math.sin(o.ph)*a,c=Math.cos(o.ph)*a,amp=.6*walk+.45*run,k=1.15+.6*run;
+  const l1=s*amp*1.25,l2=-s*amp*1.25;
+  lg(m.l1,l1,17);lg(m.l2,l2,17);
+  lg(m.l1.low,Math.max(0,l2)*k+run*.14,17);lg(m.l2.low,Math.max(0,l1)*k+run*.14,17);
+  const armed=!!o.armed,idle=1-a,swA=-s*amp*(1.25+.3*run);
+  lg(m.a1,swA+Math.sin(tt*1.4)*.035*idle,13);
+  if(armed){lg(m.a2,-1.25+Math.sin(tt*2.1)*.03,15);lg(m.a2.low,-.42,15);lg(m.a1,-.52+swA*.22,11);lg(m.a1.low,-1.22,13)}
+  else{lg(m.a2,-swA-Math.sin(tt*1.4)*.035*idle,13);lg(m.a1.low,-.25-run*.85-Math.max(0,-s)*.45,14);lg(m.a2.low,-.25-run*.85-Math.max(0,s)*.45,14)}
+  /* salto */
+  if(o===P&&!P.car&&P.y>gh(P.x,P.z)+.45){lg(m.l1,-.55,15);lg(m.l2,.25,15);lg(m.l1.low,1,15);lg(m.l2.low,.55,15);lg(m.a1,-2.2,11);if(!armed)lg(m.a2,-2.2,11)}
+  /* celular */
   if(o.phone){m.a2.rotation.x=o.phone===2?-1.5:-2.3;m.a2.low.rotation.x=o.phone===2?-.1:-1.3}
-  m.body.rotation.x+=(run*.2-m.body.rotation.x)*Math.min(1,dt*8);m.body.rotation.y+=(Math.sin(o.ph)*.1*walk-m.body.rotation.y)*Math.min(1,dt*8);
-  m.body.position.y=Math.abs(Math.sin(o.ph))*(.035+.05*run)*walk+Math.sin(tt*1.8)*.02*idle;
+  /* tronco: inclinação, torção e respiração */
+  const lean=run*.17+clamp(mvS/12,0,1)*.05;
+  m.body.rotation.x+=(lean-(m.body.rotation.x||0))*Math.min(1,dt*8);
+  m.body.rotation.y+=((Math.sin(o.ph)*.13+Math.sin(tt*.7)*.02)*a-(m.body.rotation.y||0))*Math.min(1,dt*8);
+  m.body.rotation.z+=(c*.035*a-(m.body.rotation.z||0))*Math.min(1,dt*8);
+  /* aterrissagem com leve agachamento */
+  if(o===P&&!P.car){const gy=gh(o.x,o.z);if(o._py!=null&&o._py>o.y+.05&&P.vy<=0&&o.y<=gy+.02&&o._py-gy>.35)o.land=.16;o._py=o.y}
+  if(o.land>0)o.land=Math.max(0,o.land-dt);
+  const landOff=o.land>0?.08*Math.sin((o.land/.16)*Math.PI):0;
+  m.body.position.y=Math.abs(Math.sin(o.ph))*(.028+.055*run)*a+Math.sin(tt*1.7)*.014*idle-landOff;
   m.position.set(o.x,o.y,o.z);m.rotation.set(0,o.h,0);
 };
+/* ---------- efeitos visuais de veículo: rodas que esterçam, luzes, suspensão ---------- */
+function updCarFx(c,dt,t){
+  const m=c.mesh;if(!m||c.dead||c.gone||!m.wheels)return;
+  if(t.moto){const tgt=clamp(c.steer||0,-1,1);c._vst=(c._vst||0)+(tgt-(c._vst||0))*Math.min(1,8*dt);if(m.bars)m.bars.rotation.y=-(c._vst||0)*.45;return}
+  let tgt=0;
+  if(c.kind==='player')tgt=clamp(c.steer||0,-1,1);
+  else{const dh=c.h-(c._ph0==null?c.h:c._ph0);c._ph0=c.h;tgt=clamp(dh*2.4,-.55,.55)}
+  c._vst=(c._vst||0)+(tgt-(c._vst||0))*Math.min(1,6.5*dt);
+  for(let i=0;i<m.wheels.length;i++)if(i<2)m.wheels[i].rotation.y=-(c._vst||0)*.48;
+  if(!m.lM)return;
+  const sp=Math.abs(c.v||0),gfxOn=(typeof window.GFX==='undefined'||window.GFX>=2);
+  const nightOn=night>.42;
+  for(const q of m.lHead){q.visible=gfxOn;q.material.color.setHex(nightOn?0xfff2c0:0x6a6555)}
+  const br=!!c.brake||(c.kind==='player'&&(keys.Space||keys.KeyS)&&sp>1.2);
+  for(const q of m.lBrake){q.visible=gfxOn;q.material.color.setHex(br?0xff2f2f:0x661414)}
+  const rv=(c.v||0)<-.4;for(const q of m.lRev){q.visible=gfxOn&&rv;q.material.color.setHex(0xffffff)}
+  const blink=(performance.now()/320|0)%2===0,ind=Math.abs(c._vst||0)>.32&&Math.abs(c.v||0)>.6;
+  for(const q of m.lInd)q.visible=gfxOn&&blink&&ind;
+  /* suspensão: pitch de aceleração/frenagem e roll em curva */
+  const dv=((c.v||0)-(c._pv==null?c.v:c._pv))/Math.max(dt,.001);c._pv=c.v||0;
+  const tp=clamp(dv*.0024,-.05,.05);
+  c._ap=(c._ap||0)+(tp-(c._ap||0))*Math.min(1,dt*6);
+  if(!t.plane&&!t.boat){m.rotation.order='YXZ';m.rotation.x=-(c.pt||0)-c._ap;m.rotation.z=(c.rl||0)-(c._vst||0)*clamp(sp/24,0,1)*.055}
+  else if(t.boat)m.rotation.z=(c.mesh.rotation.z||0);
+}
+const _fxBase=updCar;
+updCar=function(c,dt){_fxBase(c,dt);updCarFx(c,dt,c.t)};

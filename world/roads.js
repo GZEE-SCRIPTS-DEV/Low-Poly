@@ -20,4 +20,3 @@ for(const d of DIAGS){
   for(const sg of[-1,1])cb.push({p:[(d.x0+d.x1)/2-d.uz*sg*(d.w/2+.6),.3,(d.z0+d.z1)/2+d.ux*sg*(d.w/2+.6)],s:[d.len,.2,1.2],r:-d.ang,c:0xb8b8be});
   inst(new THREE.MeshBasicMaterial({color:0xeeeeee}),dl,false);inst(mat(0xffffff),cb,false);
 }
-

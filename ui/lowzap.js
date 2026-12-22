@@ -14,4 +14,3 @@ function svcMenu(cid){
   t.opts=o;refreshPhone();
 }
 function svcInit(){for(const cid of['seguro','mec']){const t=thread(cid);if(!t.msgs.length)t.msgs.push({f:'n',t:cid==='seguro'?'Olá! Aqui é a Low Motors Seguros. Como posso ajudar?':'E aí, aqui é o Zé da oficina. Precisa de entrega do seu veículo?'});svcMenu(cid)}}
-

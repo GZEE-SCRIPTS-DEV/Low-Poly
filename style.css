@@ -219,3 +219,37 @@ svg.ic.sm{width:12px;height:12px;stroke:#16a34a;margin:0}
 #castSwitch{position:fixed;top:20%;left:50%;transform:translateX(-50%);z-index:9;background:#101820df;color:white;border:1px solid #45d9ff;border-radius:6px;padding:7px 12px;font:12px system-ui}#castSwitch[hidden]{display:none}
 
 #cinematicText{position:fixed;inset:0;z-index:999;pointer-events:none;display:grid;place-items:end center;padding:0 15px 12vh;border-top:8vh solid #000;border-bottom:8vh solid #000;color:white;font-size:clamp(18px,3vw,32px);text-shadow:0 2px 6px black}#cinematicText[hidden]{display:none}
+
+
+html,body{width:100%;height:100%;margin:0;overflow:hidden}
+#c,#hud,#touch,#start{position:fixed;inset:0;width:100vw;height:100vh;width:100dvw;height:100dvh;max-width:none;max-height:none}
+#start{touch-action:pan-y;overflow-y:auto;justify-content:safe center;padding:12px max(12px,env(safe-area-inset-right)) 12px max(12px,env(safe-area-inset-left))}
+#start>*{flex-shrink:0}
+@media (orientation:landscape) and (max-height:600px){#start{gap:7px}#start h1{font-size:clamp(24px,7vh,44px)}#play{padding:9px 32px;font-size:17px}#start button.ghost{padding:6px 20px}#start .sub{font-size:13px}}
+
+
+/* ===== Cinemáticas, campanha e Lowgram ===== */
+#cineBarTop,#cineBarBot{position:fixed;left:0;right:0;height:0;background:#000;z-index:60;pointer-events:none;transition:height .45s ease;will-change:height}
+#cineBarTop{top:0}#cineBarBot{bottom:0}
+#cineBarTop.on,#cineBarBot.on{height:9.5vh}
+#cineFade{position:fixed;inset:0;background:#000;opacity:0;z-index:50;pointer-events:none}
+#cineFlash{position:fixed;inset:0;background:#fff;opacity:0;z-index:55;pointer-events:none}
+#cineSub{position:fixed;left:50%;bottom:calc(9.5vh + 26px);transform:translateX(-50%);z-index:66;pointer-events:none;max-width:min(860px,86vw);text-align:center;font-size:clamp(16px,2.3vw,24px);font-weight:700;line-height:1.35;color:#fff;text-shadow:0 2px 4px #000,0 0 12px rgba(0,0,0,.85);background:rgba(0,0,0,.28);padding:6px 18px;border-radius:10px;opacity:0;transition:opacity .18s}
+#cineTitle{position:fixed;left:50%;top:40%;transform:translate(-50%,-50%);z-index:64;text-align:center;opacity:0;pointer-events:none;text-shadow:0 4px 18px rgba(0,0,0,.8);transition:opacity .3s}
+#cineTitle b{display:block;font-size:clamp(40px,8vw,96px);letter-spacing:.22em;font-weight:900;color:#fff}
+#cineTitle small{display:block;margin-top:6px;font-size:clamp(12px,1.6vw,18px);letter-spacing:.42em;color:#cfe6ff}
+#cineSkip{position:fixed;right:18px;bottom:calc(9.5vh + 22px);z-index:70;display:none;background:rgba(15,18,28,.78);color:#fff;border:1px solid rgba(255,255,255,.28);border-radius:999px;padding:9px 16px;font:600 13px system-ui,sans-serif;cursor:pointer;pointer-events:auto}
+#cineSkip.on{display:block}
+body.cine #hud,body.cine #touch,body.cine #castSwitch,body.cine #storyHUD{opacity:0!important;pointer-events:none!important}
+body.cine{cursor:pointer}
+body.cine #phonebtn{display:none}
+#cinematicText{display:none!important}
+#storyHUD{position:fixed;left:50%;top:calc(10px + env(safe-area-inset-top));right:auto;transform:translateX(-50%);z-index:20;background:rgba(15,18,28,.74);border:1px solid rgba(69,217,255,.45);border-left:1px solid rgba(69,217,255,.45);border-radius:12px;padding:8px 16px;font:600 14px system-ui,sans-serif;color:#fff;text-align:center;max-width:min(560px,72vw);pointer-events:none;backdrop-filter:blur(6px)}
+#storyHUD b{color:#7fe8ff}
+#storyHUD[hidden]{display:none}
+#castSwitch{position:fixed;left:50%;top:calc(60px + env(safe-area-inset-top));transform:translateX(-50%);z-index:21;background:rgba(15,18,28,.78);color:#fff;border:1px solid rgba(69,217,255,.5);border-radius:999px;padding:7px 15px;font:600 12px system-ui,sans-serif;cursor:pointer}
+#castSwitch[hidden]{display:none}
+.loadmore{display:block;width:100%;margin:10px 0 2px;padding:11px;border-radius:12px;background:rgba(255,255,255,.1);color:#fff;border:1px solid rgba(255,255,255,.2);font:600 13px system-ui,sans-serif;cursor:pointer}
+.feedend{text-align:center;padding:10px 0 4px;font-size:12px;opacity:.65}
+#creditsBox{line-height:1.9;text-align:center}
+#creditsBox b{color:#ffd23f}

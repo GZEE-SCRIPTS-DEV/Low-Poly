@@ -123,4 +123,3 @@ for(const c of CHK.values()){bufMesh(c.E,wmat,true);bufMesh(c.I,imat,true);bufMe
 {const R=[];let cnt=0;for(let i=0;i<=N&&cnt<5;i++)for(let j=0;j<=N&&cnt<5;j++)if(RWX[i]>=20&&RWZ[j]>=20&&i>0&&i<N&&j>0&&j<N&&(i+j)%3===0){cnt++;
     R.push({p:[XS[i],.4,ZS[j]],s:[6.4,.7,6.4],c:0x3a8a44},{p:[XS[i],1.2,ZS[j]],s:[1.2,2,1.2],c:0xb8bcc4});solids.push({x0:XS[i]-3.2,x1:XS[i]+3.2,z0:ZS[j]-3.2,z1:ZS[j]+3.2,h:2})}
   inst(mat(0xffffff),R,true,CYL)}
-

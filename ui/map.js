@@ -55,4 +55,3 @@ const mapUp=e=>{const p=ptrs.get(e.pointerId);if(!p)return;ptrs.delete(e.pointer
 bm.addEventListener('pointerup',mapUp);bm.addEventListener('pointercancel',mapUp);
 $('mzi').addEventListener('click',()=>{mapZ=clamp(mapZ*1.35,1,10)});$('mzo').addEventListener('click',()=>{mapZ=clamp(mapZ/1.35,1,10)});
 $('mzc').addEventListener('click',()=>{mapC={x:(P.car||P).x,z:(P.car||P).z};mapZ=2.5});
-

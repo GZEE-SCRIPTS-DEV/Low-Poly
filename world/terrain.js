@@ -35,7 +35,7 @@ const gh=(x,z)=>{
 function inst(material,list,shadow,geo){
   if(!list.length)return null;
   const im=new THREE.InstancedMesh(geo||BOX,material,list.length),m=new THREE.Matrix4(),q=new THREE.Quaternion(),col=new THREE.Color(),Y=new THREE.Vector3(0,1,0),v=new THREE.Vector3(),s=new THREE.Vector3();
-  list.forEach((o,i)=>{q.setFromAxisAngle(Y,o.r||0);m.compose(v.set(...o.p),q,s.set(...o.s));im.setMatrixAt(i,m);if(o.c!=null)im.setColorAt(i,col.set(o.c))});
+  list.forEach((o,i)=>{q.setFromAxisAngle(Y,o.r||0);m.compose(v.set(...o.p),q,s.set(...o.s));im.setMatrixAt(i,m);im.setColorAt(i,col.set(o.c==null?0xffffff:o.c))});
   im.castShadow=im.receiveShadow=!!shadow;im.frustumCulled=false;scene.add(im);return im;
 }
 
@@ -149,4 +149,3 @@ function streetAt(x,z){
   if(bd<best){best=bd;name=NS[bi]}if(bz<best){name=EW[bj]}
   return name;
 }
-

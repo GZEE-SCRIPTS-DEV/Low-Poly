@@ -73,3 +73,24 @@
 
 ## Correção de publicação
 Index autossuficiente com scripts e CSS incorporados; módulos originais preservados em index-modular.html.
+
+## Etapa 13 — Campanha completa, cutscenes, animações e Lowgram
+### Concluído
+- Build reproduzível: template.html + build.py geram index.html autossuficiente (24 módulos, CSS inline, THREE real embutido). vendor/three.full.js restaurado (antes vendor/three.min.js estava truncado em 20 KB).
+- Motor de cutscenes (story/cinematics.js): letterbox, título de capítulo, legendas com tempo, fade, flash, tremor de câmera, pulo com Enter/Esc/Espaço/clique/botão, atores e props isolados em grupo próprio, câmera própria e bloqueio de entrada durante a cena.
+- Prólogo em Northvale reescrito (story/northvale.js): banco com fachada sinalizada, pista de pouso com luzes e hangar, destroços do helicóptero com chamas, estação, praça da traição, partículas de neve, colisões e mapa.
+- Campanha em 4 capítulos + epílogo (story/campaign.js): assalto ao banco e queda do helicóptero → morte de Davi → traição de Matheus na estação → fuga de avião → Tião apresenta o resgate → resgate de Pedro na Delegacia Central (guarda-costas, procurado) → reencontro na Mecânica → acerto de contas com Matheus → exploração livre. Chave lpc.story2 (compatível com lpc.story). Checkpoints, objetivos, GPS, HUD e desbloqueio progressivo de Matheus e Pedro.
+- Cenas: CUT_PROLOGUE (5 planos), CUT_BETRAYAL (3), CUT_ESCAPE (3), CUT_TIAO (2), CUT_PEDRO_RESCUE (2), CUT_PEDRO_SAFE (1), CUT_TRUTH (1).
+- Animações: animHuman reescrito (marcha/corrida com blend, braços, arma, pulo, aterrissagem, tronco, respiração, natação); veículos com faróis, freio, ré, setas, esterço de rodas e inclinação de suspensão; som de motor por tipo.
+- Lowgram: feed com carregamento gradual, IntersectionObserver, fila de desenho, limite de vídeos simultâneos, blur condicional, redesenho só do necessário, limpeza ao sair, curtida sem re-render e 9 publicações iniciais + publicações ambientais a cada 55–110 s.
+- Configurações gráficas: presets ajustam pixel ratio, sombras, fog, distância de câmera, NPCs e luzes.
+- Correções: atores das cutscenes não eram criados (objeto errado passado ao motor → CINE agora expõe stage/actors/props/group); câmera das cenas com stage não recebia o parâmetro; casa de Northvale sobrepunha a fachada do banco; marcador e feixe de objetivo apareciam durante cutscenes; giro do mapa ao iniciar cutscene; câmeras do prólogo e das cenas na Mecânica/Delegacia reposicionadas para ruas abertas.
+- Validado no navegador (desktop, WebGL): prólogo completo até o gameplay, capítulos 1–3 e epílogo via avanço de estado, todas as cutscenes renderizando atores, troca de elenco com J (Juan → Matheus → Pedro), Lowgram com 9 publicações, carregar mais e fechar, sem erros JavaScript.
+
+### Pendências (não feitas)
+- Reconstrução do mundo com ruas curvas/diagonais, rotatórias, pontes, túneis, viadutos, bairros e terrenos com colisão alinhada à malha visual.
+- IA de trânsito/pedestres avançada (semáforos respeitados, faixas, mudança de faixa, rotas variadas).
+- Aviação completa (frota variada, instrumentos, trem retrátil, câmeras), aeroporto reconstruído.
+- Base militar com 5 estrelas e perseguição aérea/terrestre.
+- Sites adicionais do navegador (loja de veículos, imobiliária, notícias, clima, banco, classificados, viagens, eletrônicos) — o navegador existente foi preservado.
+- Interiores detalhados, abertura/fechamento de portas de veículos, testes em mobile real.

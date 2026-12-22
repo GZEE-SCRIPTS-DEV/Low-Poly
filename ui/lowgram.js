@@ -28,12 +28,12 @@ updPhone=function(dt){
   if(toastT>0&&(toastT-=dt)<=0)$('toast').style.opacity=0;
   if(rafaCd>0)rafaCd-=dt;
   if(PM&&(PMT-=dt)<=0)PM=null;
-  if((ambT-=dt)<=0){ambT=rnd(220,380);const q=P.car||P,st=streetAt(q.x+rnd(-80,80),q.z+rnd(-80,80)),k=pick(KINDS);
+  if((ambT-=dt)<=0){ambT=rnd(55,110);const q=P.car||P,st=streetAt(q.x+rnd(-80,80),q.z+rnd(-80,80)),k=pick(KINDS);
     addPost(pick(HANDLES),pick(AMBK[k]).replace('{s}',st),drawPhoto('cena',{street:st,kind:k}),false,st)}
   if((rafaT-=dt)<=0){rafaT=rnd(900,1500);const t=thread('rafa');if(!t.opts)zapSay('rafa','E aí bro! Bora num rolê mais tarde?',[{t:'Bora',go:()=>zapSay('rafa','Fechou, te chamo.')},{t:'Hoje não',go:()=>zapSay('rafa','Tranquilo, fica pra próxima.')}])}
 };
 function drawScene(g,w,h,sp,t){
-  const r=rng(sp.seed),n=sp.night,vid=sp.video,cam=sp.cam+(vid?Math.sin(t*1.1)*16:0),bl=px=>{try{g.filter=px>0?'blur('+px+'px)':'none'}catch(e){}};
+  const r=rng(sp.seed),n=sp.night,vid=sp.video,cam=sp.cam+(vid?Math.sin(t*1.1)*16:0),canBlur=!mobile&&(window.GFX==null||window.GFX>=3),bl=px=>{if(!canBlur)return;try{g.filter=px>0?'blur('+px+'px)':'none'}catch(e){}};
   const hz=h*.62,dof=sp.kind==='selfie'||sp.kind==='comida'?3:1.3,cols=['#b9a98e','#9fb4c7','#c9b7ad'];
   const sky=g.createLinearGradient(0,0,0,hz);sky.addColorStop(0,n?'#070b22':'#4f9be8');sky.addColorStop(1,n?'#2a2650':'#cfe4f8');g.fillStyle=sky;g.fillRect(0,0,w,h);
   if(n){g.fillStyle='#fff';for(let i=0;i<40;i++)g.fillRect(r()*w+cam*.02,r()*hz*.8,1,1)}
@@ -73,13 +73,53 @@ function drawScene(g,w,h,sp,t){
   g.fillStyle='rgba(0,0,0,.45)';g.fillRect(0,h-16,w,16);g.fillStyle='#fff';g.font='bold 10px sans-serif';g.textAlign='left';g.fillText('◉ '+sp.street,6,h-5);g.textAlign='right';g.fillText('Lowgram',w-6,h-5);
   if(vid){g.fillStyle='#e22';g.beginPath();g.arc(14,14,5,0,7);g.fill();g.fillStyle='#fff';g.textAlign='left';g.fillText('0:'+String(Math.floor(t)%60).padStart(2,'0'),24,18)}
 }
-let vidRaf=0;
+/* ---------- feed otimizado: carregamento gradual, lazy loading, limite de vídeos e limpeza ---------- */
+let vidRaf=0,feedObs=null,feedVis=new WeakMap(),drawQueue=[],drawScheduled=0;
+function drawPostCanvas(c,t){const p=POSTS[+c.dataset.i];if(!p)return;try{drawScene(c.getContext('2d'),c.width,c.height,p.spec,t||0)}catch(e){}}
+function stopFeed(){
+  if(vidRaf){cancelAnimationFrame(vidRaf);vidRaf=0}
+  if(drawScheduled){cancelAnimationFrame(drawScheduled);drawScheduled=0}
+  if(feedObs){feedObs.disconnect();feedObs=null}
+  drawQueue.length=0;
+}
+function scheduleDraw(c){
+  if(c.dataset.drawn==='1')return;c.dataset.drawn='1';drawQueue.push(c);
+  if(!drawScheduled)drawScheduled=requestAnimationFrame(flushDraw);
+}
+function flushDraw(){
+  drawScheduled=0;const q=drawQueue.splice(0,2);q.forEach(c=>drawPostCanvas(c,0));
+  if(drawQueue.length)drawScheduled=requestAnimationFrame(flushDraw);
+}
 function paintFeed(){
-  cancelAnimationFrame(vidRaf);
-  const cs=[...document.querySelectorAll('#phone canvas.ph')];
-  cs.forEach(c=>{const p=POSTS[+c.dataset.i];if(p)drawScene(c.getContext('2d'),c.width,c.height,p.spec,0)});
-  const vs=cs.filter(c=>c.dataset.v==='1').slice(0,3);if(!vs.length)return;
-  let last=-Infinity;
-  const loop=t=>{if(panel!=='phone'||phoneApp!=='gram')return;if(t-last<1000/15||document.hidden){vidRaf=requestAnimationFrame(loop);return}last=t;vs.forEach(c=>{const p=POSTS[+c.dataset.i];if(p)drawScene(c.getContext('2d'),c.width,c.height,p.spec,t/1000)});vidRaf=requestAnimationFrame(loop)};
+  stopFeed();
+  const cs=[...document.querySelectorAll('#phone canvas.ph[data-i]')];
+  if(!cs.length)return;
+  const low=mobile||(window.GFX!=null&&window.GFX<=1),w=low?196:280,h=Math.round(w*.625);
+  for(const c of cs){if(c.width!==w){c.width=w;c.height=h}}
+  const vis=new Set();
+  if('IntersectionObserver' in window){
+    feedObs=new IntersectionObserver(es=>{for(const e of es){const c=e.target;if(e.isIntersecting){vis.add(c);feedVis.set(c,true);scheduleDraw(c)}else{vis.delete(c);feedVis.set(c,false)}}},{root:$('phone'),rootMargin:'140px'});
+    cs.forEach(c=>{feedVis.set(c,false);feedObs.observe(c)});
+  }else{cs.forEach(c=>{vis.add(c);feedVis.set(c,true);scheduleDraw(c)})}
+  /* primeiros cartões desenham na hora para o feed nunca abrir em branco */
+  cs.slice(0,2).forEach(c=>{vis.add(c);feedVis.set(c,true);c.dataset.drawn='1';drawPostCanvas(c,0)});
+  const videos=cs.filter(c=>c.dataset.v==='1');
+  if(!videos.length)return;
+  let last=-Infinity;const gap=mobile?1000/10:1000/14,lim=mobile?1:2;
+  const loop=t=>{
+    vidRaf=0;
+    if(panel!=='phone'||phoneApp!=='gram'){if(feedObs){feedObs.disconnect();feedObs=null}return}
+    if(!document.hidden&&t-last>=gap){
+      last=t;let n=0;
+      for(const c of videos){if(n>=lim)break;if(!feedVis.get(c))continue;if(c.dataset.drawn!=='1'){c.dataset.drawn='1'}drawPostCanvas(c,t/1000);n++}
+    }
+    vidRaf=requestAnimationFrame(loop);
+  };
   vidRaf=requestAnimationFrame(loop);
 }
+/* ao fechar o celular, encerra animações e observadores */
+const _lgClosePanel=closePanel;
+closePanel=function(){stopFeed();_lgClosePanel()};
+
+// Popula o feed inicial para o Lowgram não abrir vazio em sessões novas.
+setTimeout(()=>{try{const need=9-POSTS.length;for(let i=0;i<need;i++){const k=KINDS[(i*3+1)%KINDS.length],st=streetAt((P.car||P).x+rnd(-90,90),(P.car||P).z+rnd(-90,90));addPost(HANDLES[i%HANDLES.length],pick(AMBK[k]).replace('{s}',st),drawPhoto('cena',{street:st,kind:k}),false,st)}}catch(e){}},900);

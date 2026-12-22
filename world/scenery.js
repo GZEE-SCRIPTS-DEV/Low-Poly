@@ -46,4 +46,3 @@ const sgn={p:[],u:[],i:[]};
 inst(mat(0xffffff),poles,false);inst(mat(0xffffff),brk,false);inst(mat(0xffffff),stT,false);inst(mat(0xffffff),stC,false,CONE);
 const lampMat=new THREE.MeshBasicMaterial({color:0x777777});inst(lampMat,heads,false);
 const lgray=new THREE.Color(0x777777),lwarm=new THREE.Color(0xffe6a0);
-

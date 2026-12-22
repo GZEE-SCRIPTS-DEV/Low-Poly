@@ -23,4 +23,3 @@ document.addEventListener('pointerup',()=>{if(drag){drag=null;saveUI()}});
 $('uisz').addEventListener('input',e=>{if(!selK)return;(UIS.g[selK]=UIS.g[selK]||{x:0,y:0,s:1}).s=e.target.value/100;applyUI()});
 $('uidone').addEventListener('click',endEdit);$('uireset').addEventListener('click',()=>{UIS.g={};UIS.sc=1;UIS.op=1;applyUI();saveUI()});
 applyUI();
-
