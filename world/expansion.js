@@ -80,3 +80,24 @@ const coastBuildings=[];
   for(let i=0;i<20;i++)cont.push({p:[cx+rnd(-200,200),1.3,cz+rnd(-100,100)],s:[2.4,2.6,6],r:Math.random()<.5?0:Math.PI/2});
   inst(mat(0xc03030),cont,true);
 }
+
+/* ---------- região portuária ao sul (platô nivelado) ---------- */
+{
+  const cx=0,cz=760;
+  const ground=new THREE.Mesh(BOX,new THREE.MeshLambertMaterial({color:0x5a5a60}));
+  ground.scale.set(520,.08,280);ground.position.set(cx,.04,cz);scene.add(ground);
+  const water=new THREE.Mesh(BOX,new THREE.MeshLambertMaterial({color:0x1a3a6a,transparent:true,opacity:.85}));
+  water.scale.set(200,.05,260);water.position.set(cx+180,.02,cz);scene.add(water);
+  const road=new THREE.Mesh(BOX,new THREE.MeshLambertMaterial({color:0x4a4a50}));
+  road.scale.set(520,.06,14);road.position.set(cx,.07,cz-60);scene.add(road);
+  const cranes=new THREE.BufferGeometry();
+  for(const x of [-180,-60,60,180]){addBox(cranes,x,6,cz-40,3,12,3,0xd0a020);addBox(cranes,x,13,cz-40,18,.8,2,0xd0a020);solids.push({x0:x-1.5,x1:x+1.5,z0:cz-42,z1:cz-38,h:14})}
+  bufMesh(cranes,imat,true);
+  const containers=[];
+  for(let i=0;i<30;i++)containers.push({p:[cx+rnd(-220,120),1.3,cz+rnd(-60,60)],s:[2.4,2.6,6],r:Math.random()<.5?0:Math.PI/2});
+  inst(mat(0x2f6fd0),containers,true);
+  /* navio */
+  const ship=new THREE.BufferGeometry();
+  addBox(ship,120,2,cz+40,80,4,20,0x8a8a90);addBox(ship,120,4.5,cz+40,60,1,16,0x6a6a72);solids.push({x0:80,x1:160,z0:cz+30,z1:cz+50,h:5});
+  bufMesh(ship,imat,true);
+}

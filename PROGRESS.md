@@ -173,5 +173,11 @@ Index autossuficiente com scripts e CSS incorporados; módulos originais preserv
 - Nova região industrial ao norte (platô nivelado, fábricas, chaminés, contêineres e colisões).
 - Terreno nivelado para a região.
 ### Pendências (não feitas)
-- Região portuária ainda não criada.
+- Interiores detalhados, IA avançada de pedestres/trânsito.
+
+## Etapa 21 — Região portuária ao sul
+### Concluído
+- Nova região portuária ao sul (platô nivelado, cais, água, guindastes, contêineres, navio e colisões).
+- Terreno nivelado para a região.
+### Pendências (não feitas)
 - Interiores detalhados, IA avançada de pedestres/trânsito.
