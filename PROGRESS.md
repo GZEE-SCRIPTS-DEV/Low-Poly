@@ -217,3 +217,13 @@ Index autossuficiente com scripts e CSS incorporados; módulos originais preserv
 ### Pendências (não feitas)
 - IA avançada de pedestres/trânsito (parar em semáforos).
 - Interiores detalhados, gráficos/otimização.
+
+## Etapa 27 — Relevo estilo GTA 5
+### Concluído
+- Cordilheira ao norte (montanhas mais altas no norte).
+- Deserto ao nordeste (platô nivelado).
+- Terreno mais variado e menos simétrico.
+### Pendências (não feitas)
+- Reposicionamento da cidade para o sul (Los Santos style) e oceano ao redor.
+- IA avançada de pedestres/trânsito (parar em semáforos).
+- Interiores detalhados, gráficos/otimização.

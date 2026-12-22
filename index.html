@@ -4123,6 +4123,10 @@ function terrainH(x,z){
   const rr=sstep(0,160,d),sec=Math.pow(.5+.5*Math.cos(ang+2.3),2);
   const M=Math.pow(fbm(x*.0045+11,z*.0045-7),1.7)*340*rr*sec+(fbm(x*.02+3,z*.02)-.5)*8*rr;
   let h=(M+.3*sstep(0,50,d))*coast-9*(1-coast);
+  /* cordilheira ao norte (estilo GTA 5) */
+  if(z<-260){const mt=sstep(-260,-620,z);h+=mt*(80+120*fbm(x*.003+5,z*.003-9))*coast}
+  /* deserto ao nordeste (platô) */
+  if(x>420&&z<-320&&z>-720)h=0;
   const fw=flatW(x,z);if(fw>0)h*=1-fw;
   return h;
 }
