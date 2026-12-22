@@ -11,17 +11,22 @@ Object.assign(CARS,{
   boat2:{n:'Lancha Esportiva',c:0xd02030,max:40,acc:18,hp:110,price:14500,shop:'marina',boat:1},
   plane:{n:'Monomotor',c:0xe8e8f0,max:70,acc:14,hp:150,price:35000,shop:'hangar',plane:1},
   tank:{n:'Tanque de Guerra',c:0x55604a,max:20,acc:8,hp:300},
-  miltruck:{n:'Caminhão Militar',c:0x4a5540,max:24,acc:10,hp:200}
+  miltruck:{n:'Caminhão Militar',c:0x4a5540,max:24,acc:10,hp:200},
+  dumptruck:{n:'Caminhão Basculante',c:0xd07020,max:22,acc:8,hp:200},
+  harvester:{n:'Colheitadeira',c:0xd0a020,max:12,acc:4,hp:180},
+  bus:{n:'Ônibus Urbano',c:0x2f6fd0,max:26,acc:9,hp:220},
+  tractor:{n:'Trator',c:0xd0a020,max:14,acc:5,hp:150},
+  jetski:{n:'Jet Ski',c:0x2fd0d0,max:46,acc:22,hp:60,boat:1,jetski:1}
 });
 const glassM=new THREE.MeshLambertMaterial({color:0x9fd0ee,transparent:true,opacity:.32,depthWrite:false});
 function partM(list,parent,material,cast){const B=mkBuf();for(const q of list)addBox(B,q[4],q[5],q[6],q[0],q[1],q[2],q[3],4,4);const m=new THREE.Mesh(bufGeo(B),material);m.castShadow=!!cast&&!mobile;parent.add(m);return m}
 
 /* ---------- carro com interior (bancos, painel, volante) e vidros translúcidos ---------- */
 function makeCar2(c,police,id){
-  const g=new THREE.Group(),K=[],GL=[],IN=[],sport=id==='sport',truck=id==='truck',hatch=id==='hatch',van=id==='van',old=id==='old';
-  const L=van||truck?4.8:hatch?3.8:old?4.2:4.4,cab=van?3.3:truck?1.7:L*.44,cz=van?-.2:truck?L*.2:-L*.04;
+  const g=new THREE.Group(),K=[],GL=[],IN=[],sport=id==='sport',truck=id==='truck',hatch=id==='hatch',van=id==='van',old=id==='old',bus=id==='bus',tractor=id==='tractor'||id==='harvester';
+  const L=bus?8.2:tractor?3.0:van||truck?4.8:hatch?3.8:old?4.2:4.4,cab=bus?6.6:van?3.3:truck?1.7:tractor?1.6:L*.44,cz=bus?-.4:van?-.2:truck?L*.2:tractor?L*.15:-L*.04;
   const body=police?0xf4f4f4:c,dark=police?0x15192a:body,A=(w,h,d,col,x,y,z)=>K.push([w,h,d,col,x,y,z]);
-  const top=van?1.95:1.5,bot=.93,ch=top-bot,cy=(top+bot)/2,hw=.92;
+  const top=bus?2.35:tractor?2.0:van?1.95:1.5,bot=tractor?.55:.93,ch=top-bot,cy=(top+bot)/2,hw=bus?1.05:tractor?1.0:.92;
   A(2,.5,L,body,0,.62,0);A(1.96,.2,L*.3,body,0,.95,L*.33);
   A(2.04,.2,.14,0x222428,0,.5,L/2);A(2.04,.2,.14,0x222428,0,.5,-L/2);
   A(.5,.2,.08,0xfff4c0,-.68,.74,L/2+.02);A(.5,.2,.08,0xfff4c0,.68,.74,L/2+.02);A(1,.14,.06,0x111111,0,.6,L/2+.03);
@@ -88,7 +93,7 @@ function makeCarGlb(police,id){
 }
 function makeCarModel(c,police,id){
   if(id==='tank'){const g=makeTankModel(police?0x4a5540:(c&&c.t?c.t.c:0x55604a),0x3d4538);g.seat={x:0,y:1.9,z:-.3};g.wheels=[];return g}
-  if(id==='miltruck'){const g=makeMilTruckModel(police?0x3a4530:(c&&c.t?c.t.c:0x4a5540),0x5f6b52);g.seat={x:0,y:1.6,z:1.2};g.wheels=[];return g}
+  if(id==='miltruck'||id==='dumptruck'){const g=makeMilTruckModel(police?0x3a4530:(c&&c.t?c.t.c:0x4a5540),0x5f6b52);g.seat={x:0,y:1.6,z:1.2};g.wheels=[];return g}
   return makeCarGlb(police,id)||makeCar2(c,police,id)
 }
 function upgradeCarsGlb(key){
@@ -212,7 +217,8 @@ function makePlane(c){
   g.prop.add(b1,b2,hub);
   g.seat={x:.38,y:y0-.2,z:.35};scene.add(g);return g;
 }
-makeCar=function(c,police,id){const t=CARS[id];if(t&&t.moto)return makeMoto(c,id==='scooter');if(t&&t.boat)return makeBoatGlb(c,id)||makeBoat2(c);if(t&&t.plane)return makePlane(c);return makeCarModel(c,police,id)};
+function makeJetSki(c){const g=new THREE.Group();g.rotation.order='YXZ';partM([[1.1,.35,2.6,0x2fd0d0,0,.2,0],[.9,.2,1.6,0x2fd0d0,0,.45,-.2],[.6,.25,.9,0x2fd0d0,0,.35,1.0],[.2,.4,.2,0x222222,0,.55,.9],[.15,.15,.6,0x9fd0ee,0,.6,.2]],g,hmat,true);g.wheel=new THREE.Group();g.wheel.position.set(0,.55,.6);g.wheel.rotation.x=-.5;partM([[.22,.03,.03,0x222222,0,.1,0],[.22,.03,.03,0x222222,0,-.1,0]],g.wheel,hmat);g.add(g.wheel);g.seat={x:0,y:.5,z:-.2};scene.add(g);return g}
+makeCar=function(c,police,id){const t=CARS[id];if(t&&t.jetski)return makeJetSki(c);if(t&&t.moto)return makeMoto(c,id==='scooter');if(t&&t.boat)return makeBoatGlb(c,id)||makeBoat2(c);if(t&&t.plane)return makePlane(c);return makeCarModel(c,police,id)};
 
 /* ---------- piloto sentado (respira, acompanha o volante e inclina o tronco na curva) ---------- */
 function sitPose(m,c){
@@ -501,3 +507,23 @@ function updCarFx(c,dt,t){
 }
 const _fxBase=updCar;
 updCar=function(c,dt){_fxBase(c,dt);updCarFx(c,dt,c.t)};
+
+/* ---------- veículos adicionais dirigíveis (ônibus, trator, jet ski) ----------
+   Criados como estacionados e marcados como próprios para não serem removidos. */
+try{
+  const _sp=(id,x,z,h)=>{const c=spawnCar(id,x,z,h,'parked');if(c){c.own=1;if(c.mesh)c.mesh.rotation.y=h;return c}};
+  _sp('bus',120,80,Math.PI/2);
+  _sp('bus',-90,-60,0);
+  _sp('tractor',-260,40,Math.PI);
+  _sp('tractor',300,-120,Math.PI/2);
+  _sp('jetski',985,-260,Math.PI/2);
+  _sp('jetski',995,-285,Math.PI);
+}catch(e){console.warn('spawn extra vehicles',e)}
+
+try{
+  const _sp2=(id,x,z,h)=>{const c=spawnCar(id,x,z,h,'parked');if(c){c.own=1;if(c.mesh)c.mesh.rotation.y=h;return c}};
+  _sp2('dumptruck',-40,200,Math.PI/2);
+  _sp2('dumptruck',60,-180,0);
+  _sp2('harvester',780,120,Math.PI);
+  _sp2('harvester',760,-80,Math.PI/2);
+}catch(e){console.warn('spawn extra vehicles 2',e)}

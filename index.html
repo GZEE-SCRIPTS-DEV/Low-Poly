@@ -4094,6 +4094,16 @@ function flatW(x,z){
   return w;
 }
 function terrainH(x,z){
+  /* região desértica/rochosa a oeste (platô nivelado) */
+  if(x>=-900&&x<=-620&&z>=-260&&z<=260)return 0;
+  /* região rural a leste (platô nivelado) */
+  if(x>=620&&x<=900&&z>=-260&&z<=260)return 0;
+  /* região industrial ao norte (platô nivelado) */
+  if(x>=-260&&x<=260&&z<=-620&&z>=-900)return 0;
+  /* região portuária ao sul (platô nivelado) */
+  if(x>=-260&&x<=260&&z>=620&&z<=900)return 0;
+  /* bairro residencial rico ao noroeste (platô nivelado) */
+  if(x>=-900&&x<=-620&&z>=-900&&z<=-620)return 0;
   if(x>504&&x<790){const t=clamp((x-504)/230,0,1),cz=ZS[9]+95*Math.sin(t*Math.PI/2);if(Math.abs(z-cz)<45&&x<755)return 0;}
   const nd=Math.hypot(x-1750,z+1200);if(nd<180)return 2+5*(1-sstep(125,180,nd));
   const m=Math.max(Math.abs(x),Math.abs(z)),d=m-PLAT;if(d<=0)return 0;
@@ -4754,6 +4764,106 @@ const coastBuildings=[];
   trees.push({p:[x+8,1.5,z],s:[.6,3,.6]});leaves.push({p:[x+8,3.5,z],s:[3,3,3]});
  }
  bufMesh(b,imat,true);inst(mat(0xffffff),marks,false);inst(mat(0x705037),trees,false);inst(mat(0x397c49),leaves,false,CONE);
+}
+
+/* ---------- região desértica/rochosa a oeste (platô nivelado) ---------- */
+{
+  const cx=-760,cz=0;
+  /* solo arenoso */
+  const ground=new THREE.Mesh(BOX,new THREE.MeshLambertMaterial({color:0xc9b88a}));
+  ground.scale.set(280,.08,520);ground.position.set(cx,.04,cz);scene.add(ground);
+  /* estrada de terra */
+  const road=new THREE.Mesh(BOX,new THREE.MeshLambertMaterial({color:0x8a7a5a}));
+  road.scale.set(14,.06,520);road.position.set(cx,.07,cz);scene.add(road);
+  /* rochas instanciadas */
+  const rocks=[],bush=[];
+  for(let i=0;i<60;i++){const x=cx+rnd(-120,120),z=cz+rnd(-240,240);rocks.push({p:[x,1.2+rnd(0,1.2),z],s:[rnd(1.2,3.2),rnd(1,2.4),rnd(1.2,3.2)],r:rnd(0,6.28)});solids.push({x0:x-1.8,x1:x+1.8,z0:z-1.8,z1:z+1.8,h:2.4})}
+  for(let i=0;i<25;i++){const x=cx+rnd(-120,120),z=cz+rnd(-240,240);bush.push({p:[x,.6,z],s:[.8,1.2,.8]})}
+  inst(mat(0x7a6a52),rocks,true);
+  inst(mat(0x5a6a3a),bush,false,CONE);
+  /* pequeno posto / abrigo */
+  const b=new THREE.BufferGeometry();
+  /* abrigo de pedra */
+  for(const [x,z] of [[-720,-120],[-800,90]]){addBox(b,x,1.6,z,8,3.2,8,0x8a7a6a);solids.push({x0:x-4,x1:x+4,z0:z-4,z1:z+4,h:3.2})}
+  bufMesh(b,imat,true);
+}
+
+/* ---------- região rural/fazenda a leste (platô nivelado) ---------- */
+{
+  const cx=760,cz=0;
+  const ground=new THREE.Mesh(BOX,new THREE.MeshLambertMaterial({color:0x7fa06a}));
+  ground.scale.set(300,.08,520);ground.position.set(cx,.04,cz);scene.add(ground);
+  const road=new THREE.Mesh(BOX,new THREE.MeshLambertMaterial({color:0x8a7a5a}));
+  road.scale.set(12,.06,520);road.position.set(cx,.07,cz);scene.add(road);
+  const barns=new THREE.BufferGeometry();
+  for(const [x,z] of [[700,-150],[820,100],[740,200]]){addBox(barns,x,2.5,z,14,5,10,0x8a5a3a);addBox(barns,x,5.2,z,15,.6,11,0x5a3a2a);solids.push({x0:x-7,x1:x+7,z0:z-5,z1:z+5,h:5.5})}
+  bufMesh(barns,imat,true);
+  const fences=[],trees=[];
+  for(let i=0;i<40;i++){const x=cx+rnd(-130,130),z=cz+rnd(-240,240);trees.push({p:[x,2,z],s:[.5,4,.5]});fences.push({p:[x+.6,.6,z],s:[.1,1.2,.1]})}
+  inst(mat(0x705037),trees,false);inst(mat(0x9a8a60),fences,false);
+  /* plantações (linhas) */
+  const crops=[];
+  for(let r=-4;r<=4;r++)for(let c=-6;c<=6;c++)crops.push({p:[cx-80+r*18,.15,cz-180+c*22],s:[14,.3,1.2]});
+  inst(mat(0x4a8a3a),crops,false);
+}
+
+/* ---------- região industrial ao norte (platô nivelado) ---------- */
+{
+  const cx=0,cz=-760;
+  const ground=new THREE.Mesh(BOX,new THREE.MeshLambertMaterial({color:0x6a6a70}));
+  ground.scale.set(520,.08,280);ground.position.set(cx,.04,cz);scene.add(ground);
+  const road=new THREE.Mesh(BOX,new THREE.MeshLambertMaterial({color:0x4a4a50}));
+  road.scale.set(520,.06,14);road.position.set(cx,.07,cz);scene.add(road);
+  const fabs=new THREE.BufferGeometry();
+  for(const [x,z] of [[-180,-720],[0,-780],[180,-740],[-120,-800]]){addBox(fabs,x,4,z,22,8,16,0x5a5a62);addBox(fabs,x,8.5,z,23,.8,17,0x4a4a52);solids.push({x0:x-11,x1:x+11,z0:z-8,z1:z+8,h:9})}
+  bufMesh(fabs,imat,true);
+  /* chaminés */
+  const chim=new THREE.BufferGeometry();
+  for(const [x,z] of [[-180,-720],[0,-780],[180,-740]]){addBox(chim,x,12,z,1.4,8,1.4,0x8a4a3a);solids.push({x0:x-.7,x1:x+.7,z0:z-.7,z1:z+.7,h:16})}
+  bufMesh(chim,imat,true);
+  /* contêineres */
+  const cont=[];
+  for(let i=0;i<20;i++)cont.push({p:[cx+rnd(-200,200),1.3,cz+rnd(-100,100)],s:[2.4,2.6,6],r:Math.random()<.5?0:Math.PI/2});
+  inst(mat(0xc03030),cont,true);
+}
+
+/* ---------- região portuária ao sul (platô nivelado) ---------- */
+{
+  const cx=0,cz=760;
+  const ground=new THREE.Mesh(BOX,new THREE.MeshLambertMaterial({color:0x5a5a60}));
+  ground.scale.set(520,.08,280);ground.position.set(cx,.04,cz);scene.add(ground);
+  const water=new THREE.Mesh(BOX,new THREE.MeshLambertMaterial({color:0x1a3a6a,transparent:true,opacity:.85}));
+  water.scale.set(200,.05,260);water.position.set(cx+180,.02,cz);scene.add(water);
+  const road=new THREE.Mesh(BOX,new THREE.MeshLambertMaterial({color:0x4a4a50}));
+  road.scale.set(520,.06,14);road.position.set(cx,.07,cz-60);scene.add(road);
+  const cranes=new THREE.BufferGeometry();
+  for(const x of [-180,-60,60,180]){addBox(cranes,x,6,cz-40,3,12,3,0xd0a020);addBox(cranes,x,13,cz-40,18,.8,2,0xd0a020);solids.push({x0:x-1.5,x1:x+1.5,z0:cz-42,z1:cz-38,h:14})}
+  bufMesh(cranes,imat,true);
+  const containers=[];
+  for(let i=0;i<30;i++)containers.push({p:[cx+rnd(-220,120),1.3,cz+rnd(-60,60)],s:[2.4,2.6,6],r:Math.random()<.5?0:Math.PI/2});
+  inst(mat(0x2f6fd0),containers,true);
+  /* navio */
+  const ship=new THREE.BufferGeometry();
+  addBox(ship,120,2,cz+40,80,4,20,0x8a8a90);addBox(ship,120,4.5,cz+40,60,1,16,0x6a6a72);solids.push({x0:80,x1:160,z0:cz+30,z1:cz+50,h:5});
+  bufMesh(ship,imat,true);
+}
+
+/* ---------- bairro residencial rico ao noroeste (platô nivelado) ---------- */
+{
+  const cx=-760,cz=-760;
+  const ground=new THREE.Mesh(BOX,new THREE.MeshLambertMaterial({color:0x8fa07a}));
+  ground.scale.set(280,.08,280);ground.position.set(cx,.04,cz);scene.add(ground);
+  const road=new THREE.Mesh(BOX,new THREE.MeshLambertMaterial({color:0x6a6a70}));
+  road.scale.set(280,.06,12);road.position.set(cx,.07,cz);scene.add(road);
+  const mans=new THREE.BufferGeometry();
+  for(const [x,z] of [[-820,-820],[-700,-780],[-760,-700],[-840,-700]]){addBox(mans,x,2,z,16,4,14,0xd8d0b8);addBox(mans,x,4.5,z,17,.6,15,0x5a5a5a);addBox(mans,x+6,1.5,z+5,3,3,4,0x9a8a6a);solids.push({x0:x-8,x1:x+8,z0:z-7,z1:z+7,h:5})}
+  bufMesh(mans,imat,true);
+  const trees=[];
+  for(let i=0;i<30;i++)trees.push({p:[cx+rnd(-120,120),3,cz+rnd(-120,120)],s:[.6,6,.6]});
+  inst(mat(0x705037),trees,false);
+  const leaves=[];
+  for(let i=0;i<30;i++)leaves.push({p:[cx+rnd(-120,120),6,cz+rnd(-120,120)],s:[4,4,4]});
+  inst(mat(0x3a8a4a),leaves,false,CONE);
 }
 
 </script>
@@ -5579,7 +5689,10 @@ function updPed(o,dt){
   if(o.fear>0&&!o.rob){o.fear-=dt;const dx=o.x-o.fx,dz=o.z-o.fz,l=Math.hypot(dx,dz)||1;o.tx=o.x+dx/l*10;o.tz=o.z+dz/l*10}
   const dx=o.tx-o.x,dz=o.tz-o.z,d=Math.hypot(dx,dz);let mv=0;
   if(d<1){o.phone=o.ip&&!o.rob?1:0;if(!o.rob&&(o.wait-=dt)<=0){newTarget(o);o.phone=0}}
-  else{o.phone=0;mv=o.rob?(o.rob.st==='flee'?7.5:4.5):o.fear>0?6.5:1.7;o.x+=dx/d*mv*dt;o.z+=dz/d*mv*dt;o.h=lerpA(o.h,Math.atan2(dx,dz),Math.min(1,8*dt))}
+  else{o.phone=0;mv=o.rob?(o.rob.st==='flee'?7.5:4.5):o.fear>0?6.5:1.7;
+    /* evita atropelamento: para se houver carro muito perto à frente */
+    for(const c of cars){if(c.dead)continue;const rx=c.x-o.x,rz=c.z-o.z,dd=Math.hypot(rx,rz);if(dd<3.2){mv=0;break}}
+    o.x+=dx/d*mv*dt;o.z+=dz/d*mv*dt;o.h=lerpA(o.h,Math.atan2(dx,dz),Math.min(1,8*dt))}
   if(pushOut(o,.45)&&++o.stuck>25){newTarget(o);o.stuck=0}
   o.y=gh(o.x,o.z);animHuman(o,mv*1.6,dt);
 }
@@ -5618,7 +5731,7 @@ function updCop(o,dt){
 
 /* ---------- veículos ---------- */
 function spawnCar(id,x,z,h,kind,col){
-  const t=id==='police'?POLICE:CARS[id],c={isCar:1,id,t,mesh:makeCar(col||t.c,id==='police',id),x,z,y:0,h,v:0,hp:t.hp,kind,sp:0,stuck:0,r:1.9,ph:0};
+  const t=id==='police'?POLICE:CARS[id],c={isCar:1,id,t,mesh:makeCar(col||t.c,id==='police',id),x,z,y:0,h,v:0,hp:t.hp,kind,sp:0,stuck:0,r:1.9,ph:0,fuel:100};
   c.mesh.position.set(x,0,z);c.mesh.rotation.y=h;cars.push(c);return c;
 }
 function lane(c){const A=nodePos(c.a[0],c.a[1]),B=nodePos(c.b[0],c.b[1]),dx=Math.sign(B.x-A.x),dz=Math.sign(B.z-A.z),w=dx?RWZ[c.a[1]]:RWX[c.a[0]],off=Math.min(5,w/4),len=Math.abs(B.x-A.x)+Math.abs(B.z-A.z)||CELL;return{x:A.x+(B.x-A.x)*c.u-dz*off,z:A.z+(B.z-A.z)*c.u+dx*off,dx,dz,len}}
@@ -5673,9 +5786,11 @@ function carMove(c,dt){
 }
 function driveCar(c,dt,th,st,hb,boost){
   const mx=c.t.max*(boost?1.25:1),a=c.t.acc*(boost?1.5:1);
+  if((c.fuel||0)<=0){th=0;boost=false}
   if(th>0)c.v+=th*a*dt*(1-clamp(c.v/mx,0,1)*.85);
   else if(th<0)c.v+=th*(c.v>.5?a*1.6:a*.5)*dt;
   c.v-=c.v*(th?.12:.45)*dt;
+  if(c.fuel!=null)c.fuel=Math.max(0,c.fuel-Math.abs(c.v)*dt*.04);
   if(hb)c.v-=c.v*Math.min(1,3*dt);
   c.v=clamp(c.v,-9,mx);
   c.brake=!!(hb||(th<0&&c.v>.4));
@@ -5688,6 +5803,9 @@ function updCar(c,dt){
   if(c.kind==='player'){
     const f=(keys.KeyW?1:0)-(keys.KeyS?1:0)-tv.y,s=clamp((keys.KeyD?1:0)-(keys.KeyA?1:0)+tv.x,-1,1);
     driveCar(c,dt,clamp(f,-1,1),s,keys.Space,keys.ShiftLeft||keys.ShiftRight);
+    if(Math.hypot(c.x+142,c.z-556)<12 && Math.abs(c.v)<1.5){c.fuel=Math.min(100,(c.fuel||0)+20*dt)}
+    if((c.fuel||0)<15 && !c._fw){c._fw=1;say('Combustível baixo! Procure o posto LowFuel.')}
+    if((c.fuel||0)>20)c._fw=0;
   }else if(c.kind==='parked'){
     c.v-=c.v*Math.min(1,2*dt);carMove(c,dt);if(far&&!c.own)removeCar(c)
   }else if(c.kind==='police'){
@@ -5720,6 +5838,7 @@ function updCar(c,dt){
     c.u+=c.sp*dt/l.len;if(c.u>=1){c.u-=1;nextNode(c)}
     const n=lane(c),k=Math.min(1,5*dt);c.x+=(n.x-c.x)*k;c.z+=(n.z-c.z)*k;c.h=lerpA(c.h,Math.atan2(n.dx,n.dz),Math.min(1,4*dt));c.v=c.sp;c.y+=(gh(c.x,c.z)-c.y)*Math.min(1,10*dt);
   }
+  if(c.mesh&&c.mesh.door){const tgt=P.car===c?1.1:0;c.mesh.door.rotation.y+=(tgt-c.mesh.door.rotation.y)*Math.min(1,4*dt)}
   c.mesh.position.set(c.x,c.y,c.z);c.mesh.rotation.y=c.h;
   carHits(c);
   if(c.mesh.wheels){const r=c.v*dt/.42;for(const w of c.mesh.wheels)w.rotation.x+=r}
@@ -5999,7 +6118,7 @@ function updHUD(){
   const m=Math.floor(tod)%1440;setT('clock','Dia '+(Math.floor(tod/1440)+1)+' · '+String(m/60|0).padStart(2,'0')+':'+String(m%60).padStart(2,'0'));{const q=P.car||P;setT('street',streetAt(q.x,q.z))}setT('pbadge',(unread.gram+unread.zap)||'');$('pbadge').style.display=(unread.gram+unread.zap)?'block':'none';
   $('hp').style.width=clamp(S.hp,0,100)+'%';
   const W=WEAPONS[S.cur];setH('wpn',IC(W.melee?'fist':'gun')+W.n+(W.melee?'':' · '+S.ammo[S.cur]));
-  const v=$('veh');if(P.car){v.style.display='block';setH('veh',IC('car')+Math.round(Math.abs(P.car.v)*3.6)+' km/h · Casco '+Math.max(0,Math.round(P.car.hp))+(P.car.t.plane?' · Alt '+Math.round(P.car.y-Math.max(0,gh(P.car.x,P.car.z)))+' m · VS '+((P.car.vy||0)>=0?'+':'')+Math.round(P.car.vy||0)+' m/s · Motor '+Math.round((P.car.thr||0)*100)+'% · Trem '+((P.car.gearUp||0)>.5?'recolhido':'baixado'):''))}else v.style.display='none';
+  const v=$('veh');if(P.car){v.style.display='block';setH('veh',IC('car')+Math.round(Math.abs(P.car.v)*3.6)+' km/h · Casco '+Math.max(0,Math.round(P.car.hp))+' · Comb '+Math.round(P.car.fuel||0)+'%'+(P.car.t.plane?' · Alt '+Math.round(P.car.y-Math.max(0,gh(P.car.x,P.car.z)))+' m · VS '+((P.car.vy||0)>=0?'+':'')+Math.round(P.car.vy||0)+' m/s · Motor '+Math.round((P.car.thr||0)*100)+'% · Trem '+((P.car.gearUp||0)>.5?'recolhido':'baixado'):''))}else v.style.display='none';
   $('cross').style.display=(fp||(!P.car&&!WEAPONS[S.cur].melee))?'block':'none';
   const me=$('mission');
   if(M){const p=stagePos(),s=M.stages[M.i];me.style.display='block';me.innerHTML=`<b>${M.title}</b><br>${s.t} · ${Math.round(Math.hypot(p.x-P.x,p.z-P.z))} m · ${Math.max(0,M.time|0)}s · $${M.reward}`}else me.style.display='none';
@@ -6317,17 +6436,22 @@ Object.assign(CARS,{
   boat2:{n:'Lancha Esportiva',c:0xd02030,max:40,acc:18,hp:110,price:14500,shop:'marina',boat:1},
   plane:{n:'Monomotor',c:0xe8e8f0,max:70,acc:14,hp:150,price:35000,shop:'hangar',plane:1},
   tank:{n:'Tanque de Guerra',c:0x55604a,max:20,acc:8,hp:300},
-  miltruck:{n:'Caminhão Militar',c:0x4a5540,max:24,acc:10,hp:200}
+  miltruck:{n:'Caminhão Militar',c:0x4a5540,max:24,acc:10,hp:200},
+  dumptruck:{n:'Caminhão Basculante',c:0xd07020,max:22,acc:8,hp:200},
+  harvester:{n:'Colheitadeira',c:0xd0a020,max:12,acc:4,hp:180},
+  bus:{n:'Ônibus Urbano',c:0x2f6fd0,max:26,acc:9,hp:220},
+  tractor:{n:'Trator',c:0xd0a020,max:14,acc:5,hp:150},
+  jetski:{n:'Jet Ski',c:0x2fd0d0,max:46,acc:22,hp:60,boat:1,jetski:1}
 });
 const glassM=new THREE.MeshLambertMaterial({color:0x9fd0ee,transparent:true,opacity:.32,depthWrite:false});
 function partM(list,parent,material,cast){const B=mkBuf();for(const q of list)addBox(B,q[4],q[5],q[6],q[0],q[1],q[2],q[3],4,4);const m=new THREE.Mesh(bufGeo(B),material);m.castShadow=!!cast&&!mobile;parent.add(m);return m}
 
 /* ---------- carro com interior (bancos, painel, volante) e vidros translúcidos ---------- */
 function makeCar2(c,police,id){
-  const g=new THREE.Group(),K=[],GL=[],IN=[],sport=id==='sport',truck=id==='truck',hatch=id==='hatch',van=id==='van',old=id==='old';
-  const L=van||truck?4.8:hatch?3.8:old?4.2:4.4,cab=van?3.3:truck?1.7:L*.44,cz=van?-.2:truck?L*.2:-L*.04;
+  const g=new THREE.Group(),K=[],GL=[],IN=[],sport=id==='sport',truck=id==='truck',hatch=id==='hatch',van=id==='van',old=id==='old',bus=id==='bus',tractor=id==='tractor'||id==='harvester';
+  const L=bus?8.2:tractor?3.0:van||truck?4.8:hatch?3.8:old?4.2:4.4,cab=bus?6.6:van?3.3:truck?1.7:tractor?1.6:L*.44,cz=bus?-.4:van?-.2:truck?L*.2:tractor?L*.15:-L*.04;
   const body=police?0xf4f4f4:c,dark=police?0x15192a:body,A=(w,h,d,col,x,y,z)=>K.push([w,h,d,col,x,y,z]);
-  const top=van?1.95:1.5,bot=.93,ch=top-bot,cy=(top+bot)/2,hw=.92;
+  const top=bus?2.35:tractor?2.0:van?1.95:1.5,bot=tractor?.55:.93,ch=top-bot,cy=(top+bot)/2,hw=bus?1.05:tractor?1.0:.92;
   A(2,.5,L,body,0,.62,0);A(1.96,.2,L*.3,body,0,.95,L*.33);
   A(2.04,.2,.14,0x222428,0,.5,L/2);A(2.04,.2,.14,0x222428,0,.5,-L/2);
   A(.5,.2,.08,0xfff4c0,-.68,.74,L/2+.02);A(.5,.2,.08,0xfff4c0,.68,.74,L/2+.02);A(1,.14,.06,0x111111,0,.6,L/2+.03);
@@ -6394,7 +6518,7 @@ function makeCarGlb(police,id){
 }
 function makeCarModel(c,police,id){
   if(id==='tank'){const g=makeTankModel(police?0x4a5540:(c&&c.t?c.t.c:0x55604a),0x3d4538);g.seat={x:0,y:1.9,z:-.3};g.wheels=[];return g}
-  if(id==='miltruck'){const g=makeMilTruckModel(police?0x3a4530:(c&&c.t?c.t.c:0x4a5540),0x5f6b52);g.seat={x:0,y:1.6,z:1.2};g.wheels=[];return g}
+  if(id==='miltruck'||id==='dumptruck'){const g=makeMilTruckModel(police?0x3a4530:(c&&c.t?c.t.c:0x4a5540),0x5f6b52);g.seat={x:0,y:1.6,z:1.2};g.wheels=[];return g}
   return makeCarGlb(police,id)||makeCar2(c,police,id)
 }
 function upgradeCarsGlb(key){
@@ -6518,7 +6642,8 @@ function makePlane(c){
   g.prop.add(b1,b2,hub);
   g.seat={x:.38,y:y0-.2,z:.35};scene.add(g);return g;
 }
-makeCar=function(c,police,id){const t=CARS[id];if(t&&t.moto)return makeMoto(c,id==='scooter');if(t&&t.boat)return makeBoatGlb(c,id)||makeBoat2(c);if(t&&t.plane)return makePlane(c);return makeCarModel(c,police,id)};
+function makeJetSki(c){const g=new THREE.Group();g.rotation.order='YXZ';partM([[1.1,.35,2.6,0x2fd0d0,0,.2,0],[.9,.2,1.6,0x2fd0d0,0,.45,-.2],[.6,.25,.9,0x2fd0d0,0,.35,1.0],[.2,.4,.2,0x222222,0,.55,.9],[.15,.15,.6,0x9fd0ee,0,.6,.2]],g,hmat,true);g.wheel=new THREE.Group();g.wheel.position.set(0,.55,.6);g.wheel.rotation.x=-.5;partM([[.22,.03,.03,0x222222,0,.1,0],[.22,.03,.03,0x222222,0,-.1,0]],g.wheel,hmat);g.add(g.wheel);g.seat={x:0,y:.5,z:-.2};scene.add(g);return g}
+makeCar=function(c,police,id){const t=CARS[id];if(t&&t.jetski)return makeJetSki(c);if(t&&t.moto)return makeMoto(c,id==='scooter');if(t&&t.boat)return makeBoatGlb(c,id)||makeBoat2(c);if(t&&t.plane)return makePlane(c);return makeCarModel(c,police,id)};
 
 /* ---------- piloto sentado (respira, acompanha o volante e inclina o tronco na curva) ---------- */
 function sitPose(m,c){
@@ -6807,6 +6932,26 @@ function updCarFx(c,dt,t){
 }
 const _fxBase=updCar;
 updCar=function(c,dt){_fxBase(c,dt);updCarFx(c,dt,c.t)};
+
+/* ---------- veículos adicionais dirigíveis (ônibus, trator, jet ski) ----------
+   Criados como estacionados e marcados como próprios para não serem removidos. */
+try{
+  const _sp=(id,x,z,h)=>{const c=spawnCar(id,x,z,h,'parked');if(c){c.own=1;if(c.mesh)c.mesh.rotation.y=h;return c}};
+  _sp('bus',120,80,Math.PI/2);
+  _sp('bus',-90,-60,0);
+  _sp('tractor',-260,40,Math.PI);
+  _sp('tractor',300,-120,Math.PI/2);
+  _sp('jetski',985,-260,Math.PI/2);
+  _sp('jetski',995,-285,Math.PI);
+}catch(e){console.warn('spawn extra vehicles',e)}
+
+try{
+  const _sp2=(id,x,z,h)=>{const c=spawnCar(id,x,z,h,'parked');if(c){c.own=1;if(c.mesh)c.mesh.rotation.y=h;return c}};
+  _sp2('dumptruck',-40,200,Math.PI/2);
+  _sp2('dumptruck',60,-180,0);
+  _sp2('harvester',780,120,Math.PI);
+  _sp2('harvester',760,-80,Math.PI/2);
+}catch(e){console.warn('spawn extra vehicles 2',e)}
 
 </script>
 <script>

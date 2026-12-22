@@ -148,5 +148,64 @@ Index autossuficiente com scripts e CSS incorporados; módulos originais preserv
 - Novos tipos em CARS: `tank` (Tanque de Guerra) e `miltruck` (Caminhão Militar), com makeCarModel dedicado usando makeTankModel/makeMilTruckModel e assento definido.
 - Sintaxe validada com Bun.Transpiler; build.js (porta JS do build.py) gerou index.html (1.303.186 bytes, 30 módulos).
 ### Pendências (não feitas)
-- Demais categorias do pedido (ônibus, tratores, colheitadeiras, jet skis, veículos de construção) ainda não existem como veículos dirigíveis; exigem novos modelos e ajuste de física.
+- Demais categorias do pedido (colheitadeiras, veículos de construção) ainda não existem como veículos dirigíveis; exigem novos modelos e ajuste de física.
 - Expansão do mapa para ilha gigante com regiões distintas e reconstrução completa do terreno (escopo amplo, a fazer por etapas).
+
+## Etapa 18 — Região desértica/rochosa e portas de veículos
+### Concluído
+- Nova região desértica/rochosa a oeste (platô nivelado, estrada de terra, rochas instanciadas, arbustos, abrigos de pedra e colisões).
+- Terreno nivelado (terrainH retorna 0 na região) para evitar buracos.
+- Portas dos veículos animam (abrem ao entrar, fecham ao sair) via updCar.
+### Pendências (não feitas)
+- Demais regiões (industrial, portuária, residencial rica) ainda não criadas.
+- Interiores detalhados, IA avançada de pedestres/trânsito.
+
+## Etapa 19 — Região rural/fazenda a leste
+### Concluído
+- Nova região rural a leste (platô nivelado, estrada de terra, celeiros, árvores, cercas, plantações e colisões).
+- Terreno nivelado para a região.
+### Pendências (não feitas)
+- Região portuária ainda não criada.
+- Interiores detalhados, IA avançada de pedestres/trânsito.
+
+## Etapa 20 — Região industrial ao norte
+### Concluído
+- Nova região industrial ao norte (platô nivelado, fábricas, chaminés, contêineres e colisões).
+- Terreno nivelado para a região.
+### Pendências (não feitas)
+- Interiores detalhados, IA avançada de pedestres/trânsito.
+
+## Etapa 21 — Região portuária ao sul
+### Concluído
+- Nova região portuária ao sul (platô nivelado, cais, água, guindastes, contêineres, navio e colisões).
+- Terreno nivelado para a região.
+### Pendências (não feitas)
+- Interiores detalhados, IA avançada de pedestres/trânsito.
+
+## Etapa 22 — Bairro residencial rico ao noroeste
+### Concluído
+- Nova região residencial rica ao noroeste (mansões, árvores, jardins e colisões).
+- Terreno nivelado para a região.
+### Pendências (não feitas)
+- Interiores detalhados, IA avançada de pedestres/trânsito.
+
+## Etapa 23 — Sistema de combustível
+### Concluído
+- Veículos do jogador têm combustível (100) que consome ao andar e impede aceleração quando vazio.
+- Reabastecimento automático ao parar perto do posto LowFuel (x=-142, z=556).
+- Aviso de combustível baixo e exibição de porcentagem no painel.
+### Pendências (não feitas)
+- IA avançada de pedestres/trânsito (parar em semáforos).
+
+## Etapa 24 — Evitar atropelamento de pedestres
+### Concluído
+- Pedestres param quando há carro muito perto (reduz atropelamentos).
+### Pendências (não feitas)
+- IA avançada de pedestres/trânsito (parar em semáforos).
+
+## Etapa 25 — Veículos de construção e agrícolas
+### Concluído
+- Novos veículos dirigíveis: caminhão basculante (dumptruck) e colheitadeira (harvester), com spawn estacionado.
+### Pendências (não feitas)
+- IA avançada de pedestres/trânsito (parar em semáforos).
+- Interiores detalhados, gráficos/otimização.

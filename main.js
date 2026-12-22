@@ -338,7 +338,10 @@ function updPed(o,dt){
   if(o.fear>0&&!o.rob){o.fear-=dt;const dx=o.x-o.fx,dz=o.z-o.fz,l=Math.hypot(dx,dz)||1;o.tx=o.x+dx/l*10;o.tz=o.z+dz/l*10}
   const dx=o.tx-o.x,dz=o.tz-o.z,d=Math.hypot(dx,dz);let mv=0;
   if(d<1){o.phone=o.ip&&!o.rob?1:0;if(!o.rob&&(o.wait-=dt)<=0){newTarget(o);o.phone=0}}
-  else{o.phone=0;mv=o.rob?(o.rob.st==='flee'?7.5:4.5):o.fear>0?6.5:1.7;o.x+=dx/d*mv*dt;o.z+=dz/d*mv*dt;o.h=lerpA(o.h,Math.atan2(dx,dz),Math.min(1,8*dt))}
+  else{o.phone=0;mv=o.rob?(o.rob.st==='flee'?7.5:4.5):o.fear>0?6.5:1.7;
+    /* evita atropelamento: para se houver carro muito perto à frente */
+    for(const c of cars){if(c.dead)continue;const rx=c.x-o.x,rz=c.z-o.z,dd=Math.hypot(rx,rz);if(dd<3.2){mv=0;break}}
+    o.x+=dx/d*mv*dt;o.z+=dz/d*mv*dt;o.h=lerpA(o.h,Math.atan2(dx,dz),Math.min(1,8*dt))}
   if(pushOut(o,.45)&&++o.stuck>25){newTarget(o);o.stuck=0}
   o.y=gh(o.x,o.z);animHuman(o,mv*1.6,dt);
 }
@@ -377,7 +380,7 @@ function updCop(o,dt){
 
 /* ---------- veículos ---------- */
 function spawnCar(id,x,z,h,kind,col){
-  const t=id==='police'?POLICE:CARS[id],c={isCar:1,id,t,mesh:makeCar(col||t.c,id==='police',id),x,z,y:0,h,v:0,hp:t.hp,kind,sp:0,stuck:0,r:1.9,ph:0};
+  const t=id==='police'?POLICE:CARS[id],c={isCar:1,id,t,mesh:makeCar(col||t.c,id==='police',id),x,z,y:0,h,v:0,hp:t.hp,kind,sp:0,stuck:0,r:1.9,ph:0,fuel:100};
   c.mesh.position.set(x,0,z);c.mesh.rotation.y=h;cars.push(c);return c;
 }
 function lane(c){const A=nodePos(c.a[0],c.a[1]),B=nodePos(c.b[0],c.b[1]),dx=Math.sign(B.x-A.x),dz=Math.sign(B.z-A.z),w=dx?RWZ[c.a[1]]:RWX[c.a[0]],off=Math.min(5,w/4),len=Math.abs(B.x-A.x)+Math.abs(B.z-A.z)||CELL;return{x:A.x+(B.x-A.x)*c.u-dz*off,z:A.z+(B.z-A.z)*c.u+dx*off,dx,dz,len}}
@@ -432,9 +435,11 @@ function carMove(c,dt){
 }
 function driveCar(c,dt,th,st,hb,boost){
   const mx=c.t.max*(boost?1.25:1),a=c.t.acc*(boost?1.5:1);
+  if((c.fuel||0)<=0){th=0;boost=false}
   if(th>0)c.v+=th*a*dt*(1-clamp(c.v/mx,0,1)*.85);
   else if(th<0)c.v+=th*(c.v>.5?a*1.6:a*.5)*dt;
   c.v-=c.v*(th?.12:.45)*dt;
+  if(c.fuel!=null)c.fuel=Math.max(0,c.fuel-Math.abs(c.v)*dt*.04);
   if(hb)c.v-=c.v*Math.min(1,3*dt);
   c.v=clamp(c.v,-9,mx);
   c.brake=!!(hb||(th<0&&c.v>.4));
@@ -447,6 +452,9 @@ function updCar(c,dt){
   if(c.kind==='player'){
     const f=(keys.KeyW?1:0)-(keys.KeyS?1:0)-tv.y,s=clamp((keys.KeyD?1:0)-(keys.KeyA?1:0)+tv.x,-1,1);
     driveCar(c,dt,clamp(f,-1,1),s,keys.Space,keys.ShiftLeft||keys.ShiftRight);
+    if(Math.hypot(c.x+142,c.z-556)<12 && Math.abs(c.v)<1.5){c.fuel=Math.min(100,(c.fuel||0)+20*dt)}
+    if((c.fuel||0)<15 && !c._fw){c._fw=1;say('Combustível baixo! Procure o posto LowFuel.')}
+    if((c.fuel||0)>20)c._fw=0;
   }else if(c.kind==='parked'){
     c.v-=c.v*Math.min(1,2*dt);carMove(c,dt);if(far&&!c.own)removeCar(c)
   }else if(c.kind==='police'){
@@ -479,6 +487,7 @@ function updCar(c,dt){
     c.u+=c.sp*dt/l.len;if(c.u>=1){c.u-=1;nextNode(c)}
     const n=lane(c),k=Math.min(1,5*dt);c.x+=(n.x-c.x)*k;c.z+=(n.z-c.z)*k;c.h=lerpA(c.h,Math.atan2(n.dx,n.dz),Math.min(1,4*dt));c.v=c.sp;c.y+=(gh(c.x,c.z)-c.y)*Math.min(1,10*dt);
   }
+  if(c.mesh&&c.mesh.door){const tgt=P.car===c?1.1:0;c.mesh.door.rotation.y+=(tgt-c.mesh.door.rotation.y)*Math.min(1,4*dt)}
   c.mesh.position.set(c.x,c.y,c.z);c.mesh.rotation.y=c.h;
   carHits(c);
   if(c.mesh.wheels){const r=c.v*dt/.42;for(const w of c.mesh.wheels)w.rotation.x+=r}
@@ -758,7 +767,7 @@ function updHUD(){
   const m=Math.floor(tod)%1440;setT('clock','Dia '+(Math.floor(tod/1440)+1)+' · '+String(m/60|0).padStart(2,'0')+':'+String(m%60).padStart(2,'0'));{const q=P.car||P;setT('street',streetAt(q.x,q.z))}setT('pbadge',(unread.gram+unread.zap)||'');$('pbadge').style.display=(unread.gram+unread.zap)?'block':'none';
   $('hp').style.width=clamp(S.hp,0,100)+'%';
   const W=WEAPONS[S.cur];setH('wpn',IC(W.melee?'fist':'gun')+W.n+(W.melee?'':' · '+S.ammo[S.cur]));
-  const v=$('veh');if(P.car){v.style.display='block';setH('veh',IC('car')+Math.round(Math.abs(P.car.v)*3.6)+' km/h · Casco '+Math.max(0,Math.round(P.car.hp))+(P.car.t.plane?' · Alt '+Math.round(P.car.y-Math.max(0,gh(P.car.x,P.car.z)))+' m · VS '+((P.car.vy||0)>=0?'+':'')+Math.round(P.car.vy||0)+' m/s · Motor '+Math.round((P.car.thr||0)*100)+'% · Trem '+((P.car.gearUp||0)>.5?'recolhido':'baixado'):''))}else v.style.display='none';
+  const v=$('veh');if(P.car){v.style.display='block';setH('veh',IC('car')+Math.round(Math.abs(P.car.v)*3.6)+' km/h · Casco '+Math.max(0,Math.round(P.car.hp))+' · Comb '+Math.round(P.car.fuel||0)+'%'+(P.car.t.plane?' · Alt '+Math.round(P.car.y-Math.max(0,gh(P.car.x,P.car.z)))+' m · VS '+((P.car.vy||0)>=0?'+':'')+Math.round(P.car.vy||0)+' m/s · Motor '+Math.round((P.car.thr||0)*100)+'% · Trem '+((P.car.gearUp||0)>.5?'recolhido':'baixado'):''))}else v.style.display='none';
   $('cross').style.display=(fp||(!P.car&&!WEAPONS[S.cur].melee))?'block':'none';
   const me=$('mission');
   if(M){const p=stagePos(),s=M.stages[M.i];me.style.display='block';me.innerHTML=`<b>${M.title}</b><br>${s.t} · ${Math.round(Math.hypot(p.x-P.x,p.z-P.z))} m · ${Math.max(0,M.time|0)}s · $${M.reward}`}else me.style.display='none';
