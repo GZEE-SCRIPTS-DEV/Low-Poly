@@ -202,3 +202,10 @@ Index autossuficiente com scripts e CSS incorporados; módulos originais preserv
 - Pedestres param quando há carro muito perto (reduz atropelamentos).
 ### Pendências (não feitas)
 - IA avançada de pedestres/trânsito (parar em semáforos).
+
+## Etapa 25 — Veículos de construção e agrícolas
+### Concluído
+- Novos veículos dirigíveis: caminhão basculante (dumptruck) e colheitadeira (harvester), com spawn estacionado.
+### Pendências (não feitas)
+- IA avançada de pedestres/trânsito (parar em semáforos).
+- Interiores detalhados, gráficos/otimização.

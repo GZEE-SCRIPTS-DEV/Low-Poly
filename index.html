@@ -6437,6 +6437,8 @@ Object.assign(CARS,{
   plane:{n:'Monomotor',c:0xe8e8f0,max:70,acc:14,hp:150,price:35000,shop:'hangar',plane:1},
   tank:{n:'Tanque de Guerra',c:0x55604a,max:20,acc:8,hp:300},
   miltruck:{n:'Caminhão Militar',c:0x4a5540,max:24,acc:10,hp:200},
+  dumptruck:{n:'Caminhão Basculante',c:0xd07020,max:22,acc:8,hp:200},
+  harvester:{n:'Colheitadeira',c:0xd0a020,max:12,acc:4,hp:180},
   bus:{n:'Ônibus Urbano',c:0x2f6fd0,max:26,acc:9,hp:220},
   tractor:{n:'Trator',c:0xd0a020,max:14,acc:5,hp:150},
   jetski:{n:'Jet Ski',c:0x2fd0d0,max:46,acc:22,hp:60,boat:1,jetski:1}
@@ -6446,7 +6448,7 @@ function partM(list,parent,material,cast){const B=mkBuf();for(const q of list)ad
 
 /* ---------- carro com interior (bancos, painel, volante) e vidros translúcidos ---------- */
 function makeCar2(c,police,id){
-  const g=new THREE.Group(),K=[],GL=[],IN=[],sport=id==='sport',truck=id==='truck',hatch=id==='hatch',van=id==='van',old=id==='old',bus=id==='bus',tractor=id==='tractor';
+  const g=new THREE.Group(),K=[],GL=[],IN=[],sport=id==='sport',truck=id==='truck',hatch=id==='hatch',van=id==='van',old=id==='old',bus=id==='bus',tractor=id==='tractor'||id==='harvester';
   const L=bus?8.2:tractor?3.0:van||truck?4.8:hatch?3.8:old?4.2:4.4,cab=bus?6.6:van?3.3:truck?1.7:tractor?1.6:L*.44,cz=bus?-.4:van?-.2:truck?L*.2:tractor?L*.15:-L*.04;
   const body=police?0xf4f4f4:c,dark=police?0x15192a:body,A=(w,h,d,col,x,y,z)=>K.push([w,h,d,col,x,y,z]);
   const top=bus?2.35:tractor?2.0:van?1.95:1.5,bot=tractor?.55:.93,ch=top-bot,cy=(top+bot)/2,hw=bus?1.05:tractor?1.0:.92;
@@ -6516,7 +6518,7 @@ function makeCarGlb(police,id){
 }
 function makeCarModel(c,police,id){
   if(id==='tank'){const g=makeTankModel(police?0x4a5540:(c&&c.t?c.t.c:0x55604a),0x3d4538);g.seat={x:0,y:1.9,z:-.3};g.wheels=[];return g}
-  if(id==='miltruck'){const g=makeMilTruckModel(police?0x3a4530:(c&&c.t?c.t.c:0x4a5540),0x5f6b52);g.seat={x:0,y:1.6,z:1.2};g.wheels=[];return g}
+  if(id==='miltruck'||id==='dumptruck'){const g=makeMilTruckModel(police?0x3a4530:(c&&c.t?c.t.c:0x4a5540),0x5f6b52);g.seat={x:0,y:1.6,z:1.2};g.wheels=[];return g}
   return makeCarGlb(police,id)||makeCar2(c,police,id)
 }
 function upgradeCarsGlb(key){
@@ -6942,6 +6944,14 @@ try{
   _sp('jetski',985,-260,Math.PI/2);
   _sp('jetski',995,-285,Math.PI);
 }catch(e){console.warn('spawn extra vehicles',e)}
+
+try{
+  const _sp2=(id,x,z,h)=>{const c=spawnCar(id,x,z,h,'parked');if(c){c.own=1;if(c.mesh)c.mesh.rotation.y=h;return c}};
+  _sp2('dumptruck',-40,200,Math.PI/2);
+  _sp2('dumptruck',60,-180,0);
+  _sp2('harvester',780,120,Math.PI);
+  _sp2('harvester',760,-80,Math.PI/2);
+}catch(e){console.warn('spawn extra vehicles 2',e)}
 
 </script>
 <script>
