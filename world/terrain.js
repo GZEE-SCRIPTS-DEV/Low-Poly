@@ -1,12 +1,12 @@
 'use strict';
 /* ---------- relevo: ilha de forma natural, montanhas a noroeste, praias, mar ---------- */
-const SEA=-1.2,PLAT=HALF+34,AP={x0:-470,x1:330,z0:600,z1:850},HWX=-120;
+const SEA=-1.2,PLAT=HALF+34,AP={x0:-520,x1:420,z0:660,z1:920},HWX=-120;
 const hash=(i,j)=>{const t=Math.sin(i*127.1+j*311.7)*43758.5453;return t-Math.floor(t)};
 function vnoise(x,y){const i=Math.floor(x),j=Math.floor(y),fx=x-i,fy=y-j,u=fx*fx*(3-2*fx),v=fy*fy*(3-2*fy);return hash(i,j)*(1-u)*(1-v)+hash(i+1,j)*u*(1-v)+hash(i,j+1)*(1-u)*v+hash(i+1,j+1)*u*v}
 function fbm(x,y){let a=.5,t=0,f=1;for(let k=0;k<4;k++){t+=a*vnoise(x*f,y*f);f*=2;a*=.5}return t/.9375}
 const sstep=(a,b,x)=>{const t=Math.max(0,Math.min(1,(x-a)/(b-a)));return t*t*(3-2*t)};
 const islandR=a=>1180+220*(vnoise(a*1.3+3,7)-.5)*2+130*Math.sin(a*1.7+1)+90*Math.cos(a*3.1+2)+60*(vnoise(a*4.9,11)-.5)+45*Math.sin(a*5.2);
-const MIL={x0:572,x1:862,z0:-508,z1:-192,gateZ:-350,ix0:584,ix1:850,iz0:-498,iz1:-202};
+const MIL={x0:660,x1:900,z0:-600,z1:-200,gateZ:-400,ix0:672,ix1:888,iz0:-590,iz1:-210};
 function flatW(x,z){
   const dx=Math.max(AP.x0-x,0,x-AP.x1),dz=Math.max(AP.z0-z,0,z-AP.z1);let w=1-sstep(0,80,Math.hypot(dx,dz));
   if(z>HALF-20&&z<AP.z0+20)w=Math.max(w,1-sstep(10,40,Math.abs(x-HWX)));

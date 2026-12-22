@@ -1,6 +1,6 @@
 'use strict';
 /* ===== MUNDO v3: ilha orgânica, montanhas, mar, cidade irregular com diagonais, aeroporto isolado, marina ===== */
-const N=18,HALF=504,CELL=56,ROAD=14;
+const N=26,HALF=640,CELL=56,ROAD=14;
 const rnd=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.random()*a.length|0],clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const lerpA=(a,b,t)=>{const d=((b-a+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI;return a+d*t};
 const mobile=matchMedia('(pointer:coarse)').matches;
