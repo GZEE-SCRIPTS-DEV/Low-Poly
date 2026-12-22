@@ -280,3 +280,9 @@ Index autossuficiente com scripts e CSS incorporados; módulos originais preserv
 - Mais ilhas pequenas (sul e norte).
 ### Pendências (não feitas)
 - Interiores detalhados, gráficos/otimização.
+
+## Etapa 44 — Cores por distrito
+### Concluído
+- Cores de prédios variam por distrito (financeiro, luxo, industrial, comercial, popular, suburbano).
+### Pendências (não feitas)
+- Interiores detalhados, gráficos/otimização.
