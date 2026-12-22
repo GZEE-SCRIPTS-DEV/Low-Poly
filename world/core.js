@@ -33,7 +33,7 @@ for(let k=0;k<LM;k++){const v=-HALF+k*U;BXI[k]=-1;BZI[k]=-1;for(let i=0;i<N;i++)
 const nodePos=(i,j)=>({x:XS[i],z:ZS[j]});
 function blockAt(x,z){const a=BXI[((x+HALF)/U)|0],b=BZI[((z+HALF)/U)|0];return a>=0&&b>=0?{i:a,j:b,x0:BX0[a],x1:BX1[a],z0:BZ0[b],z1:BZ1[b]}:null}
 /* avenidas diagonais (cortam a cidade) */
-const DIAGS=[{x0:-HALF-6,z0:-HALF*.62,x1:HALF+6,z1:HALF*.3,w:18,n:'Av. Diagonal Norte'},{x0:-HALF*.4,z0:-HALF-6,x1:HALF*.7,z1:HALF+6,w:18,n:'Av. Diagonal Sul'}];
+const DIAGS=[{x0:-HALF-6,z0:-HALF*.62,x1:HALF+6,z1:HALF*.3,w:18,n:'Av. Diagonal Norte'},{x0:-HALF*.4,z0:-HALF-6,x1:HALF*.7,z1:HALF+6,w:18,n:'Av. Diagonal Sul'},{x0:-HALF-6,z0:HALF*.5,x1:HALF+6,z1:-HALF*.2,w:16,n:'Av. Central Leste'},{x0:HALF*.3,z0:-HALF-6,x1:-HALF*.5,z1:HALF+6,w:16,n:'Av. Central Oeste'}];
 for(const d of DIAGS){d.dx=d.x1-d.x0;d.dz=d.z1-d.z0;d.len=Math.hypot(d.dx,d.dz);d.ux=d.dx/d.len;d.uz=d.dz/d.len;d.ang=Math.atan2(d.dz,d.dx)}
 function diagDist(x,z,d){const px=x-d.x0,pz=z-d.z0,t=px*d.ux+pz*d.uz;if(t<-4||t>d.len+4)return 999;return Math.abs(px*d.uz-pz*d.ux)}
 const onDiag=(x,z)=>{for(const d of DIAGS)if(diagDist(x,z,d)<d.w/2)return true;return false};
