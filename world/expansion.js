@@ -101,3 +101,21 @@ const coastBuildings=[];
   addBox(ship,120,2,cz+40,80,4,20,0x8a8a90);addBox(ship,120,4.5,cz+40,60,1,16,0x6a6a72);solids.push({x0:80,x1:160,z0:cz+30,z1:cz+50,h:5});
   bufMesh(ship,imat,true);
 }
+
+/* ---------- bairro residencial rico ao noroeste (platô nivelado) ---------- */
+{
+  const cx=-760,cz=-760;
+  const ground=new THREE.Mesh(BOX,new THREE.MeshLambertMaterial({color:0x8fa07a}));
+  ground.scale.set(280,.08,280);ground.position.set(cx,.04,cz);scene.add(ground);
+  const road=new THREE.Mesh(BOX,new THREE.MeshLambertMaterial({color:0x6a6a70}));
+  road.scale.set(280,.06,12);road.position.set(cx,.07,cz);scene.add(road);
+  const mans=new THREE.BufferGeometry();
+  for(const [x,z] of [[-820,-820],[-700,-780],[-760,-700],[-840,-700]]){addBox(mans,x,2,z,16,4,14,0xd8d0b8);addBox(mans,x,4.5,z,17,.6,15,0x5a5a5a);addBox(mans,x+6,1.5,z+5,3,3,4,0x9a8a6a);solids.push({x0:x-8,x1:x+8,z0:z-7,z1:z+7,h:5})}
+  bufMesh(mans,imat,true);
+  const trees=[];
+  for(let i=0;i<30;i++)trees.push({p:[cx+rnd(-120,120),3,cz+rnd(-120,120)],s:[.6,6,.6]});
+  inst(mat(0x705037),trees,false);
+  const leaves=[];
+  for(let i=0;i<30;i++)leaves.push({p:[cx+rnd(-120,120),6,cz+rnd(-120,120)],s:[4,4,4]});
+  inst(mat(0x3a8a4a),leaves,false,CONE);
+}

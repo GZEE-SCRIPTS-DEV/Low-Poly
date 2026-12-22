@@ -181,3 +181,10 @@ Index autossuficiente com scripts e CSS incorporados; módulos originais preserv
 - Terreno nivelado para a região.
 ### Pendências (não feitas)
 - Interiores detalhados, IA avançada de pedestres/trânsito.
+
+## Etapa 22 — Bairro residencial rico ao noroeste
+### Concluído
+- Nova região residencial rica ao noroeste (mansões, árvores, jardins e colisões).
+- Terreno nivelado para a região.
+### Pendências (não feitas)
+- Interiores detalhados, IA avançada de pedestres/trânsito.
