@@ -4785,6 +4785,18 @@ inst(mat(0xffffff),poles,false);inst(mat(0xffffff),brk,false);inst(mat(0xffffff)
 const lampMat=new THREE.MeshBasicMaterial({color:0x777777});inst(lampMat,heads,false);
 const lgray=new THREE.Color(0x777777),lwarm=new THREE.Color(0xffe6a0);
 
+/* ---------- semáforos nos cruzamentos ---------- */
+const tlPoles=[],tlRed=[],tlYel=[],tlGrn=[];
+for(let i=1;i<N;i++)for(let j=1;j<N;j++){
+  if(RWX[i]<15||RWZ[j]<15)continue;
+  const x=XS[i],z=ZS[j];
+  tlPoles.push({p:[x+RWX[i]/2+1.2,3.5,z+RWZ[j]/2+1.2],s:[.18,7,.18],c:0x2a2a2a});
+  tlRed.push({p:[x+RWX[i]/2+1.2,6.6,z+RWZ[j]/2+1.2],s:[.5,.35,.2],c:0xff3030});
+  tlYel.push({p:[x+RWX[i]/2+1.2,6.0,z+RWZ[j]/2+1.2],s:[.5,.35,.2],c:0xffd030});
+  tlGrn.push({p:[x+RWX[i]/2+1.2,5.4,z+RWZ[j]/2+1.2],s:[.5,.35,.2],c:0x30d030});
+}
+inst(mat(0xffffff),tlPoles,false);inst(mat(0xffffff),tlRed,false);inst(mat(0xffffff),tlYel,false);inst(mat(0xffffff),tlGrn,false);
+
 </script>
 <script>
 'use strict';
