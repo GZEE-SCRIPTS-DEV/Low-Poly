@@ -117,6 +117,7 @@ const PLACES=[
   {id:'bar',ic:'food',n:'Bar Low',c:0x8a4a2a,bx:6,bz:6},
   {id:'nightclub',ic:'star',n:'Boate Low',c:0x8a2a8a,bx:8,bz:8},
   {id:'bookstore',ic:'star',n:'Livraria Low',c:0x6a4a2a,bx:5,bz:5},
+  {id:'jewelry',ic:'star',n:'Joalheria Low',c:0xffd040,bx:4,bz:4},
   {id:'bank',ic:'bank',n:'Banco Low',c:0x2fa860,bx:10,bz:6,brand:'BLOW'},{id:'bank',ic:'bank',n:'CredBank',c:0x2fa860,bx:2,bz:14,brand:'CRBK'},
   {id:'cloth',ic:'cloth',n:'Moda Urbana',c:0xc050d0,bx:7,bz:11},{id:'cloth',ic:'cloth',n:'Estilo & Cia',c:0xc050d0,bx:13,bz:2},{id:'cloth',ic:'cloth',n:'Closet Low',c:0xc050d0,bx:3,bz:9},
   {id:'food',ic:'food',n:'Burger Low',c:0xe0902a,bx:9,bz:9,brand:'BRGR'},{id:'food',ic:'food',n:'Grill King',c:0xe0902a,bx:4,bz:4,brand:'GRLK'},{id:'food',ic:'food',n:'Lanchonete da Vovó',c:0xe0902a,bx:15,bz:6},
@@ -125,7 +126,7 @@ const PLACES=[
   {id:'seg',ic:'shield',n:'Low Motors Seguros',c:0x2f8fff,bx:7,bz:15,brand:'LMOT'},
   {id:'m',ic:'star',n:'Contato Dudu',c:0xffd400,bx:2,bz:7,out:1},{id:'m',ic:'star',n:'Contato Mari',c:0xffd400,bx:9,bz:16,out:1},{id:'m',ic:'star',n:'Contato Tião',c:0xffd400,bx:14,bz:5,out:1},{id:'m',ic:'star',n:'Ponto de Encontro',c:0xffd400,bx:16,bz:15,out:1}
 ];
-const PTYPE={deal:'loja',used:'loja',gun:'loja',bank:'banco',seg:'banco',cloth:'roupas',food:'lanche',conv:'lanche',work:'oficina',hosp:'escritorio',pol:'delegacia',mall:'loja',uni:'escritorio',arena:'escritorio',cinema:'escritorio',hotel:'escritorio',museum:'escritorio',rest:'lanche',pharm:'loja',barber:'roupas',library:'escritorio',church:'escritorio',carwash:'oficina',postoffice:'escritorio',petshop:'loja',bakery:'lanche',florist:'loja',gym:'escritorio',salon:'roupas',laundry:'roupas',bar:'lanche',nightclub:'escritorio',bookstore:'loja'};
+const PTYPE={deal:'loja',used:'loja',gun:'loja',bank:'banco',seg:'banco',cloth:'roupas',food:'lanche',conv:'lanche',work:'oficina',hosp:'escritorio',pol:'delegacia',mall:'loja',uni:'escritorio',arena:'escritorio',cinema:'escritorio',hotel:'escritorio',museum:'escritorio',rest:'lanche',pharm:'loja',barber:'roupas',library:'escritorio',church:'escritorio',carwash:'oficina',postoffice:'escritorio',petshop:'loja',bakery:'lanche',florist:'loja',gym:'escritorio',salon:'roupas',laundry:'roupas',bar:'lanche',nightclub:'escritorio',bookstore:'loja',jewelry:'loja'};
 const usedB=new Set();
 function bigBlock(bx,bz,minW){
   let best=null,bd=1e9;
