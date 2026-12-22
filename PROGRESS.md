@@ -188,3 +188,11 @@ Index autossuficiente com scripts e CSS incorporados; módulos originais preserv
 - Terreno nivelado para a região.
 ### Pendências (não feitas)
 - Interiores detalhados, IA avançada de pedestres/trânsito.
+
+## Etapa 23 — Sistema de combustível
+### Concluído
+- Veículos do jogador têm combustível (100) que consome ao andar e impede aceleração quando vazio.
+- Reabastecimento automático ao parar perto do posto LowFuel (x=-142, z=556).
+- Aviso de combustível baixo e exibição de porcentagem no painel.
+### Pendências (não feitas)
+- Interiores detalhados, IA avançada de pedestres/trânsito.
