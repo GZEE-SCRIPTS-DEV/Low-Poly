@@ -5,7 +5,7 @@ const hash=(i,j)=>{const t=Math.sin(i*127.1+j*311.7)*43758.5453;return t-Math.fl
 function vnoise(x,y){const i=Math.floor(x),j=Math.floor(y),fx=x-i,fy=y-j,u=fx*fx*(3-2*fx),v=fy*fy*(3-2*fy);return hash(i,j)*(1-u)*(1-v)+hash(i+1,j)*u*(1-v)+hash(i,j+1)*(1-u)*v+hash(i+1,j+1)*u*v}
 function fbm(x,y){let a=.5,t=0,f=1;for(let k=0;k<4;k++){t+=a*vnoise(x*f,y*f);f*=2;a*=.5}return t/.9375}
 const sstep=(a,b,x)=>{const t=Math.max(0,Math.min(1,(x-a)/(b-a)));return t*t*(3-2*t)};
-const islandR=a=>980+160*(vnoise(a*2.1+3,7)-.5)*2+90*Math.sin(a*2+1)+70*Math.cos(a*4.3+2)+40*(vnoise(a*5.7,11)-.5);
+const islandR=a=>1180+220*(vnoise(a*1.3+3,7)-.5)*2+130*Math.sin(a*1.7+1)+90*Math.cos(a*3.1+2)+60*(vnoise(a*4.9,11)-.5)+45*Math.sin(a*5.2);
 const MIL={x0:572,x1:862,z0:-508,z1:-192,gateZ:-350,ix0:584,ix1:850,iz0:-498,iz1:-202};
 function flatW(x,z){
   const dx=Math.max(AP.x0-x,0,x-AP.x1),dz=Math.max(AP.z0-z,0,z-AP.z1);let w=1-sstep(0,80,Math.hypot(dx,dz));
@@ -33,12 +33,16 @@ function terrainH(x,z){
   const rr=sstep(0,160,d),sec=Math.pow(.5+.5*Math.cos(ang+2.3),2);
   const M=Math.pow(fbm(x*.0045+11,z*.0045-7),1.7)*340*rr*sec+(fbm(x*.02+3,z*.02)-.5)*8*rr;
   let h=(M+.3*sstep(0,50,d))*coast-9*(1-coast);
-  /* cordilheira ao norte (estilo GTA 5) */
-  if(z<-260){const mt=sstep(-260,-620,z);h+=mt*(80+120*fbm(x*.003+5,z*.003-9))*coast}
+  /* cordilheira gigante ao norte (estilo GTA 5) */
+  if(z<-200){const mt=sstep(-200,-700,z);h+=mt*(120+200*fbm(x*.0025+5,z*.0025-9))*coast+mt*60*fbm(x*.008,z*.008)}
   /* deserto ao nordeste (platô) */
-  if(x>420&&z<-320&&z>-720)h=0;
+  if(x>300&&z<-200&&z>-800)h=Math.min(h,2*Math.max(0,1-fbm(x*.006,z*.006)));
+  /* floresta ao noroeste (colinas) */
+  if(x<-200&&z<-100){const ft=sstep(-100,-600,z)*sstep(-200,-700,x);h+=ft*30*fbm(x*.006+2,z*.006-3)}
   /* lago ao norte */
-  {const ld=Math.hypot(x-200,z+400);if(ld<130){h=Math.min(h,-0.6+0.004*ld*ld);if(ld<110)h=-1.0}}
+  {const ld=Math.hypot(x-100,z+350);if(ld<150){h=Math.min(h,-0.8+0.00003*ld*ld*ld);if(ld<120)h=-1.2}}
+  /* segunda cordilheira a leste */
+  if(x>300&&z>0&&z<600){const mt=sstep(0,500,z)*sstep(300,700,x);h+=mt*80*fbm(x*.004,z*.004+7)}
   const fw=flatW(x,z);if(fw>0)h*=1-fw;
   return h;
 }
