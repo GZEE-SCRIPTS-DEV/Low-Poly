@@ -60,3 +60,23 @@ const coastBuildings=[];
   for(let r=-4;r<=4;r++)for(let c=-6;c<=6;c++)crops.push({p:[cx-80+r*18,.15,cz-180+c*22],s:[14,.3,1.2]});
   inst(mat(0x4a8a3a),crops,false);
 }
+
+/* ---------- região industrial ao norte (platô nivelado) ---------- */
+{
+  const cx=0,cz=-760;
+  const ground=new THREE.Mesh(BOX,new THREE.MeshLambertMaterial({color:0x6a6a70}));
+  ground.scale.set(520,.08,280);ground.position.set(cx,.04,cz);scene.add(ground);
+  const road=new THREE.Mesh(BOX,new THREE.MeshLambertMaterial({color:0x4a4a50}));
+  road.scale.set(520,.06,14);road.position.set(cx,.07,cz);scene.add(road);
+  const fabs=new THREE.BufferGeometry();
+  for(const [x,z] of [[-180,-720],[0,-780],[180,-740],[-120,-800]]){addBox(fabs,x,4,z,22,8,16,0x5a5a62);addBox(fabs,x,8.5,z,23,.8,17,0x4a4a52);solids.push({x0:x-11,x1:x+11,z0:z-8,z1:z+8,h:9})}
+  bufMesh(fabs,imat,true);
+  /* chaminés */
+  const chim=new THREE.BufferGeometry();
+  for(const [x,z] of [[-180,-720],[0,-780],[180,-740]]){addBox(chim,x,12,z,1.4,8,1.4,0x8a4a3a);solids.push({x0:x-.7,x1:x+.7,z0:z-.7,z1:z+.7,h:16})}
+  bufMesh(chim,imat,true);
+  /* contêineres */
+  const cont=[];
+  for(let i=0;i<20;i++)cont.push({p:[cx+rnd(-200,200),1.3,cz+rnd(-100,100)],s:[2.4,2.6,6],r:Math.random()<.5?0:Math.PI/2});
+  inst(mat(0xc03030),cont,true);
+}

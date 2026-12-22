@@ -165,5 +165,13 @@ Index autossuficiente com scripts e CSS incorporados; módulos originais preserv
 - Nova região rural a leste (platô nivelado, estrada de terra, celeiros, árvores, cercas, plantações e colisões).
 - Terreno nivelado para a região.
 ### Pendências (não feitas)
-- Regiões industrial e portuária ainda não criadas.
+- Região portuária ainda não criada.
+- Interiores detalhados, IA avançada de pedestres/trânsito.
+
+## Etapa 20 — Região industrial ao norte
+### Concluído
+- Nova região industrial ao norte (platô nivelado, fábricas, chaminés, contêineres e colisões).
+- Terreno nivelado para a região.
+### Pendências (não feitas)
+- Região portuária ainda não criada.
 - Interiores detalhados, IA avançada de pedestres/trânsito.
