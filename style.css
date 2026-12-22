@@ -283,3 +283,13 @@ body.cine #phonebtn{display:none}
 .joke{background:#fff;border-radius:14px;padding:18px;font-size:15px;line-height:1.5;margin-bottom:10px;box-shadow:0 2px 8px #0002;border-left:6px solid #e052b0}
 .sc button:disabled{cursor:default;opacity:.5}
 .tile i{width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:18px}
+
+/* ---- menu estilo GTA 5 ---- */
+.gta-menu{text-align:center;gap:18px}
+.gta-title{font-size:clamp(40px,9vw,78px);font-weight:900;letter-spacing:4px;margin:0;color:#fff;text-shadow:0 4px 24px rgba(0,0,0,.6),0 0 40px rgba(255,210,63,.25)}
+.gta-sub{margin:0 0 10px;font-size:14px;opacity:.8;letter-spacing:1px}
+.gta-nav{display:flex;flex-direction:column;align-items:stretch;gap:8px;width:min(360px,92vw);margin:4px 0}
+.gta-item{font:inherit;font-size:17px;font-weight:700;letter-spacing:2px;text-transform:uppercase;padding:14px 22px;border-radius:6px;border:1px solid transparent;background:rgba(255,255,255,.06);color:#fff;cursor:pointer;text-align:left;transition:background .15s,border-color .15s,transform .1s}
+.gta-item:hover:not(:disabled){background:rgba(255,210,63,.18);border-color:#ffd23f;transform:translateX(6px)}
+.gta-item:disabled{opacity:.45;cursor:not-allowed}
+.gta-item.ghost{background:rgba(255,255,255,.04)}
