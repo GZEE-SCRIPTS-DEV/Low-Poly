@@ -5747,6 +5747,8 @@ function updPed(o,dt){
   else{o.phone=0;mv=o.rob?(o.rob.st==='flee'?7.5:4.5):o.fear>0?6.5:1.7;
     /* evita atropelamento: para se houver carro muito perto à frente */
     for(const c of cars){if(c.dead)continue;const rx=c.x-o.x,rz=c.z-o.z,dd=Math.hypot(rx,rz);if(dd<3.2){mv=0;break}}
+    /* respeita semáforo: para no vermelho */
+    if(mv>0&&typeof lightStops==='function'&&lightStops(dx,dz)){mv=0}
     o.x+=dx/d*mv*dt;o.z+=dz/d*mv*dt;o.h=lerpA(o.h,Math.atan2(dx,dz),Math.min(1,8*dt))}
   if(pushOut(o,.45)&&++o.stuck>25){newTarget(o);o.stuck=0}
   o.y=gh(o.x,o.z);animHuman(o,mv*1.6,dt);
