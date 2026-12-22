@@ -31,7 +31,7 @@ $('play').addEventListener('click',()=>{
 $('newgame').addEventListener('click',()=>{if(confirm('Apagar todo o progresso salvo (campanha, dinheiro e veículos) e começar um novo jogo?')){try{for(const k of ['lpc','lpc.story','lpc.story2','lpc.checkpoint','lpc.cast','lpc.audio','lpc_ui'])localStorage.removeItem(k)}catch(e){}location.reload()}});
 $('howto').addEventListener('click',()=>$('howbox').classList.toggle('hidden'));
 $('pname').value=S.name&&S.name!=='Low'?S.name:'';
-try{$('play').textContent=localStorage.lpc?'SINGLE PLAYER — CONTINUAR':'SINGLE PLAYER'}catch(e){}
+try{$('play').textContent=localStorage.lpc?'MODO HISTÓRIA — CONTINUAR':'MODO HISTÓRIA'}catch(e){}
 
 /* ---------- menu de pausa (abre ao tocar no minimapa ou com M / Tab / Esc) ---------- */
 let ptab='map';

@@ -72,23 +72,25 @@
 </div>
 
 <div id="start">
-  <div class="smenu">
-    <h1>LOW-POLY CITY</h1>
-    <p class="sub">Mundo aberto 3D · campanha, cidade, montanhas e mar</p>
+  <div class="smenu gta-menu">
+    <h1 class="gta-title">LOW-POLY CITY</h1>
+    <p class="sub gta-sub">Mundo aberto 3D · campanha, cidade, montanhas e mar</p>
     <input id="pname" maxlength="16" placeholder="Nome do seu personagem" autocomplete="off">
-    <button id="play">SINGLE PLAYER</button>
-<button class="ghost" disabled>Online — em desenvolvimento</button>
-<button id="settingsBtn" class="ghost">Configurações</button>
-<div id="menuSettings" class="keys hidden"></div>
-<button id="creditsBtn" class="ghost">Créditos</button>
-<div id="creditsBox" class="keys hidden"><b>Low-Poly City</b><br>GzeeScriptsDev — Desenvolvedor geral<br>Claude (Anthropic) — Analista de erros<br>Matheus Ferreira — Beta tester<br><br><span style="opacity:.75">Campanha, mundo aberto, veículos e aviação low-poly.<br>Modelos 3D: Kenney (kenney.nl) — Car Kit, Watercraft Kit e City Kit (Commercial), CC0.</span></div>
-    <button id="howto" class="ghost">Como jogar</button>
-    <button id="newgame" class="ghost">Novo jogo</button>
-    <div id="howbox" class="keys hidden">
-      <b>WASD</b> mover · <b>Mouse</b> câmera · <b>Clique</b> atirar · <b>Shift</b> correr/turbo<br>
-      <b>Espaço</b> pular / freio de mão / grau na moto · <b>E</b> entrar e sair · <b>F</b> interagir · <b>G</b> buzina<br>
-      <b>Segure Q</b> roda de armas · <b>B</b> colete · <b>H</b> lanche · <b>V</b> 1ª pessoa · <b>P</b> celular · <b>M / Tab / Esc</b> pausa e mapa<br><b>J</b> trocar de personagem (quando desbloqueado) · <b>Enter / Espaço</b> pula cutscene
-    </div>
+    <nav class="gta-nav">
+      <button id="play" class="gta-item">MODO HISTÓRIA</button>
+      <button class="gta-item ghost" disabled>ONLINE — EM DESENVOLVIMENTO</button>
+      <button id="settingsBtn" class="gta-item ghost">OPÇÕES</button>
+      <div id="menuSettings" class="keys hidden"></div>
+      <button id="creditsBtn" class="gta-item ghost">CRÉDITOS</button>
+      <div id="creditsBox" class="keys hidden"><b>Low-Poly City</b><br>GzeeScriptsDev — Desenvolvedor geral<br>Claude (Anthropic) — Analista de erros<br>Matheus Ferreira — Beta tester<br><br><span style="opacity:.75">Campanha, mundo aberto, veículos e aviação low-poly.<br>Modelos 3D: Kenney (kenney.nl) — Car Kit, Watercraft Kit e City Kit (Commercial), CC0.</span></div>
+      <button id="howto" class="gta-item ghost">COMO JOGAR</button>
+      <div id="howbox" class="keys hidden">
+        <b>WASD</b> mover · <b>Mouse</b> câmera · <b>Clique</b> atirar · <b>Shift</b> correr/turbo<br>
+        <b>Espaço</b> pular / freio de mão / grau na moto · <b>E</b> entrar e sair · <b>F</b> interagir · <b>G</b> buzina<br>
+        <b>Segure Q</b> roda de armas · <b>B</b> colete · <b>H</b> lanche · <b>V</b> 1ª pessoa · <b>P</b> celular · <b>M / Tab / Esc</b> pausa e mapa<br><b>J</b> trocar de personagem (quando desbloqueado) · <b>Enter / Espaço</b> pula cutscene
+      </div>
+      <button id="newgame" class="gta-item ghost">NOVO JOGO</button>
+    </nav>
     <p class="sub small">Entre nos prédios pelas portas. Explore a ilha, as montanhas, o mar... e fique longe de águas profundas.</p>
   </div>
 </div>

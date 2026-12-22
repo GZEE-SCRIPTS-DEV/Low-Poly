@@ -209,3 +209,11 @@ Index autossuficiente com scripts e CSS incorporados; módulos originais preserv
 ### Pendências (não feitas)
 - IA avançada de pedestres/trânsito (parar em semáforos).
 - Interiores detalhados, gráficos/otimização.
+
+## Etapa 26 — Menu inicial estilo GTA 5
+### Concluído
+- Menu inicial redesenhado: título grande, menu vertical com MODO HISTÓRIA, ONLINE (em desenvolvimento), OPÇÕES, CRÉDITOS, COMO JOGAR, NOVO JOGO.
+- Estilo visual tipo GTA 5 (hover, destaque dourado).
+### Pendências (não feitas)
+- IA avançada de pedestres/trânsito (parar em semáforos).
+- Interiores detalhados, gráficos/otimização.
