@@ -48,7 +48,7 @@ function cineHeli(stage,color){
 }
 /* carro de cena (reaproveita o modelo do jogo) */
 function cineCar(stage,id,police,col){
-  const g=makeCar2(col!=null?col:(police?0xf4f4f4:(CARS[id]?CARS[id].c:0x3b6fd0)),!!police,id||'sedan');
+  const g=(typeof makeCarModel==='function'?makeCarModel:makeCar2)(col!=null?col:(police?0xf4f4f4:(CARS[id]?CARS[id].c:0x3b6fd0)),!!police,id||'sedan');
   scene.remove(g);stage.group.add(g);stage.props.push(g);return g;
 }
 function cineCarAt(g,x,z,h,y){g.position.set(x,y==null?gh(x,z):y,z);g.rotation.set(0,h||0,0);return g}

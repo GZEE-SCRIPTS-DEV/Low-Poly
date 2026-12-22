@@ -21,6 +21,7 @@ def main():
     tpl = read('template.html')
     css = read('style.css')
     errors = read('errors.js')
+    gltf = read('vendor/GLTFLoader.js')
     three = read('vendor/three.full.js').encode('utf-8')
     b64 = base64.b64encode(three).decode('ascii')
     parts = []
@@ -41,6 +42,7 @@ def main():
     html = ''.join(out)
     html = html.replace('<style>/*__STYLE__*/</style>', '<style>\n' + css + '\n</style>')
     html = html.replace('<script>/*__ERRORS__*/</script>', '<script>' + errors + '</script>')
+    html = html.replace('<script>/*__GLTF__*/</script>', '<script>\n' + gltf + '\n</script>')
     html = html.replace('<script>/*__THREE__*/</script>', '<script src="data:application/javascript;base64,' + b64 + '"></script>')
     with open(os.path.join(ROOT, 'index.html'), 'w', encoding='utf-8') as f:
         f.write(html)

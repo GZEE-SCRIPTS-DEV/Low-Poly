@@ -53,6 +53,63 @@ function makeCar2(c,police,id){
   for(const[x,z]of[[-1.05,L*.3],[1.05,L*.3],[-1.05,-L*.3],[1.05,-L*.3]]){const w=new THREE.Group();w.position.set(x,.42,z);w.add(new THREE.Mesh(WG,wm),new THREE.Mesh(RG,rimM));g.add(w);g.wheels.push(w)}
   scene.add(g);return g;
 }
+/* ---------- modelos GLB (Kenney Car Kit, CC0) para os carros ---------- */
+const CAR_FILES={hatch:'hatchback-sports',sedan:'sedan',sport:'sedan-sports',truck:'truck',van:'van',old:'delivery',police:'police'};
+const CAR_MODELS={},CAR_SIZE={},CAR_SCALE=1.45,CAR_GLB_BASE='assets/cars/';
+const carGlbKey=(police,id)=>police||id==='police'?'police':(CAR_FILES[id]?id:null);
+function measureCarGlb(key,root){
+  const b=new THREE.Box3().setFromObject(root),s=CAR_SCALE;
+  CAR_SIZE[key]={len:(b.max.z-b.min.z)*s,wid:(b.max.x-b.min.x)*s,hgt:(b.max.y-b.min.y)*s,cz:(b.max.z+b.min.z)*.5*s};
+}
+function makeCarGlb(police,id){
+  const key=carGlbKey(police,id),src=key&&CAR_MODELS[key];if(!src)return null;
+  const g=new THREE.Group(),s=CAR_SCALE,SZ=CAR_SIZE[key],len=SZ.len,wid=SZ.wid,hgt=SZ.hgt;
+  const mdl=src.clone(true);mdl.scale.setScalar(s);g.add(mdl);g.glbKey=key;g.wheels=[];
+  mdl.traverse(o=>{if(o.name&&o.name.indexOf('wheel')===0){o.rotation.order='YXZ';g.wheels.push(o)}});
+  g.wheels.sort((a,b)=>(/front/.test(b.name)?1:0)-(/front/.test(a.name)?1:0));
+  g.seat={x:.36,y:.85,z:SZ.cz-len*.04};
+  g.wheel=new THREE.Group();g.wheel.position.set(.38,Math.max(.8,hgt*.66),SZ.cz+len*.1);g.wheel.rotation.x=-.5;
+  g.wheel.add(new THREE.Mesh(new THREE.TorusGeometry(.15,.028,6,14),mat(0x1b1b20)));g.add(g.wheel);
+  g.door=new THREE.Group();g.door.position.set(wid/2+.05,.78,SZ.cz+len*.14);g.add(g.door);
+  /* luzes funcionais: faróis, freio, ré e setas */
+  const lM={head:new THREE.MeshBasicMaterial({color:0x6a6555}),brake:new THREE.MeshBasicMaterial({color:0x661414}),rev:new THREE.MeshBasicMaterial({color:0x555555}),ind:new THREE.MeshBasicMaterial({color:0xffa020})};
+  const LM=(w,h,d,mt,x,y,z)=>{const q=new THREE.Mesh(BOX,mt);q.scale.set(w,h,d);q.position.set(x,y,z);q.frustumCulled=false;g.add(q);return q};
+  g.lM=lM;
+  const fy=Math.max(.42,hgt*.35),fz=len/2+.02,bz=-len/2-.02,lx=wid*.25;
+  g.lHead=[LM(.24,.10,.04,lM.head,-lx,fy,fz),LM(.24,.10,.04,lM.head,lx,fy,fz)];
+  g.lBrake=[LM(.24,.09,.04,lM.brake,-lx,fy+.02,bz),LM(.24,.09,.04,lM.brake,lx,fy+.02,bz)];
+  g.lRev=[LM(.12,.07,.04,lM.rev,0,fy-.03,bz)];
+  g.lInd=[LM(.09,.07,.04,lM.ind,-wid*.42,fy+.02,fz),LM(.09,.07,.04,lM.ind,wid*.42,fy+.02,fz),LM(.09,.07,.04,lM.ind,-wid*.42,fy+.03,bz),LM(.09,.07,.04,lM.ind,wid*.42,fy+.03,bz)];
+  if(police||id==='police'){g.red=mk(.42,.18,.34,0xff2020,-.32,hgt+.05,SZ.cz,g);g.blu=mk(.42,.18,.34,0x2050ff,.32,hgt+.05,SZ.cz,g)}
+  scene.add(g);return g;
+}
+function makeCarModel(c,police,id){return makeCarGlb(police,id)||makeCar2(c,police,id)}
+function upgradeCarsGlb(key){
+  for(const c of cars){
+    if(c.dead||!c.mesh||c.mesh.glbKey||carGlbKey(c.id==='police',c.id)!==key)continue;
+    const nm=makeCarGlb(c.id==='police',c.id);if(!nm)continue;
+    const old=c.mesh;nm.position.copy(old.position);nm.rotation.copy(old.rotation);nm.visible=old.visible;
+    scene.remove(old);c.mesh=nm;
+  }
+}
+function loadCarGlbs(){
+  if(typeof THREE.GLTFLoader!=='function')return;
+  const loader=new THREE.GLTFLoader();
+  for(const key in CAR_FILES){
+    loader.load(CAR_GLB_BASE+CAR_FILES[key]+'.glb',gltf=>{
+      const root=gltf.scene;
+      root.traverse(o=>{
+        if(!o.isMesh)return;
+        const m=o.material,map=m&&m.map;
+        if(map)map.encoding=THREE.LinearEncoding;
+        o.material=new THREE.MeshLambertMaterial({map:map||null,color:map?0xffffff:0xcccccc,side:m&&m.side?m.side:THREE.FrontSide});
+        o.frustumCulled=false;o.castShadow=false;
+      });
+      CAR_MODELS[key]=root;measureCarGlb(key,root);upgradeCarsGlb(key);
+    },undefined,()=>{});
+  }
+}
+loadCarGlbs();
 /* ---------- moto ---------- */
 const MG=new THREE.CylinderGeometry(.38,.38,.16,12).rotateZ(Math.PI/2);
 function makeMoto(c){
@@ -83,7 +140,7 @@ function makePlane(c){
   g.prop=new THREE.Group();g.prop.position.set(0,1.2,4.15);partM([[.15,2,.08,0x222222,0,0,0],[2,.15,.08,0x222222,0,0,0]],g.prop,hmat);g.add(g.prop);
   g.seat={x:.4,y:.95,z:.4};scene.add(g);return g;
 }
-makeCar=function(c,police,id){const t=CARS[id];if(t&&t.moto)return makeMoto(c);if(t&&t.boat)return makeBoat(c);if(t&&t.plane)return makePlane(c);return makeCar2(c,police,id)};
+makeCar=function(c,police,id){const t=CARS[id];if(t&&t.moto)return makeMoto(c);if(t&&t.boat)return makeBoat(c);if(t&&t.plane)return makePlane(c);return makeCarModel(c,police,id)};
 
 /* ---------- piloto sentado ---------- */
 function sitPose(m){

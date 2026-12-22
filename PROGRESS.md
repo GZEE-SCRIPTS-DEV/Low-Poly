@@ -111,3 +111,14 @@ Index autossuficiente com scripts e CSS incorporados; módulos originais preserv
 - Faixas de pedestres e IA de pedestres avançada; mudança de faixa e rotas variadas de trânsito; mais pontes, túneis e viadutos; mundo curvo amplo.
 - Perseguição aérea militar; tráfego aéreo com pousos/decolagens.
 - Testes em mobile real.
+
+## Etapa 15 — Modelos 3D dos veículos (Kenney Car Kit)
+### Concluído
+- Carros com modelos .glb do Kenney Car Kit (CC0) em assets/cars/: sedan, hatchback-sports (Compacto), sedan-sports (Esportivo), truck (Picape), van, delivery (Sedan Antigo) e police (Viatura). Textura colormap em assets/cars/Textures/.
+- GLTFLoader (vendor/GLTFLoader.js) embutido no index.html pelo build.py (marcador /*__GLTF__*/) e incluído no index-modular.html.
+- vehicles.js: makeCarGlb/makeCarModel criam o carro com o modelo GLB (escala 1.45, rodas girando e esterçando, volante, assento, luzes de farol/freio/ré/seta, sirene na viatura) e caem no carro de caixas se o GLB não estiver carregado; upgradeCarsGlb troca os carros já existentes quando o modelo chega; cinematics.js usa makeCarModel.
+- Créditos a Kenney (CC0) no menu e no README.
+### Pendências (não feitas)
+- Portas abrindo nos carros GLB (o grupo g.door existe, mas sem malha de porta) e interior detalhado.
+- Prédios, vegetação, aeroporto, aeronaves, lancha e moto ainda usam geometria de caixas.
+- Testes em mobile real.
