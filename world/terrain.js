@@ -1,12 +1,12 @@
 'use strict';
 /* ---------- relevo: ilha de forma natural, montanhas a noroeste, praias, mar ---------- */
-const SEA=-1.2,PLAT=HALF+34,AP={x0:-470,x1:330,z0:600,z1:850},HWX=-120;
+const SEA=-1.2,PLAT=HALF+34,AP={x0:-520,x1:420,z0:660,z1:920},HWX=-120;
 const hash=(i,j)=>{const t=Math.sin(i*127.1+j*311.7)*43758.5453;return t-Math.floor(t)};
 function vnoise(x,y){const i=Math.floor(x),j=Math.floor(y),fx=x-i,fy=y-j,u=fx*fx*(3-2*fx),v=fy*fy*(3-2*fy);return hash(i,j)*(1-u)*(1-v)+hash(i+1,j)*u*(1-v)+hash(i,j+1)*(1-u)*v+hash(i+1,j+1)*u*v}
 function fbm(x,y){let a=.5,t=0,f=1;for(let k=0;k<4;k++){t+=a*vnoise(x*f,y*f);f*=2;a*=.5}return t/.9375}
 const sstep=(a,b,x)=>{const t=Math.max(0,Math.min(1,(x-a)/(b-a)));return t*t*(3-2*t)};
 const islandR=a=>1180+220*(vnoise(a*1.3+3,7)-.5)*2+130*Math.sin(a*1.7+1)+90*Math.cos(a*3.1+2)+60*(vnoise(a*4.9,11)-.5)+45*Math.sin(a*5.2);
-const MIL={x0:572,x1:862,z0:-508,z1:-192,gateZ:-350,ix0:584,ix1:850,iz0:-498,iz1:-202};
+const MIL={x0:660,x1:900,z0:-600,z1:-200,gateZ:-400,ix0:672,ix1:888,iz0:-590,iz1:-210};
 function flatW(x,z){
   const dx=Math.max(AP.x0-x,0,x-AP.x1),dz=Math.max(AP.z0-z,0,z-AP.z1);let w=1-sstep(0,80,Math.hypot(dx,dz));
   if(z>HALF-20&&z<AP.z0+20)w=Math.max(w,1-sstep(10,40,Math.abs(x-HWX)));
@@ -44,6 +44,16 @@ function terrainH(x,z){
   {const ld=Math.hypot(x+200,z-300);if(ld<120){h=Math.min(h,-0.9+0.00004*ld*ld*ld);if(ld<90)h=-1.2}}
   /* península a sudeste */
   if(x>400&&z>200&&z<700){const pt=sstep(400,750,x)*sstep(200,700,z);h=Math.max(h,pt*(6+15*fbm(x*.006,z*.006))*coast)}
+  /* túnel ao norte (corredor nivelado) */
+  if(Math.abs(z+600)<18&&x>-180&&x<180)h=Math.min(h,2);
+  /* passagem de montanha (estrada nivelada) */
+  {const d=Math.hypot(x-0,z+420);if(d<260&&d>180)h=Math.min(h,12+8*fbm(x*.01,z*.01))}
+  /* ilha pequena a leste */
+  {const id=Math.hypot(x-950,z-180);if(id<120){const ic=1-sstep(100,120,id);h=Math.max(h,ic*(8+12*fbm(x*.02,z*.02)))}}
+  /* ilha pequena ao sul */
+  {const id=Math.hypot(x+100,z-900);if(id<90){const ic=1-sstep(70,90,id);h=Math.max(h,ic*(5+10*fbm(x*.02,z*.02)))}}
+  /* ilha pequena ao norte */
+  {const id=Math.hypot(x-300,z+950);if(id<80){const ic=1-sstep(60,80,id);h=Math.max(h,ic*(6+10*fbm(x*.02,z*.02)))}}
   /* falésias costeiras */
   if(coast<0.3&&r>R-220){h=Math.max(h,8*coast)}
   const fw=flatW(x,z);if(fw>0)h*=1-fw;
@@ -106,7 +116,7 @@ function bufGeo(B){const g=new THREE.BufferGeometry();g.setAttribute('position',
 function bufMesh(B,material,cast){if(!B.p.length)return null;const m=new THREE.Mesh(bufGeo(B),material);m.castShadow=cast&&!mobile;m.receiveShadow=true;scene.add(m);return m}
 
 /* ---------- terreno e mar ---------- */
-const TR=1450,TS=320,tp=[],tc=[],ti=[];
+const TR=1450,TS=240,tp=[],tc=[],ti=[];
 for(let j=0;j<=TS;j++)for(let i=0;i<=TS;i++){
   const x=-TR+i*(2*TR/TS),z=-TR+j*(2*TR/TS),h=terrainH(x,z),n=vnoise(x*.05,z*.05)*.12;let c;
   if(h<SEA)c=[.5-n,.47-n,.38];else if(h<.9)c=[.86-n,.79-n,.54];

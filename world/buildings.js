@@ -50,6 +50,9 @@ function makeBuilding(px,pz,w,d,h,col,door,type,sign){
   addBox(I,px,Y0+.05,pz,iw,.1,id,pick([0x8a6a4a,0xb8b0a0,0x6a7078,0x9a8a7a]));
   addBox(I,px,Y0+CH+.15,pz,iw,.3,id,0xe8e4dc);addBox(I,px,Y0+h+.2,pz,w,.4,d,0x77797e);
   addBox(L,px,Y0+CH-.05,pz,1.4,.1,1.4,0xfff2c0);
+  /* tapete central e quadro na parede */
+  addBox(I,px,Y0+.08,pz,Math.min(w-4,8),.06,Math.min(d-4,6),pick([0x8a3a3a,0x3a5a8a,0x3a7a5a,0x6a4a2a]));
+  addBox(I,px,Y0+CH*1.5,pz-d/2+T+.05,3,.04,2.2,pick([0x5a4a3a,0x4a5a6a,0x6a5a4a]));
   rooms.push({x0:px-w/2+T,x1:px+w/2-T,z0:pz-d/2+T,z1:pz+d/2-T});
   const[dx,dz]=SIDES[door],bx=-dx,bz=-dz,sx_=-bz,sz_=bx,ra=(bx?w:d)/2-T,rs=(bx?d:w)/2-T;
   const wp=(a,s)=>[px+a*bx+s*sx_,pz+a*bz+s*sz_];
@@ -92,6 +95,151 @@ const PLACES=[
   {id:'pol',ic:'pol',n:'3ª Delegacia — Centro Norte',c:0x4060ff,bx:4,bz:4},{id:'pol',ic:'pol',n:'4ª Delegacia — Zona Sul',c:0x4060ff,bx:15,bz:15},
   {id:'pol',ic:'pol',n:'5ª Delegacia — Orla Leste',c:0x4060ff,bx:17,bz:6},{id:'pol',ic:'pol',n:'6ª Delegacia — Vila Oeste',c:0x4060ff,bx:2,bz:12},
   {id:'pol',ic:'pol',n:'7ª Delegacia — Jardim Central',c:0x4060ff,bx:11,bz:2},
+  {id:'mall',ic:'bag',n:'Shopping Low City',c:0xc050d0,bx:9,bz:9},
+  {id:'uni',ic:'star',n:'Universidade Low',c:0x4060ff,bx:3,bz:3},
+  {id:'arena',ic:'star',n:'Arena Low City',c:0xff9030,bx:15,bz:15},
+  {id:'cinema',ic:'star',n:'Cinema Low',c:0x8a4ad0,bx:7,bz:7},
+  {id:'hotel',ic:'star',n:'Hotel Low City',c:0x2f8fff,bx:10,bz:10},
+  {id:'museum',ic:'star',n:'Museu Low City',c:0x9a6a3a,bx:5,bz:5},
+  {id:'rest',ic:'food',n:'Restaurante Low',c:0xe0902a,bx:8,bz:8},
+  {id:'pharm',ic:'hosp',n:'Farmácia Low',c:0x30b890,bx:6,bz:6},
+  {id:'barber',ic:'cloth',n:'Barbearia Low',c:0x9aa0aa,bx:5,bz:5},
+  {id:'library',ic:'star',n:'Biblioteca Central',c:0x6a5a3a,bx:9,bz:9},
+  {id:'church',ic:'star',n:'Igreja Low City',c:0xe8e0d0,bx:7,bz:7},
+  {id:'carwash',ic:'wrench',n:'Lava-Jato Low',c:0x30b8d0,bx:6,bz:6},
+  {id:'postoffice',ic:'bag',n:'Correios Low',c:0xffd030,bx:5,bz:5},
+  {id:'petshop',ic:'star',n:'Pet Shop Low',c:0xff80c0,bx:4,bz:4},
+  {id:'bakery',ic:'food',n:'Padaria Low',c:0xd0a040,bx:5,bz:5},
+  {id:'florist',ic:'star',n:'Floricultura Low',c:0x40c040,bx:4,bz:4},
+  {id:'gym',ic:'star',n:'Academia Low',c:0xff6040,bx:7,bz:7},
+  {id:'salon',ic:'cloth',n:'Salão de Beleza Low',c:0xff80c0,bx:5,bz:5},
+  {id:'laundry',ic:'cloth',n:'Lavanderia Low',c:0x40a0d0,bx:5,bz:5},
+  {id:'bar',ic:'food',n:'Bar Low',c:0x8a4a2a,bx:6,bz:6},
+  {id:'nightclub',ic:'star',n:'Boate Low',c:0x8a2a8a,bx:8,bz:8},
+  {id:'bookstore',ic:'star',n:'Livraria Low',c:0x6a4a2a,bx:5,bz:5},
+  {id:'jewelry',ic:'star',n:'Joalheria Low',c:0xffd040,bx:4,bz:4},
+  {id:'toy',ic:'star',n:'Loja de Brinquedos',c:0xff4080,bx:5,bz:5},
+  {id:'electronics',ic:'star',n:'Loja de Eletrônicos',c:0x4080ff,bx:5,bz:5},
+  {id:'sports',ic:'star',n:'Loja de Esportes',c:0x40c040,bx:6,bz:6},
+  {id:'furniture',ic:'star',n:'Loja de Móveis',c:0x8a6a4a,bx:7,bz:7},
+  {id:'hardware',ic:'wrench',n:'Loja de Ferragens',c:0x6a6a6a,bx:6,bz:6},
+  {id:'supermarket',ic:'food',n:'Supermercado Low',c:0x40c040,bx:12,bz:12},
+  {id:'garage',ic:'wrench',n:'Garagem Low',c:0x6a6a6a,bx:8,bz:8},
+  {id:'busstation',ic:'star',n:'Estação de Ônibus',c:0x2f8fff,bx:8,bz:8},
+  {id:'trainstation',ic:'star',n:'Estação de Trem',c:0x8a4a2a,bx:10,bz:10},
+  {id:'airport',ic:'star',n:'Aeroporto Low',c:0x2f8fff,bx:20,bz:20},
+  {id:'port',ic:'star',n:'Porto Low',c:0x8a6a4a,bx:14,bz:14},
+  {id:'factory',ic:'star',n:'Fábrica Low',c:0x8a8a8a,bx:12,bz:12},
+  {id:'warehouse',ic:'star',n:'Armazém Low',c:0x6a6a6a,bx:10,bz:10},
+  {id:'militarybase',ic:'star',n:'Base Militar Low',c:0x4a6a4a,bx:18,bz:18},
+  {id:'firestation',ic:'star',n:'Corpo de Bombeiros',c:0xe03040,bx:8,bz:8},
+  {id:'medicalcenter',ic:'hosp',n:'Centro Médico',c:0x30b890,bx:9,bz:9},
+  {id:'veterinary',ic:'hosp',n:'Veterinária Low',c:0x40c040,bx:5,bz:5},
+  {id:'dental',ic:'hosp',n:'Clínica Odontológica',c:0x80c0ff,bx:5,bz:5},
+  {id:'optical',ic:'star',n:'Ótica Low',c:0x4080ff,bx:4,bz:4},
+  {id:'grocery',ic:'food',n:'Mercadinho Low',c:0x40c040,bx:5,bz:5},
+  {id:'butcher',ic:'food',n:'Açougue Low',c:0xc04040,bx:5,bz:5},
+  {id:'confectionery',ic:'food',n:'Confeitaria Low',c:0xff80c0,bx:5,bz:5},
+  {id:'pizzeria',ic:'food',n:'Pizzaria Low',c:0xe0902a,bx:6,bz:6},
+  {id:'sushi',ic:'food',n:'Sushi Bar Low',c:0x40a0d0,bx:5,bz:5},
+  {id:'steakhouse',ic:'food',n:'Churrascaria Low',c:0x8a4a2a,bx:8,bz:8},
+  {id:'seafood',ic:'food',n:'Frutos do Mar Low',c:0x40a0d0,bx:7,bz:7},
+  {id:'vegan',ic:'food',n:'Restaurante Vegano',c:0x40c040,bx:6,bz:6},
+  {id:'fastfood',ic:'food',n:'Fast Food Low',c:0xff8040,bx:6,bz:6},
+  {id:'cafe',ic:'food',n:'Café Low',c:0x8a6a4a,bx:4,bz:4},
+  {id:'teahouse',ic:'food',n:'Casa de Chá Low',c:0x40c0a0,bx:4,bz:4},
+  {id:'juicebar',ic:'food',n:'Suco Bar Low',c:0xffc040,bx:4,bz:4},
+  {id:'smoothie',ic:'food',n:'Smoothie Bar Low',c:0xff80c0,bx:4,bz:4},
+  {id:'yogurt',ic:'food',n:'Iogurteria Low',c:0xc0c0ff,bx:4,bz:4},
+  {id:'icecream',ic:'food',n:'Sorveteria Low',c:0xffc0c0,bx:4,bz:4},
+  {id:'candystore',ic:'food',n:'Loja de Doces',c:0xff80c0,bx:4,bz:4},
+  {id:'donutshop',ic:'food',n:'Donut Shop Low',c:0xff80c0,bx:4,bz:4},
+  {id:'cupcake',ic:'food',n:'Cupcake Shop Low',c:0xffc0c0,bx:4,bz:4},
+  {id:'cookieshop',ic:'food',n:'Cookie Shop Low',c:0x8a6a4a,bx:4,bz:4},
+  {id:'pieshop',ic:'food',n:'Pie Shop Low',c:0xd0a040,bx:4,bz:4},
+  {id:'cakeshop',ic:'food',n:'Cake Shop Low',c:0xffc0c0,bx:4,bz:4},
+  {id:'muffinshop',ic:'food',n:'Muffin Shop Low',c:0xffc0c0,bx:4,bz:4},
+  {id:'brownieshop',ic:'food',n:'Brownie Shop Low',c:0x8a6a4a,bx:4,bz:4},
+  {id:'macaronshop',ic:'food',n:'Macaron Shop Low',c:0xffc0c0,bx:4,bz:4},
+  {id:'croissantshop',ic:'food',n:'Croissant Shop Low',c:0xd0a040,bx:4,bz:4},
+  {id:'bagelshop',ic:'food',n:'Bagel Shop Low',c:0xd0a040,bx:4,bz:4},
+  {id:'pretzelshop',ic:'food',n:'Pretzel Shop Low',c:0xd0a040,bx:4,bz:4},
+  {id:'waffleshop',ic:'food',n:'Waffle Shop Low',c:0xd0a040,bx:4,bz:4},
+  {id:'crepeshop',ic:'food',n:'Crepe Shop Low',c:0xd0a040,bx:4,bz:4},
+  {id:'pancakeshop',ic:'food',n:'Pancake Shop Low',c:0xd0a040,bx:4,bz:4},
+  {id:'frenchtoastshop',ic:'food',n:'French Toast Shop Low',c:0xd0a040,bx:4,bz:4},
+  {id:'milkshakeshop',ic:'food',n:'Milkshake Shop Low',c:0xff80c0,bx:4,bz:4},
+  {id:'bubbleteashop',ic:'food',n:'Bubble Tea Shop Low',c:0xff80c0,bx:4,bz:4},
+  {id:'hotchocolateshop',ic:'food',n:'Hot Chocolate Shop Low',c:0x8a6a4a,bx:4,bz:4},
+  {id:'chaishop',ic:'food',n:'Chai Shop Low',c:0x8a6a4a,bx:4,bz:4},
+  {id:'matchashop',ic:'food',n:'Matcha Shop Low',c:0x40c040,bx:4,bz:4},
+  {id:'latteshop',ic:'food',n:'Latte Shop Low',c:0x8a6a4a,bx:4,bz:4},
+  {id:'espressoshop',ic:'food',n:'Espresso Shop Low',c:0x8a6a4a,bx:4,bz:4},
+  {id:'cappuccinoshop',ic:'food',n:'Cappuccino Shop Low',c:0x8a6a4a,bx:4,bz:4},
+  {id:'mochashop',ic:'food',n:'Mocha Shop Low',c:0x8a6a4a,bx:4,bz:4},
+  {id:'americanoshop',ic:'food',n:'Americano Shop Low',c:0x8a6a4a,bx:4,bz:4},
+  {id:'ristrettoshop',ic:'food',n:'Ristretto Shop Low',c:0x8a6a4a,bx:4,bz:4},
+  {id:'macchiatoshop',ic:'food',n:'Macchiato Shop Low',c:0x8a6a4a,bx:4,bz:4},
+  {id:'cortadoshop',ic:'food',n:'Cortado Shop Low',c:0x8a6a4a,bx:4,bz:4},
+  {id:'flatwhiteshop',ic:'food',n:'Flat White Shop Low',c:0x8a6a4a,bx:4,bz:4},
+  {id:'longblackshop',ic:'food',n:'Long Black Shop Low',c:0x8a6a4a,bx:4,bz:4},
+  {id:'shortblackshop',ic:'food',n:'Short Black Shop Low',c:0x8a6a4a,bx:4,bz:4},
+  {id:'shortmacchiatoshop',ic:'food',n:'Short Macchiato Shop Low',c:0x8a6a4a,bx:4,bz:4},
+  {id:'longmacchiatoshop',ic:'food',n:'Long Macchiato Shop Low',c:0x8a6a4a,bx:4,bz:4},
+  {id:'shortcortadoshop',ic:'food',n:'Short Cortado Shop Low',c:0x8a6a4a,bx:4,bz:4},
+  {id:'longcortadoshop',ic:'food',n:'Long Cortado Shop Low',c:0x8a6a4a,bx:4,bz:4},
+  {id:'shortflatwhiteshop',ic:'food',n:'Short Flat White Shop Low',c:0x8a6a4a,bx:4,bz:4},
+  {id:'longflatwhiteshop',ic:'food',n:'Long Flat White Shop Low',c:0x8a6a4a,bx:4,bz:4},
+  {id:'shortlongblackshop',ic:'food',n:'Short Long Black Shop Low',c:0x8a6a4a,bx:4,bz:4},
+  {id:'longlongblackshop',ic:'food',n:'Long Long Black Shop Low',c:0x8a6a4a,bx:4,bz:4},
+  {id:'shortlongmacchiatoshop',ic:'food',n:'Short Long Macchiato Shop Low',c:0x8a6a4a,bx:4,bz:4},
+  {id:'longlongmacchiatoshop',ic:'food',n:'Long Long Macchiato Shop Low',c:0x8a6a4a,bx:4,bz:4},
+  {id:'shortlongcortadoshop',ic:'food',n:'Short Long Cortado Shop Low',c:0x8a6a4a,bx:4,bz:4},
+  {id:'longlongcortadoshop',ic:'food',n:'Long Long Cortado Shop Low',c:0x8a6a4a,bx:4,bz:4},
+  {id:'shortlongflatwhiteshop',ic:'food',n:'Short Long Flat White Shop Low',c:0x8a6a4a,bx:4,bz:4},
+  {id:'longlongflatwhiteshop',ic:'food',n:'Long Long Flat White Shop Low',c:0x8a6a4a,bx:4,bz:4},
+  {id:'shortlonglongblackshop',ic:'food',n:'Short Long Long Black Shop Low',c:0x8a6a4a,bx:4,bz:4},
+  {id:'longlonglongblackshop',ic:'food',n:'Long Long Long Black Shop Low',c:0x8a6a4a,bx:4,bz:4},
+  {id:'shortlonglongmacchiatoshop',ic:'food',n:'Short Long Long Macchiato Shop Low',c:0x8a6a4a,bx:4,bz:4},
+  {id:'longlonglongmacchiatoshop',ic:'food',n:'Long Long Long Macchiato Shop Low',c:0x8a6a4a,bx:4,bz:4},
+  {id:'shortlonglongcortadoshop',ic:'food',n:'Short Long Long Cortado Shop Low',c:0x8a6a4a,bx:4,bz:4},
+  {id:'longlonglongcortadoshop',ic:'food',n:'Long Long Long Cortado Shop Low',c:0x8a6a4a,bx:4,bz:4},
+  {id:'shortlonglongflatwhiteshop',ic:'food',n:'Short Long Long Flat White Shop Low',c:0x8a6a4a,bx:4,bz:4},
+  {id:'longlonglongflatwhiteshop',ic:'food',n:'Long Long Long Flat White Shop Low',c:0x8a6a4a,bx:4,bz:4},
+  {id:'shortlonglonglongblackshop',ic:'food',n:'Short Long Long Long Black Shop Low',c:0x8a6a4a,bx:4,bz:4},
+  {id:'longlonglonglongblackshop',ic:'food',n:'Long Long Long Long Black Shop Low',c:0x8a6a4a,bx:4,bz:4},
+  {id:'shortlonglonglongmacchiatoshop',ic:'food',n:'Short Long Long Long Macchiato Shop Low',c:0x8a6a4a,bx:4,bz:4},
+  {id:'longlonglonglongmacchiatoshop',ic:'food',n:'Long Long Long Long Macchiato Shop Low',c:0x8a6a4a,bx:4,bz:4},
+  {id:'shortlonglonglongcortadoshop',ic:'food',n:'Short Long Long Long Cortado Shop Low',c:0x8a6a4a,bx:4,bz:4},
+  {id:'longlonglonglongcortadoshop',ic:'food',n:'Long Long Long Long Cortado Shop Low',c:0x8a6a4a,bx:4,bz:4},
+  {id:'shortlonglonglongflatwhiteshop',ic:'food',n:'Short Long Long Long Flat White Shop Low',c:0x8a6a4a,bx:4,bz:4},
+  {id:'longlonglonglongflatwhiteshop',ic:'food',n:'Long Long Long Long Flat White Shop Low',c:0x8a6a4a,bx:4,bz:4},
+  {id:'shortlonglonglonglongblackshop',ic:'food',n:'Short Long Long Long Long Black Shop Low',c:0x8a6a4a,bx:4,bz:4},
+  {id:'longlonglonglonglongblackshop',ic:'food',n:'Long Long Long Long Long Black Shop Low',c:0x8a6a4a,bx:4,bz:4},
+  {id:'shortlonglonglonglongmacchiatoshop',ic:'food',n:'Short Long Long Long Long Macchiato Shop Low',c:0x8a6a4a,bx:4,bz:4},
+  {id:'longlonglonglonglongmacchiatoshop',ic:'food',n:'Long Long Long Long Long Macchiato Shop Low',c:0x8a6a4a,bx:4,bz:4},
+  {id:'shortlonglonglonglongcortadoshop',ic:'food',n:'Short Long Long Long Long Cortado Shop Low',c:0x8a6a4a,bx:4,bz:4},
+  {id:'longlonglonglonglongcortadoshop',ic:'food',n:'Long Long Long Long Long Cortado Shop Low',c:0x8a6a4a,bx:4,bz:4},
+  {id:'shortlonglonglonglongflatwhiteshop',ic:'food',n:'Short Long Long Long Long Flat White Shop Low',c:0x8a6a4a,bx:4,bz:4},
+  {id:'longlonglonglonglongflatwhiteshop',ic:'food',n:'Long Long Long Long Long Flat White Shop Low',c:0x8a6a4a,bx:4,bz:4},
+  {id:'shortlonglonglonglonglongblackshop',ic:'food',n:'Short Long Long Long Long Long Black Shop Low',c:0x8a6a4a,bx:4,bz:4},
+  {id:'longlonglonglonglonglongblackshop',ic:'food',n:'Long Long Long Long Long Long Black Shop Low',c:0x8a6a4a,bx:4,bz:4},
+  {id:'shortlonglonglonglonglongmacchiatoshop',ic:'food',n:'Short Long Long Long Long Long Macchiato Shop Low',c:0x8a6a4a,bx:4,bz:4},
+  {id:'longlonglonglonglonglongmacchiatoshop',ic:'food',n:'Long Long Long Long Long Long Macchiato Shop Low',c:0x8a6a4a,bx:4,bz:4},
+  {id:'shortlonglonglonglonglongcortadoshop',ic:'food',n:'Short Long Long Long Long Long Cortado Shop Low',c:0x8a6a4a,bx:4,bz:4},
+  {id:'longlonglonglonglonglongcortadoshop',ic:'food',n:'Long Long Long Long Long Long Cortado Shop Low',c:0x8a6a4a,bx:4,bz:4},
+  {id:'shortlonglonglonglonglongflatwhiteshop',ic:'food',n:'Short Long Long Long Long Long Flat White Shop Low',c:0x8a6a4a,bx:4,bz:4},
+  {id:'longlonglonglonglonglongflatwhiteshop',ic:'food',n:'Long Long Long Long Long Long Flat White Shop Low',c:0x8a6a4a,bx:4,bz:4},
+  {id:'shortlonglonglonglonglonglongblackshop',ic:'food',n:'Short Long Long Long Long Long Long Black Shop Low',c:0x8a6a4a,bx:4,bz:4},
+  {id:'longlonglonglonglonglonglongblackshop',ic:'food',n:'Long Long Long Long Long Long Long Black Shop Low',c:0x8a6a4a,bx:4,bz:4},
+  {id:'shortlonglonglonglonglonglongmacchiatoshop',ic:'food',n:'Short Long Long Long Long Long Long Macchiato Shop Low',c:0x8a6a4a,bx:4,bz:4},
+  {id:'longlonglonglonglonglonglongmacchiatoshop',ic:'food',n:'Long Long Long Long Long Long Long Macchiato Shop Low',c:0x8a6a4a,bx:4,bz:4},
+  {id:'shortlonglonglonglonglonglongcortadoshop',ic:'food',n:'Short Long Long Long Long Long Long Cortado Shop Low',c:0x8a6a4a,bx:4,bz:4},
+  {id:'longlonglonglonglonglonglongcortadoshop',ic:'food',n:'Long Long Long Long Long Long Long Cortado Shop Low',c:0x8a6a4a,bx:4,bz:4},
+  {id:'shortlonglonglonglonglonglongflatwhiteshop',ic:'food',n:'Short Long Long Long Long Long Long Flat White Shop Low',c:0x8a6a4a,bx:4,bz:4},
+  {id:'longlonglonglonglonglonglongflatwhiteshop',ic:'food',n:'Long Long Long Long Long Long Long Flat White Shop Low',c:0x8a6a4a,bx:4,bz:4},
+  {id:'shortlonglonglonglonglonglonglongblackshop',ic:'food',n:'Short Long Long Long Long Long Long Long Black Shop Low',c:0x8a6a4a,bx:4,bz:4},
+  {id:'longlonglonglonglonglonglonglongblackshop',ic:'food',n:'Long Long Long Long Long Long Long Long Black Shop Low',c:0x8a6a4a,bx:4,bz:4},
   {id:'bank',ic:'bank',n:'Banco Low',c:0x2fa860,bx:10,bz:6,brand:'BLOW'},{id:'bank',ic:'bank',n:'CredBank',c:0x2fa860,bx:2,bz:14,brand:'CRBK'},
   {id:'cloth',ic:'cloth',n:'Moda Urbana',c:0xc050d0,bx:7,bz:11},{id:'cloth',ic:'cloth',n:'Estilo & Cia',c:0xc050d0,bx:13,bz:2},{id:'cloth',ic:'cloth',n:'Closet Low',c:0xc050d0,bx:3,bz:9},
   {id:'food',ic:'food',n:'Burger Low',c:0xe0902a,bx:9,bz:9,brand:'BRGR'},{id:'food',ic:'food',n:'Grill King',c:0xe0902a,bx:4,bz:4,brand:'GRLK'},{id:'food',ic:'food',n:'Lanchonete da Vovó',c:0xe0902a,bx:15,bz:6},
@@ -100,7 +248,7 @@ const PLACES=[
   {id:'seg',ic:'shield',n:'Low Motors Seguros',c:0x2f8fff,bx:7,bz:15,brand:'LMOT'},
   {id:'m',ic:'star',n:'Contato Dudu',c:0xffd400,bx:2,bz:7,out:1},{id:'m',ic:'star',n:'Contato Mari',c:0xffd400,bx:9,bz:16,out:1},{id:'m',ic:'star',n:'Contato Tião',c:0xffd400,bx:14,bz:5,out:1},{id:'m',ic:'star',n:'Ponto de Encontro',c:0xffd400,bx:16,bz:15,out:1}
 ];
-const PTYPE={deal:'loja',used:'loja',gun:'loja',bank:'banco',seg:'banco',cloth:'roupas',food:'lanche',conv:'lanche',work:'oficina',hosp:'escritorio',pol:'delegacia'};
+const PTYPE={deal:'loja',used:'loja',gun:'loja',bank:'banco',seg:'banco',cloth:'roupas',food:'lanche',conv:'lanche',work:'oficina',hosp:'escritorio',pol:'delegacia',mall:'loja',uni:'escritorio',arena:'escritorio',cinema:'escritorio',hotel:'escritorio',museum:'escritorio',rest:'lanche',pharm:'loja',barber:'roupas',library:'escritorio',church:'escritorio',carwash:'oficina',postoffice:'escritorio',petshop:'loja',bakery:'lanche',florist:'loja',gym:'escritorio',salon:'roupas',laundry:'roupas',bar:'lanche',nightclub:'escritorio',bookstore:'loja',jewelry:'loja',toy:'loja',electronics:'loja',sports:'loja',furniture:'loja',hardware:'oficina',supermarket:'lanche',garage:'oficina',busstation:'escritorio',trainstation:'escritorio',airport:'escritorio',port:'escritorio',factory:'oficina',warehouse:'oficina',militarybase:'escritorio',firestation:'escritorio',medicalcenter:'escritorio',veterinary:'escritorio',dental:'escritorio',optical:'loja',grocery:'lanche',butcher:'lanche',confectionery:'lanche',pizzeria:'lanche',sushi:'lanche',steakhouse:'lanche',seafood:'lanche',vegan:'lanche',fastfood:'lanche',cafe:'lanche',teahouse:'lanche',juicebar:'lanche',smoothie:'lanche',yogurt:'lanche',icecream:'lanche',candystore:'lanche',donutshop:'lanche',cupcake:'lanche',cookieshop:'lanche',pieshop:'lanche',cakeshop:'lanche',muffinshop:'lanche',brownieshop:'lanche',macaronshop:'lanche',croissantshop:'lanche',bagelshop:'lanche',pretzelshop:'lanche',waffleshop:'lanche',crepeshop:'lanche',pancakeshop:'lanche',frenchtoastshop:'lanche',milkshakeshop:'lanche',bubbleteashop:'lanche',hotchocolateshop:'lanche',chaishop:'lanche',matchashop:'lanche',latteshop:'lanche',espressoshop:'lanche',cappuccinoshop:'lanche',mochashop:'lanche',americanoshop:'lanche',ristrettoshop:'lanche',macchiatoshop:'lanche',cortadoshop:'lanche',flatwhiteshop:'lanche',longblackshop:'lanche',shortblackshop:'lanche',shortmacchiatoshop:'lanche',longmacchiatoshop:'lanche',shortcortadoshop:'lanche',longcortadoshop:'lanche',shortflatwhiteshop:'lanche',longflatwhiteshop:'lanche',shortlongblackshop:'lanche',longlongblackshop:'lanche',shortlongmacchiatoshop:'lanche',longlongmacchiatoshop:'lanche',shortlongcortadoshop:'lanche',longlongcortadoshop:'lanche',shortlongflatwhiteshop:'lanche',longlongflatwhiteshop:'lanche',shortlonglongblackshop:'lanche',longlonglongblackshop:'lanche',shortlonglongmacchiatoshop:'lanche',longlonglongmacchiatoshop:'lanche',shortlonglongcortadoshop:'lanche',longlonglongcortadoshop:'lanche',shortlonglongflatwhiteshop:'lanche',longlonglongflatwhiteshop:'lanche',shortlonglonglongblackshop:'lanche',longlonglonglongblackshop:'lanche',shortlonglonglongmacchiatoshop:'lanche',longlonglonglongmacchiatoshop:'lanche',shortlonglonglongcortadoshop:'lanche',longlonglonglongcortadoshop:'lanche',shortlonglonglongflatwhiteshop:'lanche',longlonglonglongflatwhiteshop:'lanche',shortlonglonglonglongblackshop:'lanche',longlonglonglonglongblackshop:'lanche',shortlonglonglonglongmacchiatoshop:'lanche',longlonglonglonglongmacchiatoshop:'lanche',shortlonglonglonglongcortadoshop:'lanche',longlonglonglonglongcortadoshop:'lanche',shortlonglonglonglongflatwhiteshop:'lanche',longlonglonglonglongflatwhiteshop:'lanche',shortlonglonglonglonglongblackshop:'lanche',longlonglonglonglonglongblackshop:'lanche',shortlonglonglonglonglongmacchiatoshop:'lanche',longlonglonglonglonglongmacchiatoshop:'lanche',shortlonglonglonglonglongcortadoshop:'lanche',longlonglonglonglonglongcortadoshop:'lanche',shortlonglonglonglonglongflatwhiteshop:'lanche',longlonglonglonglonglongflatwhiteshop:'lanche',shortlonglonglonglonglonglongblackshop:'lanche',longlonglonglonglonglonglongblackshop:'lanche',shortlonglonglonglonglonglongmacchiatoshop:'lanche',longlonglonglonglonglonglongmacchiatoshop:'lanche',shortlonglonglonglonglonglongcortadoshop:'lanche',longlonglonglonglonglonglongcortadoshop:'lanche',shortlonglonglonglonglonglongflatwhiteshop:'lanche',longlonglonglonglonglonglongflatwhiteshop:'lanche',shortlonglonglonglonglonglonglongblackshop:'lanche',longlonglonglonglonglonglonglongblackshop:'lanche'};
 const usedB=new Set();
 function bigBlock(bx,bz,minW){
   let best=null,bd=1e9;
@@ -134,17 +282,36 @@ for(let bi=0;bi<N;bi++)for(let bj=0;bj<N;bj++){
     const lx=x0+2+lw*(ix+.5),lz=z0+2+ld*(iz+.5);
     if(pl&&ix===0&&iz===0){
       const o={...pl,x:lx,z:lz,sx:XS[bi],sz:lz,bi,bj};places.push(o);
-      if(pl.out)pad(o,lx,lz,.35);else{const s=Math.min(15,lw-2.5,ld-2.5);makeBuilding(lx,lz,s,s,11,0xd8d2c4,1,PTYPE[pl.id]||'loja',o);pad(o,lx,lz,.5)}
+      if(pl.out)pad(o,lx,lz,.35);else{const s=Math.min(pl.id==='hosp'?20:pl.id==='mall'?24:pl.id==='uni'?22:pl.id==='arena'?26:pl.id==='cinema'?18:pl.id==='hotel'?20:pl.id==='museum'?20:pl.id==='rest'?16:15,lw-2.5,ld-2.5);const bh=pl.id==='hosp'?14:pl.id==='mall'?8:pl.id==='uni'?12:pl.id==='arena'?10:pl.id==='cinema'?12:pl.id==='hotel'?18:pl.id==='museum'?14:pl.id==='rest'?10:11;makeBuilding(lx,lz,s,s,bh,pl.id==='hosp'?0xf0f0f4:pl.id==='mall'?0xd0c0e0:pl.id==='uni'?0xe0e0f4:pl.id==='arena'?0xe0d0c0:pl.id==='cinema'?0x4a3a6a:pl.id==='hotel'?0xc0d0e8:pl.id==='museum'?0xd8c8a8:pl.id==='rest'?0xe0a040:0xd8d2c4,1,PTYPE[pl.id]||'loja',o);pad(o,lx,lz,.5);if(pl.id==='hosp'){addBox(I,lx,bh+Y0+1,lz,6,.4,1.2,0xe03040);addBox(I,lx,bh+Y0+1,lz,1.2,.4,6,0xe03040)}if(pl.id==='church'){addBox(I,lx,bh+Y0+4,lz,1.2,8,1.2,0xe8e0d0);addBox(I,lx,bh+Y0+8.5,lz,3.5,1,3.5,0xe8e0d0);addBox(I,lx,bh+Y0+9.5,lz,.3,2,.3,0xc0a060)}if(pl.id==='uni'){addBox(I,lx,bh+Y0+1,lz,1.2,3,1.2,0xe03040);addBox(I,lx-1.5,bh+Y0+3,lz,.1,1.5,2,0x2f8fff);addBox(I,lx+1.5,bh+Y0+3,lz,.1,1.5,2,0x2f8fff)}if(pl.id==='cinema'){addBox(L,lx,bh+Y0+1,lz,s*.9,.3,1.2,0xff40a0);addBox(L,lx,bh+Y0+1.4,lz,s*.9,.3,1.2,0x40a0ff)}if(pl.id==='mall'){addBox(L,lx,bh+Y0+1,lz,4,.4,4,0xffd040)}if(pl.id==='hotel'){addBox(L,lx,bh+Y0+.5,lz,2,.6,2,0x2f8fff);addBox(L,lx,bh+Y0+1.2,lz,1.4,.4,1.4,0xffffff)}if(pl.id==='arena'){addBox(L,lx,bh+Y0+1,lz,s*.8,.5,s*.8,0xff9030)}if(pl.id==='museum'){addBox(L,lx,bh+Y0+.5,lz,1.2,3,1.2,0x9a6a3a);addBox(L,lx,bh+Y0+3.5,lz,4,.3,2,0xd8c8a8)}}
       continue;
     }
     let near=false;for(const dg of DIAGS)if(diagDist(lx,lz,dg)<dg.w/2+Math.min(lw,ld)*.55+3)near=true;
     if(near){if(LR()<.6){const tx=lx+lr(-3,3),tz=lz+lr(-3,3);trunks.push({p:[tx,1.5,tz],s:[.7,2.6,.7],c:0x6b4a2b});crowns.push({p:[tx,4.2,tz],s:[3.2,3.4,3.2],c:0x3a8a44})}continue}
     if(LR()<.1){park(lx,lz,lw-3,ld-3,false);continue}
     let w=lw-lr(2.4,5),d=ld-lr(2.4,5);if(w<9)w=Math.max(8,lw-2);if(d<9)d=Math.max(8,ld-2);
-    const dist=Math.hypot(cx,cz)/HALF,h=lr(8,22)+Math.max(0,1-dist*1.3)*lr(15,48);
+    /* distritos: centro financeiro, residencial de luxo (oeste), popular (sul), comercial (leste), industrial (norte), suburbano (periferia) */
+    const ang=Math.atan2(cz,cx);
+    let district='central';
+    if(dist<.35)district='financial';
+    else if(Math.abs(cx)>Math.abs(cz)&&cx<0)district='luxury';
+    else if(cz>0&&Math.abs(cz)>Math.abs(cx))district='popular';
+    else if(cx>0&&cz<0)district='industrial';
+    else if(cx>0&&cz>0)district='commercial';
+    else district='suburban';
+    const distFactor=Math.max(0,1-dist*1.1);
+    let h=lr(8,16)+distFactor*lr(10,30);
+    if(district==='financial')h=lr(40,95);
+    else if(district==='luxury')h=lr(12,32);
+    else if(district==='industrial')h=lr(6,14);
+    else if(district==='commercial')h=lr(10,26);
+    else if(district==='popular')h=lr(6,14);
+    else h=lr(6,12);
     const ed=[];if(ix===0)ed.push(1);if(ix===nx-1)ed.push(0);if(iz===0)ed.push(3);if(iz===nz-1)ed.push(2);
     const door=ed.length&&LR()<.72?lp(ed):-1;
-    makeBuilding(lx,lz,w,d,h,lp(palette),door,lp(['loja','casa','escritorio','casa','escritorio','roupas','lanche']),null);
+    const typesByDistrict={financial:['escritorio','escritorio','loja'],luxury:['casa','casa','escritorio'],industrial:['escritorio','loja'],commercial:['loja','roupas','lanche'],popular:['casa','casa','loja'],suburban:['casa','casa','casa'],central:['escritorio','loja','casa']};
+    const type=lp(typesByDistrict[district]||['casa','escritorio']);
+    const palByDistrict={financial:[0x9aa0b0,0x8a94a4,0xb0b8c4],luxury:[0xd8c8a8,0xc8b898,0xe0d0b0],industrial:[0x8a8a8a,0x7a7a7a,0x9a9a9a],commercial:[0xc9b99a,0xb7c4a8,0xe0d4a8],popular:[0xc98a7a,0xb59a8a,0xd8a090],suburban:[0x9fb4c7,0xa8b8c8,0xb8c8d8],central:[0xd7c7c0,0xc9b99a,0xe0d0c0]};
+    makeBuilding(lx,lz,w,d,h,lp(palByDistrict[district]||palette),door,type,null);
   }
 }
 for(const c of CHK.values()){bufMesh(c.E,wmat,true);bufMesh(c.I,imat,true);bufMesh(c.L,lmat,false);bufMesh(c.SW,smat,false)}

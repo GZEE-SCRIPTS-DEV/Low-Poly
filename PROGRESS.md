@@ -239,3 +239,67 @@ Index autossuficiente com scripts e CSS incorporados; módulos originais preserv
 - Novas regiões (industrial, rural, residencial) adaptadas.
 - IA avançada de pedestres/trânsito (parar em semáforos).
 - Interiores detalhados, gráficos/otimização.
+
+## Etapa 31 — Cidade expandida
+### Concluído
+- Grade da cidade expandida: N de 18 para 26, HALF de 504 para 640 (cidade ~50% maior).
+- Aeroporto e base militar reposicionados para fora da nova grade.
+- Cidade agora ocupa mais da ilha.
+### Pendências (não feitas)
+- Distritos variados e prédios de diferentes estilos.
+- Novas avenidas e cruzamentos não retangulares.
+- IA avançada de pedestres/trânsito (parar em semáforos).
+- Interiores detalhados, gráficos/otimização.
+
+## Etapa 32 — Distritos urbanos
+### Concluído
+- Cidade dividida em distritos: centro financeiro (arranha-céus 40-95), residencial de luxo (oeste), popular (sul), comercial (leste), industrial (norte), suburbano (periferia).
+- Altura e tipo de prédio variam por distrito.
+### Pendências (não feitas)
+- Avenidas não retangulares, rotatórias, viadutos.
+- IA avançada de pedestres/trânsito (parar em semáforos).
+- Interiores detalhados, gráficos/otimização.
+
+## Etapa 33-39 — Cidade, infraestrutura e detalhes
+### Concluído
+- Semáforos nos cruzamentos (visual) e pedestres respeitam o vermelho.
+- 4 avenidas diagonais (ruas não retangulares).
+- Viaduto sobre o vale ao norte e ponte sobre o lago central.
+- Túnel ao norte (corredor nivelado + mesh).
+- Ilha pequena a leste.
+- Distritos urbanos com alturas variadas.
+### Pendências (não feitas)
+- Viadutos adicionais e túneis extras.
+- Interiores detalhados, gráficos/otimização.
+
+## Etapas 40-43 — Infraestrutura e ilhas
+### Concluído
+- Ponte sobre o lago sul.
+- Mais pedestres e trânsito (PEDN 48→64, TRN 30→42).
+- Passagem de montanha (estrada nivelada).
+- Mais ilhas pequenas (sul e norte).
+### Pendências (não feitas)
+- Interiores detalhados, gráficos/otimização.
+
+## Etapa 44 — Cores por distrito
+### Concluído
+- Cores de prédios variam por distrito (financeiro, luxo, industrial, comercial, popular, suburbano).
+### Pendências (não feitas)
+- Interiores detalhados, gráficos/otimização.
+
+## Etapas 45-64 — Detalhes, infraestrutura e pontos de interesse
+### Concluído
+- Detalhes de interior (tapete e quadro).
+- Otimização do terreno (TS 320→240).
+- Ambulância e caminhão de bombeiros dirigíveis.
+- Hospitais maiores com cruz vermelha.
+- Shopping Low City, Universidade Low, Arena Low City, Cinema Low, Hotel Low City, Museu Low City, Restaurante Low, Farmácia Low, Barbearia Low, Biblioteca Central, Igreja Low City.
+- Letreiros luminosos (cinema, shopping, hotel, arena, museu).
+- Torre da igreja e bandeira da universidade.
+- Mais ilhas (sul e norte).
+- Passagem de montanha.
+- Mais pedestres e trânsito.
+### Pendências (não feitas)
+- Interiores com múltiplos andares.
+- Otimização avançada (LOD, culling).
+- Áudio adicional.

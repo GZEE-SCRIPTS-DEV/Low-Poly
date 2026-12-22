@@ -14,6 +14,8 @@ Object.assign(CARS,{
   miltruck:{n:'Caminhão Militar',c:0x4a5540,max:24,acc:10,hp:200},
   dumptruck:{n:'Caminhão Basculante',c:0xd07020,max:22,acc:8,hp:200},
   harvester:{n:'Colheitadeira',c:0xd0a020,max:12,acc:4,hp:180},
+  ambulance:{n:'Ambulância',c:0xf4f4f4,max:32,acc:18,hp:150},
+  firetruck:{n:'Caminhão de Bombeiros',c:0xd02020,max:28,acc:14,hp:220},
   bus:{n:'Ônibus Urbano',c:0x2f6fd0,max:26,acc:9,hp:220},
   tractor:{n:'Trator',c:0xd0a020,max:14,acc:5,hp:150},
   jetski:{n:'Jet Ski',c:0x2fd0d0,max:46,acc:22,hp:60,boat:1,jetski:1}
@@ -527,3 +529,11 @@ try{
   _sp2('harvester',780,120,Math.PI);
   _sp2('harvester',760,-80,Math.PI/2);
 }catch(e){console.warn('spawn extra vehicles 2',e)}
+
+try{
+  const _sp3=(id,x,z,h)=>{const c=spawnCar(id,x,z,h,'parked');if(c){c.own=1;if(c.mesh)c.mesh.rotation.y=h;return c}};
+  _sp3('ambulance',-80,120,Math.PI/2);
+  _sp3('firetruck',-80,140,Math.PI/2);
+  _sp3('ambulance',200,-100,0);
+  _sp3('firetruck',220,-100,0);
+}catch(e){console.warn('spawn extra vehicles 3',e)}

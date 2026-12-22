@@ -46,3 +46,67 @@ const sgn={p:[],u:[],i:[]};
 inst(mat(0xffffff),poles,false);inst(mat(0xffffff),brk,false);inst(mat(0xffffff),stT,false);inst(mat(0xffffff),stC,false,CONE);
 const lampMat=new THREE.MeshBasicMaterial({color:0x777777});inst(lampMat,heads,false);
 const lgray=new THREE.Color(0x777777),lwarm=new THREE.Color(0xffe6a0);
+
+/* ---------- semáforos nos cruzamentos ---------- */
+const tlPoles=[],tlRed=[],tlYel=[],tlGrn=[];
+for(let i=1;i<N;i++)for(let j=1;j<N;j++){
+  if(RWX[i]<15||RWZ[j]<15)continue;
+  const x=XS[i],z=ZS[j];
+  tlPoles.push({p:[x+RWX[i]/2+1.2,3.5,z+RWZ[j]/2+1.2],s:[.18,7,.18],c:0x2a2a2a});
+  tlRed.push({p:[x+RWX[i]/2+1.2,6.6,z+RWZ[j]/2+1.2],s:[.5,.35,.2],c:0xff3030});
+  tlYel.push({p:[x+RWX[i]/2+1.2,6.0,z+RWZ[j]/2+1.2],s:[.5,.35,.2],c:0xffd030});
+  tlGrn.push({p:[x+RWX[i]/2+1.2,5.4,z+RWZ[j]/2+1.2],s:[.5,.35,.2],c:0x30d030});
+}
+inst(mat(0xffffff),tlPoles,false);inst(mat(0xffffff),tlRed,false);inst(mat(0xffffff),tlYel,false);inst(mat(0xffffff),tlGrn,false);
+
+/* ---------- ponte sobre o lago central ---------- */
+{
+  const bx0=-200,bx1=250,bz=-280,by=4.5,bw=14;
+  const b=mkBuf();
+  addBox(b,(bx0+bx1)/2,by,bz,bx1-bx0,bw,.6,0x8a8c92,8,8);
+  /* guarda-corpos */
+  addBox(b,(bx0+bx1)/2,by+1.2,bz-bw/2+0.3,bx1-bx0,.9,.25,0xb8bcc4,8,8);
+  addBox(b,(bx0+bx1)/2,by+1.2,bz+bw/2-0.3,bx1-bx0,.9,.25,0xb8bcc4,8,8);
+  /* pilares */
+  for(let x=bx0+20;x<bx1;x+=40){addBox(b,x,by/2,bz,1.6,by,1.6,0x6a6a72,8,8);solids.push({x0:x-.8,x1:x+.8,z0:bz-.8,z1:bz+.8,h:by})}
+  bufMesh(b,imat,true);
+  /* faixas na ponte */
+  for(let x=bx0+5;x<bx1;x+=9)addBox(b,x,by+.31,bz,3.2,.02,.18,0xffffff,8,8);
+}
+
+/* ---------- viaduto sobre o vale ao norte ---------- */
+{
+  const x0=-380,x1=380,z=-480,by=38,bw=16;
+  const b=mkBuf();
+  addBox(b,(x0+x1)/2,by,z,x1-x0,bw,.8,0x8a8c92,8,8);
+  addBox(b,(x0+x1)/2,by+1.3,z-bw/2+0.3,x1-x0,.9,.25,0xb8bcc4,8,8);
+  addBox(b,(x0+x1)/2,by+1.3,z+bw/2-0.3,x1-x0,.9,.25,0xb8bcc4,8,8);
+  for(let x=x0+30;x<x1;x+=50){addBox(b,x,by/2,z,2.2,by,2.2,0x6a6a72,8,8);solids.push({x0:x-1.1,x1:x+1.1,z0:z-1.1,z1:z+1.1,h:by})}
+  bufMesh(b,imat,true);
+}
+
+/* ---------- túnel ao norte ---------- */
+{
+  const z=-600,x0=-180,x1=180,by=2,bw=16,bh=8;
+  const b=mkBuf();
+  /* paredes laterais */
+  addBox(b,(x0+x1)/2,by+bh/2,z-bw/2,.5,bh,x1-x0,0x6a6a72,8,8);
+  addBox(b,(x0+x1)/2,by+bh/2,z+bw/2,.5,bh,x1-x0,0x6a6a72,8,8);
+  /* teto */
+  addBox(b,(x0+x1)/2,by+bh,z,bw,.6,x1-x0,0x5a5a62,8,8);
+  /* iluminação interna */
+  for(let x=x0+20;x<x1;x+=40)addBox(b,x,by+bh-0.5,z,0.3,0.2,0.3,0xffd080,8,8);
+  bufMesh(b,imat,true);
+}
+
+
+/* ---------- ponte sobre o lago sul ---------- */
+{
+  const x=-200,bz0=180,bz1=420,by=3.5,bw=14;
+  const b=mkBuf();
+  addBox(b,x,by,(bz0+bz1)/2,bw,bz1-bz0,.6,0x8a8c92,8,8);
+  addBox(b,x,by+1.2,(bz0+bz1)/2-bw/2+0.3,.25,bz1-bz0,.9,0xb8bcc4,8,8);
+  addBox(b,x,by+1.2,(bz0+bz1)/2+bw/2-0.3,.25,bz1-bz0,.9,0xb8bcc4,8,8);
+  for(let z=bz0+20;z<bz1;z+=40){addBox(b,x,by/2,z,1.6,by,1.6,0x6a6a72,8,8);solids.push({x0:x-.8,x1:x+.8,z0:z-.8,z1:z+.8,h:by})}
+  bufMesh(b,imat,true);
+}

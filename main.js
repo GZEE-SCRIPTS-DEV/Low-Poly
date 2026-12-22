@@ -20,7 +20,9 @@ const CARS={
   hatch:{n:'Compacto',c:0xe8b030,max:26,acc:14,hp:100,price:1200},
   sedan:{n:'Sedan',c:0x3b6fd0,max:31,acc:16,hp:110,price:2500},
   truck:{n:'Picape',c:0x3a7a4a,max:30,acc:16,hp:170,price:3800},
-  sport:{n:'Esportivo',c:0xd02030,max:44,acc:26,hp:90,price:8000}
+  sport:{n:'Esportivo',c:0xd02030,max:44,acc:26,hp:90,price:8000},
+  ambulance:{n:'Ambulância',c:0xf4f4f4,max:32,acc:18,hp:150,price:0},
+  firetruck:{n:'Caminhão de Bombeiros',c:0xd02020,max:28,acc:14,hp:220,price:0}
 };
 const POLICE={n:'Viatura',c:0xf4f4f4,max:38,acc:24,hp:130};
 const S={money:400,hp:100,wanted:0,weapons:['fist','pistol'],cur:'pistol',ammo:{pistol:24,rifle:0},med:1,owned:[]};
@@ -341,6 +343,8 @@ function updPed(o,dt){
   else{o.phone=0;mv=o.rob?(o.rob.st==='flee'?7.5:4.5):o.fear>0?6.5:1.7;
     /* evita atropelamento: para se houver carro muito perto à frente */
     for(const c of cars){if(c.dead)continue;const rx=c.x-o.x,rz=c.z-o.z,dd=Math.hypot(rx,rz);if(dd<3.2){mv=0;break}}
+    /* respeita semáforo: para no vermelho */
+    if(mv>0&&typeof lightStops==='function'&&lightStops(dx,dz)){mv=0}
     o.x+=dx/d*mv*dt;o.z+=dz/d*mv*dt;o.h=lerpA(o.h,Math.atan2(dx,dz),Math.min(1,8*dt))}
   if(pushOut(o,.45)&&++o.stuck>25){newTarget(o);o.stuck=0}
   o.y=gh(o.x,o.z);animHuman(o,mv*1.6,dt);
@@ -975,7 +979,7 @@ $('bmclose').addEventListener('click',closePanel);
 $('map').addEventListener('click',toggleMap);
 
 /* ---------- laço principal ---------- */
-const TRN=mobile?14:30,PEDN=mobile?22:48,PATN=mobile?4:8;
+const TRN=mobile?18:42,PEDN=mobile?28:64,PATN=mobile?5:10;
 function init(){
   for(let i=0;i<TRN;i++)spawnTraffic();
   for(let i=0;i<PEDN;i++)spawnPed();
