@@ -20,7 +20,9 @@ const CARS={
   hatch:{n:'Compacto',c:0xe8b030,max:26,acc:14,hp:100,price:1200},
   sedan:{n:'Sedan',c:0x3b6fd0,max:31,acc:16,hp:110,price:2500},
   truck:{n:'Picape',c:0x3a7a4a,max:30,acc:16,hp:170,price:3800},
-  sport:{n:'Esportivo',c:0xd02030,max:44,acc:26,hp:90,price:8000}
+  sport:{n:'Esportivo',c:0xd02030,max:44,acc:26,hp:90,price:8000},
+  ambulance:{n:'Ambulância',c:0xf4f4f4,max:32,acc:18,hp:150,price:0},
+  firetruck:{n:'Caminhão de Bombeiros',c:0xd02020,max:28,acc:14,hp:220,price:0}
 };
 const POLICE={n:'Viatura',c:0xf4f4f4,max:38,acc:24,hp:130};
 const S={money:400,hp:100,wanted:0,weapons:['fist','pistol'],cur:'pistol',ammo:{pistol:24,rifle:0},med:1,owned:[]};
