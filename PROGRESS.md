@@ -239,3 +239,14 @@ Index autossuficiente com scripts e CSS incorporados; módulos originais preserv
 - Novas regiões (industrial, rural, residencial) adaptadas.
 - IA avançada de pedestres/trânsito (parar em semáforos).
 - Interiores detalhados, gráficos/otimização.
+
+## Etapa 31 — Cidade expandida
+### Concluído
+- Grade da cidade expandida: N de 18 para 26, HALF de 504 para 640 (cidade ~50% maior).
+- Aeroporto e base militar reposicionados para fora da nova grade.
+- Cidade agora ocupa mais da ilha.
+### Pendências (não feitas)
+- Distritos variados e prédios de diferentes estilos.
+- Novas avenidas e cruzamentos não retangulares.
+- IA avançada de pedestres/trânsito (parar em semáforos).
+- Interiores detalhados, gráficos/otimização.
