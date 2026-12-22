@@ -4094,6 +4094,8 @@ function flatW(x,z){
   return w;
 }
 function terrainH(x,z){
+  /* região desértica/rochosa a oeste (platô nivelado) */
+  if(x>=-900&&x<=-620&&z>=-260&&z<=260)return 0;
   if(x>504&&x<790){const t=clamp((x-504)/230,0,1),cz=ZS[9]+95*Math.sin(t*Math.PI/2);if(Math.abs(z-cz)<45&&x<755)return 0;}
   const nd=Math.hypot(x-1750,z+1200);if(nd<180)return 2+5*(1-sstep(125,180,nd));
   const m=Math.max(Math.abs(x),Math.abs(z)),d=m-PLAT;if(d<=0)return 0;
@@ -4754,6 +4756,28 @@ const coastBuildings=[];
   trees.push({p:[x+8,1.5,z],s:[.6,3,.6]});leaves.push({p:[x+8,3.5,z],s:[3,3,3]});
  }
  bufMesh(b,imat,true);inst(mat(0xffffff),marks,false);inst(mat(0x705037),trees,false);inst(mat(0x397c49),leaves,false,CONE);
+}
+
+/* ---------- região desértica/rochosa a oeste (platô nivelado) ---------- */
+{
+  const cx=-760,cz=0;
+  /* solo arenoso */
+  const ground=new THREE.Mesh(BOX,new THREE.MeshLambertMaterial({color:0xc9b88a}));
+  ground.scale.set(280,.08,520);ground.position.set(cx,.04,cz);scene.add(ground);
+  /* estrada de terra */
+  const road=new THREE.Mesh(BOX,new THREE.MeshLambertMaterial({color:0x8a7a5a}));
+  road.scale.set(14,.06,520);road.position.set(cx,.07,cz);scene.add(road);
+  /* rochas instanciadas */
+  const rocks=[],bush=[];
+  for(let i=0;i<60;i++){const x=cx+rnd(-120,120),z=cz+rnd(-240,240);rocks.push({p:[x,1.2+rnd(0,1.2),z],s:[rnd(1.2,3.2),rnd(1,2.4),rnd(1.2,3.2)],r:rnd(0,6.28)});solids.push({x0:x-1.8,x1:x+1.8,z0:z-1.8,z1:z+1.8,h:2.4})}
+  for(let i=0;i<25;i++){const x=cx+rnd(-120,120),z=cz+rnd(-240,240);bush.push({p:[x,.6,z],s:[.8,1.2,.8]})}
+  inst(mat(0x7a6a52),rocks,true);
+  inst(mat(0x5a6a3a),bush,false,CONE);
+  /* pequeno posto / abrigo */
+  const b=new THREE.BufferGeometry();
+  /* abrigo de pedra */
+  for(const [x,z] of [[-720,-120],[-800,90]]){addBox(b,x,1.6,z,8,3.2,8,0x8a7a6a);solids.push({x0:x-4,x1:x+4,z0:z-4,z1:z+4,h:3.2})}
+  bufMesh(b,imat,true);
 }
 
 </script>
@@ -5720,6 +5744,7 @@ function updCar(c,dt){
     c.u+=c.sp*dt/l.len;if(c.u>=1){c.u-=1;nextNode(c)}
     const n=lane(c),k=Math.min(1,5*dt);c.x+=(n.x-c.x)*k;c.z+=(n.z-c.z)*k;c.h=lerpA(c.h,Math.atan2(n.dx,n.dz),Math.min(1,4*dt));c.v=c.sp;c.y+=(gh(c.x,c.z)-c.y)*Math.min(1,10*dt);
   }
+  if(c.mesh&&c.mesh.door){const tgt=P.car===c?1.1:0;c.mesh.door.rotation.y+=(tgt-c.mesh.door.rotation.y)*Math.min(1,4*dt)}
   c.mesh.position.set(c.x,c.y,c.z);c.mesh.rotation.y=c.h;
   carHits(c);
   if(c.mesh.wheels){const r=c.v*dt/.42;for(const w of c.mesh.wheels)w.rotation.x+=r}
@@ -6317,17 +6342,20 @@ Object.assign(CARS,{
   boat2:{n:'Lancha Esportiva',c:0xd02030,max:40,acc:18,hp:110,price:14500,shop:'marina',boat:1},
   plane:{n:'Monomotor',c:0xe8e8f0,max:70,acc:14,hp:150,price:35000,shop:'hangar',plane:1},
   tank:{n:'Tanque de Guerra',c:0x55604a,max:20,acc:8,hp:300},
-  miltruck:{n:'Caminhão Militar',c:0x4a5540,max:24,acc:10,hp:200}
+  miltruck:{n:'Caminhão Militar',c:0x4a5540,max:24,acc:10,hp:200},
+  bus:{n:'Ônibus Urbano',c:0x2f6fd0,max:26,acc:9,hp:220},
+  tractor:{n:'Trator',c:0xd0a020,max:14,acc:5,hp:150},
+  jetski:{n:'Jet Ski',c:0x2fd0d0,max:46,acc:22,hp:60,boat:1,jetski:1}
 });
 const glassM=new THREE.MeshLambertMaterial({color:0x9fd0ee,transparent:true,opacity:.32,depthWrite:false});
 function partM(list,parent,material,cast){const B=mkBuf();for(const q of list)addBox(B,q[4],q[5],q[6],q[0],q[1],q[2],q[3],4,4);const m=new THREE.Mesh(bufGeo(B),material);m.castShadow=!!cast&&!mobile;parent.add(m);return m}
 
 /* ---------- carro com interior (bancos, painel, volante) e vidros translúcidos ---------- */
 function makeCar2(c,police,id){
-  const g=new THREE.Group(),K=[],GL=[],IN=[],sport=id==='sport',truck=id==='truck',hatch=id==='hatch',van=id==='van',old=id==='old';
-  const L=van||truck?4.8:hatch?3.8:old?4.2:4.4,cab=van?3.3:truck?1.7:L*.44,cz=van?-.2:truck?L*.2:-L*.04;
+  const g=new THREE.Group(),K=[],GL=[],IN=[],sport=id==='sport',truck=id==='truck',hatch=id==='hatch',van=id==='van',old=id==='old',bus=id==='bus',tractor=id==='tractor';
+  const L=bus?8.2:tractor?3.0:van||truck?4.8:hatch?3.8:old?4.2:4.4,cab=bus?6.6:van?3.3:truck?1.7:tractor?1.6:L*.44,cz=bus?-.4:van?-.2:truck?L*.2:tractor?L*.15:-L*.04;
   const body=police?0xf4f4f4:c,dark=police?0x15192a:body,A=(w,h,d,col,x,y,z)=>K.push([w,h,d,col,x,y,z]);
-  const top=van?1.95:1.5,bot=.93,ch=top-bot,cy=(top+bot)/2,hw=.92;
+  const top=bus?2.35:tractor?2.0:van?1.95:1.5,bot=tractor?.55:.93,ch=top-bot,cy=(top+bot)/2,hw=bus?1.05:tractor?1.0:.92;
   A(2,.5,L,body,0,.62,0);A(1.96,.2,L*.3,body,0,.95,L*.33);
   A(2.04,.2,.14,0x222428,0,.5,L/2);A(2.04,.2,.14,0x222428,0,.5,-L/2);
   A(.5,.2,.08,0xfff4c0,-.68,.74,L/2+.02);A(.5,.2,.08,0xfff4c0,.68,.74,L/2+.02);A(1,.14,.06,0x111111,0,.6,L/2+.03);
@@ -6518,7 +6546,8 @@ function makePlane(c){
   g.prop.add(b1,b2,hub);
   g.seat={x:.38,y:y0-.2,z:.35};scene.add(g);return g;
 }
-makeCar=function(c,police,id){const t=CARS[id];if(t&&t.moto)return makeMoto(c,id==='scooter');if(t&&t.boat)return makeBoatGlb(c,id)||makeBoat2(c);if(t&&t.plane)return makePlane(c);return makeCarModel(c,police,id)};
+function makeJetSki(c){const g=new THREE.Group();g.rotation.order='YXZ';partM([[1.1,.35,2.6,0x2fd0d0,0,.2,0],[.9,.2,1.6,0x2fd0d0,0,.45,-.2],[.6,.25,.9,0x2fd0d0,0,.35,1.0],[.2,.4,.2,0x222222,0,.55,.9],[.15,.15,.6,0x9fd0ee,0,.6,.2]],g,hmat,true);g.wheel=new THREE.Group();g.wheel.position.set(0,.55,.6);g.wheel.rotation.x=-.5;partM([[.22,.03,.03,0x222222,0,.1,0],[.22,.03,.03,0x222222,0,-.1,0]],g.wheel,hmat);g.add(g.wheel);g.seat={x:0,y:.5,z:-.2};scene.add(g);return g}
+makeCar=function(c,police,id){const t=CARS[id];if(t&&t.jetski)return makeJetSki(c);if(t&&t.moto)return makeMoto(c,id==='scooter');if(t&&t.boat)return makeBoatGlb(c,id)||makeBoat2(c);if(t&&t.plane)return makePlane(c);return makeCarModel(c,police,id)};
 
 /* ---------- piloto sentado (respira, acompanha o volante e inclina o tronco na curva) ---------- */
 function sitPose(m,c){
@@ -6807,6 +6836,18 @@ function updCarFx(c,dt,t){
 }
 const _fxBase=updCar;
 updCar=function(c,dt){_fxBase(c,dt);updCarFx(c,dt,c.t)};
+
+/* ---------- veículos adicionais dirigíveis (ônibus, trator, jet ski) ----------
+   Criados como estacionados e marcados como próprios para não serem removidos. */
+try{
+  const _sp=(id,x,z,h)=>{const c=spawnCar(id,x,z,h,'parked');if(c){c.own=1;if(c.mesh)c.mesh.rotation.y=h;return c}};
+  _sp('bus',120,80,Math.PI/2);
+  _sp('bus',-90,-60,0);
+  _sp('tractor',-260,40,Math.PI);
+  _sp('tractor',300,-120,Math.PI/2);
+  _sp('jetski',985,-260,Math.PI/2);
+  _sp('jetski',995,-285,Math.PI);
+}catch(e){console.warn('spawn extra vehicles',e)}
 
 </script>
 <script>

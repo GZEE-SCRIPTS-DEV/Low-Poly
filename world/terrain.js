@@ -16,6 +16,8 @@ function flatW(x,z){
   return w;
 }
 function terrainH(x,z){
+  /* região desértica/rochosa a oeste (platô nivelado) */
+  if(x>=-900&&x<=-620&&z>=-260&&z<=260)return 0;
   if(x>504&&x<790){const t=clamp((x-504)/230,0,1),cz=ZS[9]+95*Math.sin(t*Math.PI/2);if(Math.abs(z-cz)<45&&x<755)return 0;}
   const nd=Math.hypot(x-1750,z+1200);if(nd<180)return 2+5*(1-sstep(125,180,nd));
   const m=Math.max(Math.abs(x),Math.abs(z)),d=m-PLAT;if(d<=0)return 0;

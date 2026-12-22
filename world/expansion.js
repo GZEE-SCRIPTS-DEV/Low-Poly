@@ -19,3 +19,25 @@ const coastBuildings=[];
  }
  bufMesh(b,imat,true);inst(mat(0xffffff),marks,false);inst(mat(0x705037),trees,false);inst(mat(0x397c49),leaves,false,CONE);
 }
+
+/* ---------- região desértica/rochosa a oeste (platô nivelado) ---------- */
+{
+  const cx=-760,cz=0;
+  /* solo arenoso */
+  const ground=new THREE.Mesh(BOX,new THREE.MeshLambertMaterial({color:0xc9b88a}));
+  ground.scale.set(280,.08,520);ground.position.set(cx,.04,cz);scene.add(ground);
+  /* estrada de terra */
+  const road=new THREE.Mesh(BOX,new THREE.MeshLambertMaterial({color:0x8a7a5a}));
+  road.scale.set(14,.06,520);road.position.set(cx,.07,cz);scene.add(road);
+  /* rochas instanciadas */
+  const rocks=[],bush=[];
+  for(let i=0;i<60;i++){const x=cx+rnd(-120,120),z=cz+rnd(-240,240);rocks.push({p:[x,1.2+rnd(0,1.2),z],s:[rnd(1.2,3.2),rnd(1,2.4),rnd(1.2,3.2)],r:rnd(0,6.28)});solids.push({x0:x-1.8,x1:x+1.8,z0:z-1.8,z1:z+1.8,h:2.4})}
+  for(let i=0;i<25;i++){const x=cx+rnd(-120,120),z=cz+rnd(-240,240);bush.push({p:[x,.6,z],s:[.8,1.2,.8]})}
+  inst(mat(0x7a6a52),rocks,true);
+  inst(mat(0x5a6a3a),bush,false,CONE);
+  /* pequeno posto / abrigo */
+  const b=new THREE.BufferGeometry();
+  /* abrigo de pedra */
+  for(const [x,z] of [[-720,-120],[-800,90]]){addBox(b,x,1.6,z,8,3.2,8,0x8a7a6a);solids.push({x0:x-4,x1:x+4,z0:z-4,z1:z+4,h:3.2})}
+  bufMesh(b,imat,true);
+}

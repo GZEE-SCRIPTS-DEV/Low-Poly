@@ -479,6 +479,7 @@ function updCar(c,dt){
     c.u+=c.sp*dt/l.len;if(c.u>=1){c.u-=1;nextNode(c)}
     const n=lane(c),k=Math.min(1,5*dt);c.x+=(n.x-c.x)*k;c.z+=(n.z-c.z)*k;c.h=lerpA(c.h,Math.atan2(n.dx,n.dz),Math.min(1,4*dt));c.v=c.sp;c.y+=(gh(c.x,c.z)-c.y)*Math.min(1,10*dt);
   }
+  if(c.mesh&&c.mesh.door){const tgt=P.car===c?1.1:0;c.mesh.door.rotation.y+=(tgt-c.mesh.door.rotation.y)*Math.min(1,4*dt)}
   c.mesh.position.set(c.x,c.y,c.z);c.mesh.rotation.y=c.h;
   carHits(c);
   if(c.mesh.wheels){const r=c.v*dt/.42;for(const w of c.mesh.wheels)w.rotation.x+=r}
