@@ -9,7 +9,9 @@ Object.assign(CARS,{
   scooter:{n:'Scooter',c:0x3a7ad0,max:30,acc:18,hp:60,price:1800,shop:'deal',moto:1},
   boat:{n:'Lancha',c:0x2f8fff,max:30,acc:12,hp:120,price:9000,shop:'marina',boat:1},
   boat2:{n:'Lancha Esportiva',c:0xd02030,max:40,acc:18,hp:110,price:14500,shop:'marina',boat:1},
-  plane:{n:'Monomotor',c:0xe8e8f0,max:70,acc:14,hp:150,price:35000,shop:'hangar',plane:1}
+  plane:{n:'Monomotor',c:0xe8e8f0,max:70,acc:14,hp:150,price:35000,shop:'hangar',plane:1},
+  tank:{n:'Tanque de Guerra',c:0x55604a,max:20,acc:8,hp:300},
+  miltruck:{n:'Caminhão Militar',c:0x4a5540,max:24,acc:10,hp:200}
 });
 const glassM=new THREE.MeshLambertMaterial({color:0x9fd0ee,transparent:true,opacity:.32,depthWrite:false});
 function partM(list,parent,material,cast){const B=mkBuf();for(const q of list)addBox(B,q[4],q[5],q[6],q[0],q[1],q[2],q[3],4,4);const m=new THREE.Mesh(bufGeo(B),material);m.castShadow=!!cast&&!mobile;parent.add(m);return m}
@@ -84,7 +86,11 @@ function makeCarGlb(police,id){
   if(police||id==='police'){g.red=mk(.42,.18,.34,0xff2020,-.32,hgt+.05,SZ.cz,g);g.blu=mk(.42,.18,.34,0x2050ff,.32,hgt+.05,SZ.cz,g)}
   scene.add(g);return g;
 }
-function makeCarModel(c,police,id){return makeCarGlb(police,id)||makeCar2(c,police,id)}
+function makeCarModel(c,police,id){
+  if(id==='tank'){const g=makeTankModel(police?0x4a5540:(c&&c.t?c.t.c:0x55604a),0x3d4538);g.seat={x:0,y:1.9,z:-.3};g.wheels=[];return g}
+  if(id==='miltruck'){const g=makeMilTruckModel(police?0x3a4530:(c&&c.t?c.t.c:0x4a5540),0x5f6b52);g.seat={x:0,y:1.6,z:1.2};g.wheels=[];return g}
+  return makeCarGlb(police,id)||makeCar2(c,police,id)
+}
 function upgradeCarsGlb(key){
   for(const c of cars){
     if(c.dead||!c.mesh||c.mesh.glbKey||carGlbKey(c.id==='police',c.id)!==key)continue;

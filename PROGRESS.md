@@ -141,3 +141,12 @@ Index autossuficiente com scripts e CSS incorporados; módulos originais preserv
 - Testes em celular real e ajuste de desempenho dos prédios com sombra no desktop.
 - Interiores detalhados, abertura de portas e IA avançada de pedestres/trânsito.
 - Fotos dos veículos são renders simples (fundo liso claro), sem cenário.
+
+## Etapa 17 — Veículos militares dirigíveis
+### Concluído
+- Tanques de guerra e caminhões militares da base Fort Lowliad agora são veículos dirigíveis (spawnCar com ids `tank` e `miltruck`), com entradas/saídas, física, colisão e painel de velocidade; os sólidos estáticos desses veículos foram removidos para permitir movimento.
+- Novos tipos em CARS: `tank` (Tanque de Guerra) e `miltruck` (Caminhão Militar), com makeCarModel dedicado usando makeTankModel/makeMilTruckModel e assento definido.
+- Sintaxe validada com Bun.Transpiler; build.js (porta JS do build.py) gerou index.html (1.303.186 bytes, 30 módulos).
+### Pendências (não feitas)
+- Demais categorias do pedido (ônibus, tratores, colheitadeiras, jet skis, veículos de construção) ainda não existem como veículos dirigíveis; exigem novos modelos e ajuste de física.
+- Expansão do mapa para ilha gigante com regiões distintas e reconstrução completa do terreno (escopo amplo, a fazer por etapas).
